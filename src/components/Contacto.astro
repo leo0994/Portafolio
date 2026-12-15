@@ -1,5 +1,8 @@
 ---
 const base = import.meta.env.BASE_URL;
+const contactApiUrl = import.meta.env.PUBLIC_CONTACT_API_URL ?? "";
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "";
+const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
 ---
 
 <section
@@ -198,104 +201,193 @@ const base = import.meta.env.BASE_URL;
   </div>
 
   <form
-    action="https://formspree.io/f/xkgrndrq"
     method="POST"
     class="bg-transparent p-6 rounded-xl border border-white/10 shadow-md space-y-4"
     id="contact-form"
-    onsubmit="return mostrarModalExito(event);"
+    data-endpoint={contactApiUrl}
   >
+    {!contactConfigured && (
+      <p class="text-amber-200" data-i18n="contact_config_missing">
+      El formulario estará disponible pronto.
+      </p>
+    )}
     <div class="flex flex-col md:flex-row gap-4">
+      <label class="flex-1 space-y-2">
+      <span data-i18n="nombre">Nombre</span>
       <input
         type="text"
         name="nombre"
-        placeholder="Nombre"
+        autocomplete="given-name"
         data-i18n="nombre"
         required
-        class="w-full bg-white/5 placeholder-white/70 text-white px-4 py-2 rounded-lg border border-white/10 focus:outline-none focus:ring-2 focus:ring-white/30"
+        maxlength="80"
+        class="w-full bg-white/5 placeholder-white/70 text-white px-4 py-3 rounded-lg border border-white/10 focus:outline-none focus:ring-2 focus:ring-white/30"
       />
+      </label>
+      <label class="flex-1 space-y-2">
+      <span data-i18n="apellido">Apellido</span>
       <input
         type="text"
         name="apellido"
-        placeholder="Apellido"
+        autocomplete="family-name"
         data-i18n="apellido"
         required
-        class="w-full bg-white/5 placeholder-white/70 text-white px-4 py-2 rounded-lg border border-white/10 focus:outline-none focus:ring-2 focus:ring-white/30"
+        maxlength="80"
+        class="w-full bg-white/5 placeholder-white/70 text-white px-4 py-3 rounded-lg border border-white/10 focus:outline-none focus:ring-2 focus:ring-white/30"
       />
+      </label>
     </div>
     <div class="flex flex-col md:flex-row gap-4">
+      <label class="flex-1 space-y-2">
+      <span data-i18n="email">Correo electrónico</span>
       <input
         type="email"
         name="email"
-        placeholder="Email"
+        autocomplete="email"
         data-i18n="email"
         required
-        class="w-full bg-white/5 placeholder-white/70 text-white px-4 py-2 rounded-lg border border-white/10 focus:outline-none focus:ring-2 focus:ring-white/30"
+        maxlength="254"
+        class="w-full bg-white/5 placeholder-white/70 text-white px-4 py-3 rounded-lg border border-white/10 focus:outline-none focus:ring-2 focus:ring-white/30"
       />
+      </label>
+      <label class="flex-1 space-y-2">
+      <span data-i18n="telefono">Teléfono</span>
       <input
         type="tel"
         name="telefono"
-        placeholder="Teléfono"
+        autocomplete="tel"
         data-i18n="telefono"
         required
-        class="w-full bg-white/5 placeholder-white/70 text-white px-4 py-2 rounded-lg border border-white/10 focus:outline-none focus:ring-2 focus:ring-white/30"
+        maxlength="40"
+        class="w-full bg-white/5 placeholder-white/70 text-white px-4 py-3 rounded-lg border border-white/10 focus:outline-none focus:ring-2 focus:ring-white/30"
       />
+      </label>
     </div>
-    <textarea
+    <label class="block space-y-2">
+      <span data-i18n="mensaje_label">Mensaje</span>
+      <textarea
       name="mensaje"
-      placeholder="Escribe tu mensaje aquí..."
       data-i18n="mensaje"
       required
+      maxlength="5000"
       class="w-full bg-white/5 placeholder-white/70 text-white px-4 py-3 rounded-lg border border-white/10 focus:outline-none focus:ring-2 focus:ring-white/30"
-      rows="4"></textarea>
+      rows="5"></textarea>
+    </label>
+
+    <label class="absolute -left-[10000px]" aria-hidden="true">
+      Website
+      <input
+      type="text"
+      name="website"
+      tabindex="-1"
+      autocomplete="off"
+      />
+    </label>
+
+    {contactConfigured && (
+      <div
+      class="cf-turnstile"
+      data-sitekey={turnstileSiteKey}
+      data-action="contact"
+      data-theme="dark"
+      data-size="flexible"
+      ></div>
+    )}
 
     <div class="flex justify-center">
       <button
         type="submit"
-        class="rounded-full border border-white/10 px-6 py-2 bg-white/10 text-white hover:bg-white/20 hover:scale-110 transition duration-300"
+      disabled={!contactConfigured}
+        class="min-h-12 rounded-full border border-white/10 px-6 py-3 bg-white/10 text-white hover:bg-white/20 hover:scale-110 transition duration-300"
       >
         <span data-i18n="enviar">Enviar mensaje</span>
       </button>
     </div>
+    <p
+      id="contact-status"
+      class="text-center"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"></p>
   </form>
-  <div
-    id="modal-exito"
-    class="hidden fixed inset-0 bg-black/50 items-center justify-center z-50"
-  >
-    <div
-      class="bg-white text-black rounded-lg p-6 shadow-xl text-center space-y-4"
-    >
-      <h2 class="text-2xl font-bold">¡Mensaje enviado!</h2>
-      <p class="text-slate-900 font-medium">
-        Gracias por contactarme, te responderé pronto.
-      </p>
-      <button
-        type="button"
-        onclick="cerrarModal()"
-        class="mt-4 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-      >
-        Cerrar
-      </button>
-    </div>
-  </div>
 
-  <script>
-    function mostrarModalExito(event: Event) {
+  {contactConfigured && (
+    <script
+      is:inline
+      src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+      async
+      defer
+    ></script>
+  )}
+  <script is:inline>
+    (() => {
+      const form = document.getElementById("contact-form");
+      const status = document.getElementById("contact-status");
+      const submit = form?.querySelector('button[type="submit"]');
+
+      if (!(form instanceof HTMLFormElement) || !status || !submit) return;
+
+      const message = (key) =>
+      window.i18next?.t(key) || key;
+
+      form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      var modal = document.getElementById("modal-exito");
-      if (modal) {
-        modal.classList.remove("hidden");
+      status.textContent = "";
+
+      if (!form.reportValidity()) return;
+
+      const values = new FormData(form);
+      const token = values.get("cf-turnstile-response");
+      const endpoint = form.dataset.endpoint;
+
+      if (
+        !endpoint ||
+        typeof token !== "string" ||
+        !token ||
+        typeof values.get("website") !== "string"
+      ) {
+        status.textContent = message("contact_error");
+        return;
       }
-      return;
-    }
-    function cerrarModal() {
-      var modal = document.getElementById("modal-exito");
-      if (modal) {
-        modal.classList.add("hidden");
+
+      submit.disabled = true;
+      status.textContent = message("contact_sending");
+
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            nombre: values.get("nombre"),
+            apellido: values.get("apellido"),
+            email: values.get("email"),
+            telefono: values.get("telefono"),
+            mensaje: values.get("mensaje"),
+            website: values.get("website"),
+            turnstileToken: token,
+            locale: window.i18next?.language || "es",
+          }),
+        });
+        const result = await response.json();
+
+        if (!response.ok || result.ok !== true) {
+          throw new Error("Contact submission failed");
+        }
+
+        form.reset();
+        if (window.turnstile) {
+          window.turnstile.reset();
+        }
+        status.textContent = message("contact_success");
+      } catch {
+        status.textContent = message("contact_error");
+        if (window.turnstile) {
+          window.turnstile.reset();
+        }
+      } finally {
+        submit.disabled = false;
       }
-      var form = document.getElementById("contact-form");
-      if (form && "reset" in form) {
-        (form as HTMLFormElement).reset();
-      }
-    }
+      });
+    })();
   </script>
 </section>
