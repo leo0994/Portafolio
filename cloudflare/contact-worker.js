@@ -64,6 +64,9 @@ function isValidSubmission(data) {
     typeof data.telefono === "string" &&
     data.telefono.trim().length > 0 &&
     data.telefono.length <= 40 &&
+    (data.telefonoPais === undefined ||
+      (typeof data.telefonoPais === "string" &&
+        /^[A-Z]{2}$/.test(data.telefonoPais))) &&
     typeof data.mensaje === "string" &&
     data.mensaje.trim().length > 0 &&
     data.mensaje.length <= 5000 &&
