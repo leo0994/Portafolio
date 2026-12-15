@@ -15,6 +15,7 @@
     "contact_sending": "Sending your message...",
     "contact_success": "Message sent! Thanks for reaching out. I’ll get back to you soon.",
     "contact_error": "Your message could not be sent. Please try again in a few minutes.",
+    "contact_phone_invalid": "Please enter a valid phone number.",
     "mis_proyectos": "My Projects",
     "ver_codigo": "🔗 Code",
     "ver_demo": "🚀 Live",
