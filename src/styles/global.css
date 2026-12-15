@@ -100,6 +100,13 @@ html {
   scroll-behavior: smooth;
 }
 
+@supports (overflow: clip) {
+  html,
+  body {
+    overflow-x: clip !important;
+  }
+}
+
 /* Aplica el offset a todas las secciones anclables */
 section[id] {
   scroll-margin-top: 100px;
