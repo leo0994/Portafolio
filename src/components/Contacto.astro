@@ -348,6 +348,38 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
         loadUtils: () => import("intl-tel-input/utils"),
       });
 
+      const digitsOf = (value: string) => value.replace(/\D/g, "");
+
+      // Prueba el número como internacional (+código de país) y se queda con
+      // ese país solo si el número resulta válido.
+      const tryAsInternational = (digits: string) => {
+        const previousCountry = iti.getSelectedCountry()?.iso2;
+        const previousValue = phoneInput.value;
+        iti.setNumber(`+${digits}`);
+        if (iti.isValidNumber()) return true;
+        if (previousCountry) iti.setSelectedCountry(previousCountry);
+        phoneInput.value = previousValue;
+        return false;
+      };
+
+      // "00" + código de país equivale a "+": cambia la bandera al país.
+      phoneInput.addEventListener("input", () => {
+        const value = phoneInput.value.trim();
+        if (!value.startsWith("00")) return;
+        const digits = digitsOf(value).slice(2);
+        if (digits.length >= 3) iti.setNumber(`+${digits}`);
+      });
+
+      // Si el número no sirve para el país elegido pero sí con código
+      // internacional (por ejemplo 34612345678), cambia al país correcto.
+      const detectCountry = () => {
+        if (iti.isValidNumber() !== false) return;
+        const digits = digitsOf(phoneInput.value);
+        if (digits.length >= 8) tryAsInternational(digits);
+      };
+
+      phoneInput.addEventListener("blur", detectCountry);
+
       const message = (key: string) =>
       (window as any).i18next?.t(key) || key;
 
@@ -356,6 +388,8 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       status.textContent = "";
 
       if (!form.reportValidity()) return;
+
+      detectCountry();
 
       if (!iti.isValidNumber()) {
         status.textContent = message("contact_phone_invalid");
@@ -389,6 +423,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
             apellido: values.get("apellido"),
             email: values.get("email"),
             telefono: iti.getNumber(),
+            telefonoPais: iti.getSelectedCountry()?.iso2?.toUpperCase(),
             mensaje: values.get("mensaje"),
             website: values.get("website"),
             turnstileToken: token,
@@ -403,7 +438,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
 
         form.reset();
         iti.setNumber("");
-        iti.setCountry("cr");
+        iti.setSelectedCountry("cr");
         if ((window as any).turnstile) {
           (window as any).turnstile.reset();
         }
