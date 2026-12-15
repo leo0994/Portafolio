@@ -15,6 +15,7 @@
   "contact_sending": "Enviando tu mensaje...",
   "contact_success": "¡Mensaje enviado! Gracias por contactarme; te responderé pronto.",
   "contact_error": "No se pudo enviar el mensaje. Inténtalo de nuevo en unos minutos.",
+  "contact_phone_invalid": "Ingresa un número de teléfono válido.",
   "mis_proyectos": "Mis Proyectos",
   "ver_codigo": "🔗 Código",
   "demo_no_disponible": "Demo no disponible",

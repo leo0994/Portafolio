@@ -255,8 +255,8 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       <input
         type="tel"
         name="telefono"
+        id="contact-phone"
         autocomplete="tel"
-        data-i18n="telefono"
         required
         maxlength="40"
         class="w-full bg-white/5 placeholder-white/70 text-white px-4 py-3 rounded-lg border border-white/10 focus:outline-none focus:ring-2 focus:ring-white/30"
@@ -319,22 +319,49 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       defer
     ></script>
   )}
-  <script is:inline>
+  <script>
+    import intlTelInput from "intl-tel-input";
+    import "intl-tel-input/styles";
+
     (() => {
       const form = document.getElementById("contact-form");
       const status = document.getElementById("contact-status");
       const submit = form?.querySelector('button[type="submit"]');
 
-      if (!(form instanceof HTMLFormElement) || !status || !submit) return;
+      const phoneInput = document.getElementById("contact-phone");
 
-      const message = (key) =>
-      window.i18next?.t(key) || key;
+      if (
+        !(form instanceof HTMLFormElement) ||
+        !status ||
+        !(submit instanceof HTMLButtonElement) ||
+        !(phoneInput instanceof HTMLInputElement)
+      )
+        return;
+
+      const iti = intlTelInput(phoneInput, {
+        initialCountry: "cr",
+        separateDialCode: true,
+        formatAsYouType: true,
+        strictMode: true,
+        countryOrder: ["cr", "us", "mx", "es", "co", "pa"],
+        containerClass: "w-full",
+        loadUtils: () => import("intl-tel-input/utils"),
+      });
+
+      const message = (key: string) =>
+      (window as any).i18next?.t(key) || key;
 
       form.addEventListener("submit", async (event) => {
       event.preventDefault();
       status.textContent = "";
 
       if (!form.reportValidity()) return;
+
+      if (!iti.isValidNumber()) {
+        status.textContent = message("contact_phone_invalid");
+        phoneInput.focus();
+        return;
+      }
 
       const values = new FormData(form);
       const token = values.get("cf-turnstile-response");
@@ -361,11 +388,11 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
             nombre: values.get("nombre"),
             apellido: values.get("apellido"),
             email: values.get("email"),
-            telefono: values.get("telefono"),
+            telefono: iti.getNumber(),
             mensaje: values.get("mensaje"),
             website: values.get("website"),
             turnstileToken: token,
-            locale: window.i18next?.language || "es",
+            locale: (window as any).i18next?.language || "es",
           }),
         });
         const result = await response.json();
@@ -375,14 +402,16 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
         }
 
         form.reset();
-        if (window.turnstile) {
-          window.turnstile.reset();
+        iti.setNumber("");
+        iti.setCountry("cr");
+        if ((window as any).turnstile) {
+          (window as any).turnstile.reset();
         }
         status.textContent = message("contact_success");
       } catch {
         status.textContent = message("contact_error");
-        if (window.turnstile) {
-          window.turnstile.reset();
+        if ((window as any).turnstile) {
+          (window as any).turnstile.reset();
         }
       } finally {
         submit.disabled = false;
@@ -390,4 +419,44 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       });
     })();
   </script>
+  <style is:global>
+    #contact-form .iti {
+      --iti-border-color: var(--border-color);
+      --iti-country-selector-bg: var(--bg-primary);
+      --iti-hover-color: var(--hover-bg);
+      --iti-icon-color: var(--text-secondary);
+      --iti-mobile-popup-margin: 16px;
+      width: 100%;
+      color: var(--text-primary);
+    }
+    #contact-form .iti__selected-dial-code {
+      color: var(--text-primary);
+    }
+    #contact-form .iti__selected-country:hover,
+    #contact-form .iti__selected-country:focus-visible {
+      background-color: var(--hover-bg);
+    }
+    .iti__dropdown-content {
+      color: var(--text-primary);
+      border-radius: 0.75rem;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    .iti__country.iti__highlight {
+      background-color: var(--hover-bg);
+    }
+    .iti__dial-code {
+      color: var(--text-secondary);
+      opacity: 0.75;
+    }
+    .iti__search-input {
+      background-color: var(--card-bg) !important;
+      color: var(--text-primary) !important;
+      border-color: var(--border-color) !important;
+    }
+    .iti__search-input::placeholder {
+      color: var(--text-secondary);
+      opacity: 0.7;
+    }
+  </style>
 </section>
