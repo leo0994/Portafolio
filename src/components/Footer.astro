@@ -8,7 +8,7 @@ import "../styles/footer.css";
 const base = import.meta.env.BASE_URL;
 ---
 
-<footer class="w-full mt-32 relative">
+<footer class="w-full mt-16 md:mt-24 relative">
   <div class="max-w-4xl mx-auto px-6">
     <!-- Contenedor principal: Footer + Botón scroll top al lado -->
     <script is:inline>
@@ -268,46 +268,6 @@ const base = import.meta.env.BASE_URL;
       </div>
     </div>
 
-    <!-- Botón ScrollTop para desktop (posición fija que se adapta) -->
-    <button
-      id="scrollTopBtn"
-      onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
-      class="hidden lg:flex fixed right-6 z-50 items-center justify-center transition-all duration-300 hover:scale-110 scroll-top-btn"
-      aria-label="Ir arriba"
-    >
-      <span class="scroll-top-btn__inner">
-        <img
-          src={`${base}imagen/logo-plasma-celeste.png`}
-          alt="Logo"
-          class="scroll-top-btn__logo animate-spin-slow"
-        />
-        <span class="scroll-top-btn__text" aria-hidden="true">
-          <span>SCROLL</span>
-          <span>TOP ↑</span>
-        </span>
-      </span>
-    </button>
-
-    <!-- Botón ScrollTop para móviles (posición fija) -->
-    <button
-      id="scrollTopBtnMobile"
-      onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
-      class="lg:hidden fixed bottom-6 right-6 z-50 flex items-center justify-center transition-all duration-300 hover:scale-110 scroll-top-btn scroll-top-btn--mobile"
-      aria-label="Ir arriba"
-    >
-      <span class="scroll-top-btn__inner">
-        <img
-          src={`${base}imagen/logo-plasma-celeste.png`}
-          alt="Logo"
-          class="scroll-top-btn__logo animate-spin-slow"
-        />
-        <span class="scroll-top-btn__text" aria-hidden="true">
-          <span>SCROLL</span>
-          <span>TOP ↑</span>
-        </span>
-      </span>
-    </button>
-
     <!-- Botón Donación -->
     <div class="w-full flex justify-center mt-6">
       <a
@@ -335,6 +295,46 @@ const base = import.meta.env.BASE_URL;
     </div>
   </div>
 </footer>
+
+  <!-- Botón ScrollTop para desktop (posición fija que se adapta) -->
+  <button
+    id="scrollTopBtn"
+    onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+    class="hidden lg:flex z-50 items-center justify-center transition-all duration-300 hover:scale-110 scroll-top-btn"
+    aria-label="Ir arriba"
+  >
+    <span class="scroll-top-btn__inner">
+      <img
+        src={`${base}imagen/logo-plasma-celeste.png`}
+        alt="Logo"
+        class="scroll-top-btn__logo animate-spin-slow"
+      />
+      <span class="scroll-top-btn__text" aria-hidden="true">
+        <span>SCROLL</span>
+        <span>TOP ↑</span>
+      </span>
+    </span>
+  </button>
+
+  <!-- Botón ScrollTop para móviles (posición fija) -->
+  <button
+    id="scrollTopBtnMobile"
+    onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+    class="lg:hidden z-50 flex items-center justify-center transition-all duration-300 hover:scale-110 scroll-top-btn scroll-top-btn--mobile"
+    aria-label="Ir arriba"
+  >
+    <span class="scroll-top-btn__inner">
+      <img
+        src={`${base}imagen/logo-plasma-celeste.png`}
+        alt="Logo"
+        class="scroll-top-btn__logo animate-spin-slow"
+      />
+      <span class="scroll-top-btn__text" aria-hidden="true">
+        <span>SCROLL</span>
+        <span>TOP ↑</span>
+      </span>
+    </span>
+  </button>
 
 <!-- Script para controlar ambos botones -->
 <script is:inline>

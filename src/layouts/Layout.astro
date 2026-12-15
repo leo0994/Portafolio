@@ -303,34 +303,28 @@ const GA_ID = "G-6HNZ11KV86";
       const mobileMenu = document.getElementById("mobile-menu");
       const closeMenu = document.getElementById("close-menu");
 
+      const overlay = document.getElementById("mobile-overlay");
+
       if (!menuToggle || !mobileMenu || !closeMenu) return;
 
-      if (typeof gsap === "undefined") {
-        console.error("GSAP no está disponible");
-        return;
-      }
+      const setOpen = (open) => {
+        mobileMenu.classList.toggle("active", open);
+        menuToggle.classList.toggle("active", open);
+        overlay?.classList.toggle("active", open);
+        document.body.style.overflow = open ? "hidden" : "";
+      };
 
-      menuToggle.addEventListener("click", () => {
-        mobileMenu.classList.remove("hidden");
-        mobileMenu.classList.add("flex");
-
-        gsap.to(mobileMenu, {
-          x: "-100%",
-          duration: 0.5,
-          ease: "power2.out",
-        });
+      menuToggle.addEventListener("click", () => setOpen(true));
+      closeMenu.addEventListener("click", () => setOpen(false));
+      overlay?.addEventListener("click", () => setOpen(false));
+      mobileMenu
+        .querySelectorAll("a[href^='#']")
+        .forEach((link) => link.addEventListener("click", () => setOpen(false)));
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") setOpen(false);
       });
-
-      closeMenu.addEventListener("click", () => {
-        gsap.to(mobileMenu, {
-          x: "100%",
-          duration: 0.5,
-          ease: "power2.in",
-          onComplete: () => {
-            mobileMenu.classList.add("hidden");
-            mobileMenu.classList.remove("flex");
-          },
-        });
+      window.addEventListener("resize", () => {
+        if (window.innerWidth > 768) setOpen(false);
       });
     });
   </script>

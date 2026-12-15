@@ -203,6 +203,26 @@ const base = import.meta.env.BASE_URL;
     }
   }
 
+  @media (max-width: 400px) {
+    .leo-dev-logo--md {
+      min-width: 0;
+      padding: 6px 8px 6px 0;
+    }
+
+    .leo-dev-logo--md .leo-dev-logo__icon {
+      width: 40px;
+      height: 40px;
+    }
+
+    .leo-dev-logo--md .leo-dev-logo__name {
+      font-size: 14px;
+    }
+
+    .leo-dev-logo--md .leo-dev-logo__role {
+      font-size: 10.5px;
+    }
+  }
+
   @keyframes logo-name-shimmer {
     0% {
       opacity: 0.88;

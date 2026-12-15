@@ -9,7 +9,9 @@
   border-radius: 0;
   padding: 0;
   color: #0ba9ff;
-  position: relative;
+  position: fixed;
+  right: max(24px, env(safe-area-inset-right));
+  bottom: calc(100px + env(safe-area-inset-bottom));
   box-shadow: none;
 }
 
@@ -52,17 +54,23 @@
 }
 
 .scroll-top-btn--mobile {
-  right: 12px;
-  bottom: 12px;
-}
-
-.scroll-top-btn--mobile .scroll-top-btn__logo {
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
   width: 48px;
   height: 48px;
 }
 
+.scroll-top-btn--mobile .scroll-top-btn__inner {
+  padding: 0;
+}
+
+.scroll-top-btn--mobile .scroll-top-btn__logo {
+  width: 44px;
+  height: 44px;
+}
+
 .scroll-top-btn--mobile .scroll-top-btn__text {
-  font-size: 10px;
+  display: none;
 }
 
 @keyframes scroll-top-text-pulse {
