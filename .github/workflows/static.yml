@@ -39,6 +39,9 @@ jobs:
         run: npm ci
       
       - name: Build Astro site
+        env:
+          PUBLIC_CONTACT_API_URL: ${{ vars.PUBLIC_CONTACT_API_URL }}
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
         run: npm run build
       
       - name: Setup Pages
