@@ -30,7 +30,7 @@ function doPost(event) {
   const plainBody = [
     `Nombre: ${fullName}`,
     `Correo: ${data.email.trim()}`,
-    `Teléfono: ${data.telefono.trim()}`,
+    `Teléfono: ${describePhone(data)}`,
     "",
     data.mensaje.trim(),
   ].join("\n");
@@ -62,6 +62,9 @@ function isValidContact(data) {
       typeof data.telefono === "string" &&
       data.telefono.trim() &&
       data.telefono.length <= 40 &&
+      (data.telefonoPais === undefined ||
+        (typeof data.telefonoPais === "string" &&
+          /^[A-Z]{2}$/.test(data.telefonoPais))) &&
       typeof data.mensaje === "string" &&
       data.mensaje.trim() &&
       data.mensaje.length <= 5000 &&
@@ -96,7 +99,7 @@ function claimRateLimit(properties) {
 function buildHtmlEmail(data, fullName) {
   const name = escapeHtml(fullName);
   const email = escapeHtml(data.email.trim());
-  const phone = escapeHtml(data.telefono.trim());
+  const phone = escapeHtml(describePhone(data));
   const message = escapeHtml(data.mensaje.trim()).replace(/\r?\n/g, "<br>");
 
   return `
@@ -121,6 +124,47 @@ function buildHtmlEmail(data, fullName) {
         </td></tr>
       </table>
     </div>`;
+}
+
+const PHONE_COUNTRIES = {
+  CR: ["Costa Rica", "506"],
+  US: ["Estados Unidos", "1"],
+  MX: ["México", "52"],
+  ES: ["España", "34"],
+  CO: ["Colombia", "57"],
+  PA: ["Panamá", "507"],
+  NI: ["Nicaragua", "505"],
+  GT: ["Guatemala", "502"],
+  SV: ["El Salvador", "503"],
+  HN: ["Honduras", "504"],
+  AR: ["Argentina", "54"],
+  CL: ["Chile", "56"],
+  PE: ["Perú", "51"],
+  VE: ["Venezuela", "58"],
+  EC: ["Ecuador", "593"],
+  DO: ["República Dominicana", "1"],
+  CA: ["Canadá", "1"],
+  GB: ["Reino Unido", "44"],
+  DE: ["Alemania", "49"],
+  FR: ["Francia", "33"],
+  IT: ["Italia", "39"],
+  BR: ["Brasil", "55"],
+};
+
+// "+50687235573" + "CR" → "+506 87235573 · 🇨🇷 Costa Rica"
+function describePhone(data) {
+  let phone = data.telefono.trim();
+  const iso2 = data.telefonoPais;
+  if (!iso2) return phone;
+
+  const country = PHONE_COUNTRIES[iso2];
+  if (country && /^\+\d+$/.test(phone) && phone.startsWith(`+${country[1]}`)) {
+    phone = `+${country[1]} ${phone.slice(country[1].length + 1)}`;
+  }
+  const flag = String.fromCodePoint(
+    ...[...iso2].map((letter) => 0x1f1e6 + letter.charCodeAt(0) - 65),
+  );
+  return `${phone} · ${flag} ${country ? country[0] : iso2}`;
 }
 
 function escapeHtml(value) {
