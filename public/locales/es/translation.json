@@ -76,8 +76,6 @@
   "proyectoPrivado": "Proyecto Confidencial",
   "fincaEsmeralda": "Finca Esmeralda",
   "finca_esmeralda_descripcion": "Sitio web desarrollado con Astro para gestión turística. Incluye autenticación con Google, galería de fotos con Cloudinary y arquitectura MVC para organización del código.",
-  "adrianPortillaTattoo": "Estudio de Tatuajes Adrian Portilla",
-  "proyecto_adrian_tattoo_descripcion": "Sitio web profesional para tatuador en Canadá. Incluye galería de trabajos, autenticación con Google, gestión de imágenes con Cloudinary y backend robusto con Prisma ORM.",
   "mentana": "Mentana",
   "digimonApi": "API de Digimon",
   "TicTacToeV2": "Tic-Tac-Toe V2",
