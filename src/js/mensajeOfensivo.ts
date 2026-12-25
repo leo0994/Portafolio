@@ -1,5 +1,5 @@
-// Detecta insultos, amenazas y comentarios sobre la vida personal, en español e
-// inglés, antes de enviar el formulario.
+// Detecta insultos, amenazas, contenido sexual y comentarios sobre la vida
+// personal, en español e inglés, antes de enviar el formulario.
 // Las palabras con usos normales ("perra", "bruto", "HP") solo cuentan dentro de
 // una frase ofensiva, para no rechazar a un cliente por error.
 
@@ -60,21 +60,46 @@ const THREATS = [
   `(?:voy|vamos|van|va) a (?:matar|golpear|quebrar|reventar|apuñalar|disparar|destruir|violar|lastimar|secuestrar)(?:te|los|les)`,
   "te (?:mato|matare|quiebro|reviento|parto la cara|rompo la cara)",
   "(?:vas|van) a morir", "te vas a morir", "muerete", "ojala (?:te|se) (?:mueras?|maten|pudras?)",
-  "matate", "suicidate", "drop dead",
+  "matate", "suicidate", "drop dead", "heil hitler",
+  "te (?:voy|vamos|van|va) a (?:joder|hackear|quemar|arruinar|hundir|acabar|ahorcar|degollar|torturar|atacar|encontrar|hacer pagar|hacer la vida)",
+  "(?:cuidate|cuida) (?:la|tu) espalda", "me las (?:vas a pagar|pagas|pagaras)", "te va a pesar", "voy por ti",
+  "(?:estas|date por) muerto", "hombre muerto", "tengo (?:un arma|una pistola)",
+  "te (?:tengo|estoy) (?:vigilad[ao]|vigilando|en la mira|ubicad[ao])", "(?:se|sabemos) donde trabajas",
+  "tu familia (?:va|se va) a (?:morir|pagar|sufrir)", "atente a las consecuencias",
+  "youre dead", "(?:you will|youll|youre going to|youre gonna) (?:pay for|regret)(?! nothing)", "im watching you",
   "(?<!no )te vas a arrepentir", "(?:se|sabemos) donde vives?", "(?:se|sabemos) donde vivis",
   `(?:i will|ill|im going to|i am going to|im gonna|gonna|we will|well) (?:${HARM_EN}) (?:you|u|your family)`,
   "kill (?:yourself|urself)", "kys", "you (?:will|are going to|are gonna) die", "youre going to die",
   "i know where you live", "watch your back",
 ];
 
+// Palabras como "sexo", "coger" o "paja" solo cuentan dentro de una frase sexual.
+const SEXUAL = [
+  "porno?s?", "pornograf[a-z]*", "pornstars?", "nudes?", "packs? (?:desnud[ao]s?|hot|sexual(?:es)?)", "xvideos", "pornhub", "onlyfans",
+  "(?:foto|video|imagen)(?:s|es)? (?:tuy[ao]s? )?(?:desnud[ao]s?|sexual(?:es)?|intim[ao]s?|sin ropa)",
+  "(?:tener|quiero|quieres|queres|hacer|tuve|tuvimos) sexo", "sexo (?:oral|anal|contigo|conmigo|gratis|duro)",
+  "penes?", "vaginas?", "tetas?", "teton[ao]s?", "nalgas?", "nalgon[ao]s?", "nalguear(?:te)?", "culon(?:a|es|as)?", "culit[ao]s?",
+  "foll(?:ar|arte|arme|amos|ame|o a)", "coger(?:te|me|nos)", "te cojo", "coger contigo", "cogi a tu",
+  "culear(?:te)?", "chimar(?:te|nos)", "(?:mi|la) polla", "eyacul[a-z]*", "masturb[a-z]*", "pajear(?:te|me|se)?",
+  "(?:hago|haces|hacer|hacerme|hacerte|hazme|hazte) (?:la|una) paja", "orgasmos?", "orgias?",
+  "(?:mamar|chupar)(?:te|me|se)(?:la|lo)?", "meter(?:te|me)(?:la|lo)", "mi semen", "penetrarte", "lamerte", "manosear(?:te)?",
+  "cachond[ao]s?", "estoy (?:muy |bien )?caliente", "mamacitas?", "mamasotas?", "papasitos?", "papacitos?",
+  "que (?:rica|rico|buena|bueno) estas", "estas (?:muy |bien |tan |re )?(?:rica|rico|buenota|buenote|sexy)",
+  "(?:acostarme|acostarte|dormir) (?:contigo|conmigo)", "te violo", "violarte", "violador(?:es)?",
+  "prostitut[ao]s?", "prostibulos?", "pedofil[ao]s?", "zoofil[a-z]*", "incesto", "dildos?", "sugar (?:daddy|baby)",
+  "have sex", "sex with", "sext(?:ing)?", "(?:blow|hand)jobs?", "cocks?", "(?:my|your|ur|big|suck) dick", "dick pics?",
+  "boobs?", "tits", "titties", "penis(?:es)?", "horny", "cumming", "cumshots?", "orgasms?", "rap(?:ed|ists?)", "milfs?",
+];
+
 const PERSONAL = [
-  "tu (?:ex ?)?(?:novi(?:a|ecita)|pareja|espos(?:a|ita)|mujer|prometida|jeva)",
-  "(?:novia|pareja|esposa|mujer) (?:tuya|de leo)", "leos (?:girlfriend|wife|gf)",
-  "(?:your|ur) (?:ex ?)?(?:girlfriend|gf|wife|fiancee)",
+  "tu (?:ex ?)?(?:novi(?:a|ecita)|pareja|espos(?:a|ita)|mujer(?:cita)?|prometida|jeva|jaina|chica|amante|doña|polola|enamorada)",
+  "tu (?:ex|madre|hermana|vieja)", "(?:novia|pareja|esposa|mujer) (?:tuya|de leo|de leonardo)", "leos (?:girlfriend|wife|gf)",
+  "te (?:engaña|esta engañando|es infiel|fue infiel|pone los cuernos|esta poniendo los cuernos)", "cornud[ao]s?",
+  "(?:your|ur) (?:ex ?)?(?:girlfriend|gf|wife|fiancee|girl|mom|mother|sister)", "cheating on you",
 ];
 
 const OFFENSIVE = new RegExp(
-  `(?<![a-zñ])(?:${[...INSULTS, ...AIMED, ...THREATS, ...PERSONAL].join("|")})(?![a-zñ])`,
+  `(?<![a-zñ])(?:${[...INSULTS, ...AIMED, ...THREATS, ...SEXUAL, ...PERSONAL].join("|")})(?![a-zñ])`,
 );
 
 const LOOKALIKES: Record<string, string> = {
