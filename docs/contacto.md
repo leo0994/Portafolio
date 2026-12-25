@@ -38,6 +38,8 @@ cuotas](https://developers.google.com/apps-script/guides/services/quotas).
    - `APPS_SCRIPT_URL`: URL de la aplicación web de Apps Script.
    - `CONTACT_SHARED_SECRET`: el mismo valor configurado en las propiedades de
      Apps Script.
+   - `BLOCKED_WORDS` (opcional): palabras que no se aceptan en el mensaje, separadas
+     por comas. No las escribas en el repositorio, que es público.
 3. Despliega y copia la URL pública del Worker.
    Añade `/contact` al final de esa URL para crear el endpoint del formulario.
 

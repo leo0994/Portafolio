@@ -18,6 +18,7 @@
   "contact_sent_body": "Tu mensaje ya me llegó. Te responderé pronto a {{email}}.",
   "contact_sent_close": "Seguir explorando",
   "contact_error": "No se pudo enviar el mensaje. Inténtalo de nuevo en unos minutos.",
+  "contact_offensive": "No se envió: no se reciben mensajes con insultos, amenazas o temas personales. Si es un error, cámbialo e inténtalo de nuevo.",
   "contact_phone_invalid": "Ingresa un número de teléfono válido.",
   "mis_proyectos": "Mis Proyectos",
   "ver_codigo": "🔗 Código",

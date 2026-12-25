@@ -78,6 +78,30 @@ function isValidSubmission(data) {
   );
 }
 
+// BLOCKED_WORDS (secreto opcional): palabras separadas por comas que no se
+// aceptan en el mensaje. Se guardan en Cloudflare porque este código es público.
+function plainText(text) {
+  const lookalikes = { 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", "@": "a", $: "s" };
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[01345@$]/g, (char) => lookalikes[char]);
+}
+
+function hasBlockedWord(text, blockedWords = "") {
+  const clean = plainText(text);
+  return blockedWords
+    .split(",")
+    .map((word) => plainText(word).replace(/[^a-z]/g, ""))
+    .filter((word) => word.length > 2)
+    .some((word) =>
+      new RegExp(
+        `(?<![a-z])${[...word].join("+[^a-z]*")}+(?![a-z])`,
+      ).test(clean),
+    );
+}
+
 async function verifyTurnstile(token, request, secret) {
   const response = await fetch(
     "https://challenges.cloudflare.com/turnstile/v0/siteverify",
@@ -175,6 +199,10 @@ export default {
       );
       if (!verified) {
         return jsonResponse({ ok: false }, 400, origin);
+      }
+
+      if (hasBlockedWord(data.mensaje, env.BLOCKED_WORDS)) {
+        return jsonResponse({ ok: false }, 422, origin);
       }
 
       const response = await fetch(env.APPS_SCRIPT_URL, {
