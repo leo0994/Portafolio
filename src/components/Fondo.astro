@@ -1,7 +1,7 @@
 ---
-// Fondo de la página: dos luces suaves y un campo de letras que se encienden
-// y cambian cerca del mouse (o al tocar), igual que el efecto de los títulos.
-// En reposo no gasta nada: solo dibuja mientras haya letras encendidas.
+// Fondo de la página. En el oscuro, datos (0, 1 y bloques) que suben por columnas
+// y cambian solos. En el claro, ondas en relieve y letras quietas. En los dos, lo
+// que está cerca del mouse (o donde se toca) se enciende.
 ---
 
 <div id="fondo" aria-hidden="true">
@@ -12,106 +12,172 @@
 </div>
 
 <script>
-  const CHARS =
+  const LETRAS =
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-=<>?/";
-  const CELDA = 26;
-  const RADIO = 150;
+  const RADIO = 140;
+  const CUADRO = 1000 / 30;
 
-  type Celda = { x: number; y: number; letra: string; base: number; borde: number; calor: number };
+  type Celda = { dato: number; base: number; calor: number };
+  type Columna = { x: number; borde: number; velocidad: number; subida: number; celdas: (Celda | null)[] };
+  type Flujo = { col: number; fila: number; paso: number; espera: number };
 
   const fondo = document.getElementById("fondo")!;
-  const canvas = fondo.querySelector("canvas")!;
-  const ctx = canvas.getContext("2d")!;
+  const lienzo = fondo.querySelector("canvas")!;
+  const datos = lienzo.getContext("2d")!;
   const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)");
 
-  let celdas: (Celda | null)[] = [];
-  let columnas = 0;
-  let color = "";
+  let claro = false;
+  let celda = 22;
+  let ancho = 0;
+  let alto = 0;
+  let columnas: Columna[] = [];
+  let filas = 0;
+  let flujos: Flujo[] = [];
   let fuerza = 0;
-  let animando = false;
-  const encendidas = new Set<Celda>();
+  let hayCalor = false;
+  // Los signos ya dibujados: copiarlos es más rápido que escribirlos en cada cuadro.
+  const moldes = document.createElement("canvas");
+  let signos: string[] = [];
 
-  const alAzar = () => CHARS[Math.floor(Math.random() * CHARS.length)];
+  const alAzar = () =>
+    claro ? Math.floor(Math.random() * signos.length) : Math.random() < 0.3 ? 2 : Math.random() < 0.5 ? 0 : 1;
+  const nuevoFlujo = (repartido = false): Flujo => ({
+    col: Math.floor(Math.random() * columnas.length),
+    fila: repartido ? Math.floor(Math.random() * filas) : filas,
+    paso: 45 + Math.random() * 70,
+    espera: Math.random() * 1500,
+  });
 
-  function pintar(c: Celda) {
-    ctx.clearRect(c.x - CELDA / 2, c.y - CELDA / 2, CELDA, CELDA);
-    // En el centro, detrás de los textos, las letras casi no se ven.
-    ctx.globalAlpha = c.borde * (c.base * fuerza + c.calor * 0.6);
-    ctx.fillText(c.letra, c.x, c.y);
+  function pintarDatos() {
+    datos.clearRect(0, 0, ancho, alto);
+    const lado = moldes.height;
+    for (const col of columnas) {
+      const vuelta = col.celdas.length * celda;
+      col.celdas.forEach((c, i) => {
+        if (!c) return;
+        const alfa = col.borde * Math.min(1, c.base * fuerza + c.calor * (claro ? 0.6 : 0.85));
+        if (alfa < 0.012) return;
+        const y = ((i * celda - col.subida + vuelta) % vuelta) - celda;
+        datos.globalAlpha = alfa;
+        datos.drawImage(moldes, c.dato * lado, 0, lado, lado, col.x, y, celda, celda);
+      });
+    }
   }
 
   function pintarTodo() {
     const estilo = getComputedStyle(document.documentElement);
-    color = estilo.getPropertyValue("--fondo-letras").trim();
-    fuerza = parseFloat(estilo.getPropertyValue("--fondo-letras-fuerza"));
-    ctx.fillStyle = color;
-    ctx.font = "400 13px Inter, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    for (const c of celdas) if (c) pintar(c);
+    fuerza = parseFloat(estilo.getPropertyValue("--fondo-datos-fuerza"));
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    moldes.height = Math.round(celda * dpr);
+    moldes.width = moldes.height * signos.length;
+    const molde = moldes.getContext("2d")!;
+    molde.scale(moldes.height / celda, moldes.height / celda);
+    molde.fillStyle = estilo.getPropertyValue("--fondo-datos").trim();
+    molde.font = claro ? "400 13px Inter, sans-serif" : "600 13px ui-monospace, Consolas, Menlo, monospace";
+    molde.textAlign = "center";
+    molde.textBaseline = "middle";
+    signos.forEach((signo, i) => {
+      const x = i * celda + celda / 2;
+      if (signo === "■") molde.fillRect(x - 3, celda / 2 - 3, 6, 6);
+      else molde.fillText(signo, x, celda / 2);
+    });
+    pintarDatos();
   }
 
   function crear() {
-    const ancho = fondo.clientWidth;
-    const alto = fondo.clientHeight;
+    claro = document.documentElement.dataset.theme === "light";
+    celda = claro ? 26 : 22;
+    signos = claro ? [...LETRAS] : ["0", "1", "■"];
+    ancho = fondo.clientWidth;
+    alto = fondo.clientHeight;
     const dpr = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = ancho * dpr;
-    canvas.height = alto * dpr;
-    ctx.scale(dpr, dpr);
-    encendidas.clear();
-    columnas = Math.ceil(ancho / CELDA);
-    celdas = Array.from({ length: columnas * Math.ceil(alto / CELDA) }, (_, i) => {
-      if (Math.random() < 0.3) return null;
-      const x = (i % columnas) * CELDA + CELDA / 2;
-      const y = Math.floor(i / columnas) * CELDA + CELDA / 2;
-      const lejos = (Math.abs(x - ancho / 2) - 330) / 260;
-      const borde = 0.22 + 0.78 * Math.min(1, Math.max(0, lejos));
-      return { x, y, letra: alAzar(), base: 0.25 + Math.random() * 0.75, borde, calor: 0 };
+    lienzo.width = ancho * dpr;
+    lienzo.height = alto * dpr;
+    datos.scale(dpr, dpr);
+    filas = Math.ceil(alto / celda) + 1;
+    columnas = Array.from({ length: Math.ceil(ancho / celda) }, (_, i) => {
+      const lejos = (Math.abs(i * celda + celda / 2 - ancho / 2) - 330) / 240;
+      return {
+        x: i * celda,
+        borde: ancho < 700 && !claro ? 0.5 : 0.2 + 0.8 * Math.min(1, Math.max(0, lejos)),
+        velocidad: claro ? 0 : 10 + Math.random() * 22,
+        subida: claro ? 0 : Math.random() * celda,
+        celdas: Array.from({ length: filas }, () =>
+          Math.random() < 0.25 ? null : { dato: alAzar(), base: claro ? 0.25 + Math.random() * 0.75 : Math.random() ** 3, calor: 0 },
+        ),
+      };
     });
+    flujos = Array.from({ length: claro ? 0 : Math.min(26, Math.round(columnas.length / 2.6)) }, () => nuevoFlujo(true));
     pintarTodo();
+  }
+
+  // La casilla que ahora mismo está a esa altura de la pantalla.
+  function casilla(col: Columna | undefined, y: number) {
+    if (!col || y < 0) return null;
+    return col.celdas[Math.round((y + celda / 2 + col.subida) / celda) % col.celdas.length];
+  }
+
+  function calentar(c: Celda | null | undefined, calor: number) {
+    if (!c || calor <= c.calor) return;
+    c.calor = calor;
+    hayCalor = true;
   }
 
   function encender(px: number, py: number) {
     if (sinMovimiento.matches) return;
-    const desde = Math.max(0, Math.floor((px - RADIO) / CELDA));
-    const hasta = Math.min(columnas - 1, Math.floor((px + RADIO) / CELDA));
-    for (let f = Math.max(0, Math.floor((py - RADIO) / CELDA)); f <= (py + RADIO) / CELDA; f++) {
-      for (let col = desde; col <= hasta; col++) {
-        const c = celdas[f * columnas + col];
-        if (!c) continue;
-        const calor = 1 - Math.hypot(c.x - px, c.y - py) / RADIO;
-        if (calor <= c.calor) continue;
-        c.calor = calor;
-        encendidas.add(c);
-      }
-    }
-    if (!animando && encendidas.size) {
-      animando = true;
-      antes = performance.now();
-      requestAnimationFrame(animar);
+    for (const col of columnas) {
+      const dx = col.x + celda / 2 - px;
+      if (Math.abs(dx) > RADIO) continue;
+      for (let y = Math.max(0, py - RADIO); y <= py + RADIO; y += celda)
+        calentar(casilla(col, y), 0.8 * (1 - Math.hypot(dx, y - py) / RADIO));
     }
   }
 
   let antes = 0;
   function animar(ahora: number) {
-    const delta = Math.min(100, Math.max(0, ahora - antes));
+    if (sinMovimiento.matches) return;
+    requestAnimationFrame(animar);
+    const delta = ahora - antes;
+    if (delta < CUADRO - 4) return;
     antes = ahora;
-    for (const c of encendidas) {
-      c.calor *= Math.exp(-delta / 420);
-      if (Math.random() < (delta / 90) * c.calor) c.letra = alAzar();
-      if (c.calor < 0.02) {
-        c.calor = 0;
-        encendidas.delete(c);
+    // Las letras del claro están quietas: si no hay nada encendido, no se dibuja.
+    if (claro && !hayCalor) return;
+    const ms = Math.min(100, delta);
+    flujos.forEach((f, i) => {
+      f.espera -= ms;
+      while (f.espera <= 0) {
+        f.espera += f.paso;
+        f.fila--;
+        calentar(casilla(columnas[f.col], f.fila * celda), 1);
+        if (f.fila < 0) {
+          flujos[i] = nuevoFlujo();
+          break;
+        }
       }
-      pintar(c);
+    });
+    hayCalor = false;
+    const enfriar = Math.exp(-ms / 480);
+    for (const col of columnas) {
+      col.subida = (col.subida + (col.velocidad * ms) / 1000) % (col.celdas.length * celda);
+      for (const c of col.celdas) {
+        if (!c) continue;
+        c.calor = c.calor < 0.02 ? 0 : c.calor * enfriar;
+        if (c.calor) hayCalor = true;
+        // Cada dato cambia más o menos cada 3 segundos, y más rápido si está encendido.
+        if (Math.random() < (claro ? 0 : ms / 3000) + (ms / 160) * c.calor) {
+          c.dato = alAzar();
+          if (!claro) calentar(c, 0.16 * Math.random());
+        }
+      }
     }
-    animando = encendidas.size > 0;
-    if (animando) requestAnimationFrame(animar);
+    pintarDatos();
   }
 
   new ResizeObserver(crear).observe(fondo);
+  requestAnimationFrame(animar);
+  sinMovimiento.addEventListener("change", () => requestAnimationFrame(animar));
+  window.addEventListener("themechange", crear);
   document.fonts.ready.then(pintarTodo);
-  window.addEventListener("themechange", pintarTodo);
   window.addEventListener(
     "pointermove",
     (e) => e.pointerType === "mouse" && encender(e.clientX, e.clientY),
