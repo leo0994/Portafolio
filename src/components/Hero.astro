@@ -3,7 +3,10 @@ import SectionContainer from "./SectionContainer.astro";
 import HeroSection from "./HeroSection.astro";
 ---
 
-<SectionContainer id="inicio" class="pt-64 pb-40">
+<SectionContainer
+  id="inicio"
+  class="max-sm:min-h-[calc(100svh-120px)] max-sm:pt-[max(2rem,calc((100svh-500px)/2))] max-sm:pb-8 sm:pt-64 sm:pb-40"
+>
   <HeroSection />
 </SectionContainer>
 
