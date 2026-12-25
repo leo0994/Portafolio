@@ -438,7 +438,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       // Si el número no sirve para el país elegido pero sí con código
       // internacional (por ejemplo 34612345678), cambia al país correcto.
       const detectCountry = () => {
-        if (iti.isValidNumber() !== false) return;
+        if (!intlTelInput.utils || iti.isValidNumber() !== false) return;
         const digits = digitsOf(phoneInput.value);
         if (digits.length >= 8) tryAsInternational(digits);
       };
@@ -572,12 +572,42 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
         return;
       }
 
+      // El validador del teléfono carga al final: en conexiones lentas puede faltar.
+      if (!intlTelInput.utils) {
+        submit.disabled = true;
+        status.textContent = message("contact_sending");
+        try {
+          intlTelInput.utils = (await import("intl-tel-input/utils")).default;
+        } catch {
+          status.textContent = message("contact_error");
+          return;
+        } finally {
+          submit.disabled = false;
+        }
+      }
+
       detectCountry();
 
       if (!iti.isValidNumber()) {
         status.textContent = message("contact_phone_invalid");
         phoneInput.focus();
         return;
+      }
+
+      // Cloudflare puede seguir verificando: se espera y el mensaje sale solo.
+      const robotToken = () => new FormData(form).get("cf-turnstile-response");
+      if (!robotToken()) {
+        submit.disabled = true;
+        status.textContent = message("contact_verify");
+        for (let i = 0; i < 90 && !robotToken(); i++) {
+          await new Promise((resolve) => setTimeout(resolve, 500));
+        }
+        submit.disabled = false;
+        if (!robotToken()) {
+          status.textContent = message("contact_verify_failed");
+          (window as any).turnstile?.reset();
+          return;
+        }
       }
 
       const values = new FormData(form);
@@ -587,7 +617,6 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       if (
         !endpoint ||
         typeof token !== "string" ||
-        !token ||
         typeof values.get("website") !== "string"
       ) {
         status.textContent = message("contact_error");
@@ -624,7 +653,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
         const result = await response.json();
 
         if (!response.ok || result.ok !== true) {
-          throw new Error("Contact submission failed");
+          throw new Error(String(response.status));
         }
 
         const nombre = String(values.get("nombre")).trim();
@@ -637,8 +666,11 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
         }
         status.textContent = message("contact_success");
         void celebrate(nombre, email);
-      } catch {
-        status.textContent = message("contact_error");
+      } catch (error) {
+        // El código ayuda a saber si falló Cloudflare (400) o el correo (502).
+        const code = error instanceof Error && /^\d+$/.test(error.message);
+        status.textContent =
+          message("contact_error") + (code ? ` (${error.message})` : "");
         if ((window as any).turnstile) {
           (window as any).turnstile.reset();
         }
