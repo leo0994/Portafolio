@@ -21,9 +21,16 @@ import HeroSection from "./HeroSection.astro";
       return result;
     }
 
+    // Reserva el tamaño final y pone letras al azar, respetando los espacios
+    function scramble(element, finalText) {
+      window.fijarTexto(element, finalText);
+      element.textContent = finalText.replace(/\S/g, () => randomText(1));
+    }
+
     // Efecto hacker
     function hackerEffect(element, finalText, duration, interval) {
       if (!element || !finalText) return;
+      const turno = window.fijarTexto(element, finalText);
       const chars =
         "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-=<>?/";
       let frame = 0;
@@ -31,11 +38,12 @@ import HeroSection from "./HeroSection.astro";
       const textLength = finalText.length;
 
       function animate() {
+        if (element.turno !== turno) return;
         const progress = frame / totalFrames;
         const revealedCount = Math.floor(progress * textLength);
         let result = "";
         for (let i = 0; i < textLength; i++) {
-          if (i < revealedCount) {
+          if (i < revealedCount || /\s/.test(finalText[i])) {
             result += finalText[i];
           } else {
             result += chars[Math.floor(Math.random() * chars.length)];
@@ -47,6 +55,7 @@ import HeroSection from "./HeroSection.astro";
           setTimeout(animate, interval);
         } else {
           element.textContent = finalText;
+          window.soltarTexto(element);
         }
       }
       animate();
@@ -58,7 +67,7 @@ import HeroSection from "./HeroSection.astro";
       var nameText = document.getElementById("name-text");
       if (nameText) {
         var finalName = nameText.getAttribute("data-final") || "Leo Barrantes";
-        nameText.textContent = randomText(finalName.length);
+        scramble(nameText, finalName);
         nameText.classList.add("scrambled");
       }
 
@@ -68,7 +77,7 @@ import HeroSection from "./HeroSection.astro";
         var finalDesc =
           descText.getAttribute("data-final") ||
           "3+ years of experience. From San José, Costa Rica.";
-        descText.textContent = randomText(finalDesc.length);
+        scramble(descText, finalDesc);
         descText.classList.add("scrambled");
       }
 
@@ -78,7 +87,7 @@ import HeroSection from "./HeroSection.astro";
         var originalText = span.textContent.trim();
         if (originalText && originalText.length > 0) {
           span.setAttribute("data-final", originalText);
-          span.textContent = randomText(originalText.length);
+          scramble(span, originalText);
         }
       });
     }

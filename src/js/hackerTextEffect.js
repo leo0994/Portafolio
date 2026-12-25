@@ -3,6 +3,7 @@
 
 export function hackerTextEffect(element, finalText, duration = 1000, interval = 30) {
   if (!element) return;
+  const turno = window.fijarTexto(element, finalText);
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-=<>?/';
   let frame = 0;
   const totalFrames = Math.floor(duration / interval);
@@ -13,6 +14,7 @@ export function hackerTextEffect(element, finalText, duration = 1000, interval =
   }
   
   function animate() {
+    if (element.turno !== turno) return;
     // Calcular cuántas letras ya deberían estar reveladas (progresivo)
     const progress = frame / totalFrames;
     const revealedCount = Math.floor(progress * textLength);
@@ -44,6 +46,7 @@ export function hackerTextEffect(element, finalText, duration = 1000, interval =
         element.placeholder = finalText;
       } else {
         element.textContent = finalText;
+        window.soltarTexto(element);
       }
     }
   }

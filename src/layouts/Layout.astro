@@ -14,6 +14,25 @@ import "@fontsource/inter/800.css";
 import Footer from "../components/Footer.astro";
 
 const { description, title } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL("og.jpg", canonical).href;
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Leo Barrantes",
+  url: canonical,
+  image: ogImage,
+  jobTitle: "Desarrollador Full Stack",
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "San José",
+    addressCountry: "CR",
+  },
+  sameAs: [
+    "https://www.linkedin.com/in/leo-barrantes-928aa122a",
+    "https://github.com/leo0994",
+  ],
+};
 const base = import.meta.env.BASE_URL;
 
 // ID de medición de Google Analytics 4 (Admin > Flujos de datos > Web)
@@ -34,7 +53,28 @@ const GA_ID = "G-6HNZ11KV86";
     />
 
     <meta name="generator" content={Astro.generator} />
-    <title>Leo Portafolio</title>
+    <title>{title}</title>
+    <link rel="canonical" href={canonical} />
+    <link rel="apple-touch-icon" href={`${base}icons/logo-plasma-celeste.png`} />
+
+    <!-- Vista previa al compartir el enlace -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Leo Barrantes" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta property="og:locale" content="es_CR" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify(person)}
+    />
 
     <!-- Google Analytics 4 -->
     <script
@@ -51,19 +91,6 @@ const GA_ID = "G-6HNZ11KV86";
       gtag("config", GA_ID);
     </script>
 
-    <!-- GSAP CDN -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"
-    ></script>
-
-    <!-- i18next CDN -->
-    <script src="https://unpkg.com/i18next@23.4.6/dist/umd/i18next.js"></script>
-
-    <!-- Typed.js CDN -->
-    <script
-      src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"
-      onload="console.log('✅ Typed.js cargado desde CDN'); window.typedLoaded = true;"
-    ></script>
-
     <!-- Script de temas (debe cargar antes que el body para evitar flash) -->
     <script is:inline>
       // Cargar tema guardado antes de que se renderice la página
@@ -73,6 +100,42 @@ const GA_ID = "G-6HNZ11KV86";
           document.documentElement.setAttribute("data-theme", savedTheme);
         }
       })();
+    </script>
+
+    <!-- Efecto de letras: reserva el tamaño del texto final para que las letras
+         al azar no muevan lo que está alrededor. Devuelve un turno: si empieza
+         otro efecto en el mismo texto, el anterior se detiene. -->
+    <script is:inline>
+      window.soltarTexto = (el) => {
+        for (const prop of [
+          "display",
+          "width",
+          "height",
+          "clip-path",
+          "vertical-align",
+          "white-space",
+        ])
+          el.style.removeProperty(prop);
+      };
+      window.fijarTexto = (el, textoFinal) => {
+        window.soltarTexto(el);
+        el.turno = (el.turno || 0) + 1;
+        el.textContent = textoFinal;
+        const { width, height } = el.getBoundingClientRect();
+        if (!width) return el.turno; // oculto, por ejemplo el menú en móvil
+        const estilo = getComputedStyle(el);
+        // Si cabe en una línea, las letras anchas no deben partirla en dos.
+        if (height < 1.8 * parseFloat(estilo.lineHeight))
+          el.style.whiteSpace = "nowrap";
+        if (estilo.display.startsWith("inline")) {
+          el.style.display = "inline-block";
+          el.style.verticalAlign = "top";
+        }
+        el.style.width = Math.ceil(width) + "px";
+        el.style.height = height + "px";
+        el.style.clipPath = "inset(-4px)";
+        return el.turno;
+      };
     </script>
 
     <!-- Script para animar el favicon giratorio -->
@@ -90,6 +153,7 @@ const GA_ID = "G-6HNZ11KV86";
           canvas.height = 32;
 
           function rotateFavicon() {
+            if (document.hidden) return;
             const now = Date.now();
             const delta = (now - lastTime) / 1000; // segundos transcurridos
             lastTime = now;
@@ -108,10 +172,10 @@ const GA_ID = "G-6HNZ11KV86";
 
             // 45 grados por segundo = 8 segundos por rotación completa (igual que animate-spin-slow)
             angle = (angle + 45 * delta) % 360;
-            requestAnimationFrame(rotateFavicon);
           }
 
-          rotateFavicon();
+          // 10 veces por segundo basta: cada cuadro genera un PNG nuevo.
+          setInterval(rotateFavicon, 100);
         };
 
         img.src = faviconPath;
@@ -137,163 +201,58 @@ const GA_ID = "G-6HNZ11KV86";
     <!-- Cursor personalizado -->
     <div id="custom-cursor"></div>
 
-    <!-- SVG Filters para efecto líquido -->
-    <svg style="position: absolute; width: 0; height: 0;">
-      <defs>
-        <filter id="liquid-filter" x="-50%" y="-50%" width="200%" height="200%">
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.01"
-            numOctaves="3"
-            result="noise"
-          >
-            <animate
-              attributeName="baseFrequency"
-              dur="20s"
-              values="0.01;0.03;0.01"
-              repeatCount="indefinite"></animate>
-          </feTurbulence>
-          <feDisplacementMap
-            in="SourceGraphic"
-            in2="noise"
-            scale="8"
-            xChannelSelector="R"
-            yChannelSelector="G"></feDisplacementMap>
-        </filter>
-
-        <filter
-          id="liquid-filter-intense"
-          x="-50%"
-          y="-50%"
-          width="200%"
-          height="200%"
-        >
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.02"
-            numOctaves="4"
-            result="noise"
-          >
-            <animate
-              attributeName="baseFrequency"
-              dur="10s"
-              values="0.02;0.05;0.02"
-              repeatCount="indefinite"></animate>
-          </feTurbulence>
-          <feDisplacementMap
-            in="SourceGraphic"
-            in2="noise"
-            scale="15"
-            xChannelSelector="R"
-            yChannelSelector="G"></feDisplacementMap>
-        </filter>
-      </defs>
-    </svg>
-
     <Header />
     <slot />
     <Footer />
     <div class="h-10"></div>
   </body>
 
-  <script is:inline define:vars={{ base: import.meta.env.BASE_URL }}>
-    document.addEventListener("DOMContentLoaded", () => {
-      console.log("🚀 DOM cargado, iniciando i18next...");
+  <script>
+    import i18next from "i18next";
+    import Typed from "typed.js";
+    import es from "../../public/locales/es/translation.json";
+    import en from "../../public/locales/en/translation.json";
 
-      const savedLang = localStorage.getItem("lang");
-      const userLang =
-        savedLang || (navigator.language.startsWith("en") ? "en" : "es");
+    // Los scripts inline de la página usan estas librerías como globales. Este
+    // módulo corre antes de DOMContentLoaded, así que ya están listas para ellos.
+    Object.assign(window, { i18next, Typed });
 
-      // Usar base path de Astro (se ajusta automáticamente a desarrollo/producción)
-      const basePath = base.endsWith("/") ? base.slice(0, -1) : base;
-      console.log("🔧 Base path:", basePath);
-
-      // Cargar traducciones primero
-      Promise.all([
-        fetch(`${basePath}/locales/es/translation.json`).then((r) => r.json()),
-        fetch(`${basePath}/locales/en/translation.json`).then((r) => r.json()),
-      ])
-        .then(([esData, enData]) => {
-          console.log("✅ Traducciones descargadas");
-
-          // Inicializar i18next con los recursos ya cargados
-          return i18next.init({
-            lng: userLang,
-            debug: true,
-            resources: {
-              es: { translation: esData },
-              en: { translation: enData },
-            },
-          });
-        })
-        .then(() => {
-          console.log("✅ i18next inicializado con idioma:", i18next.language);
-          inicializarSistemaIdiomas();
-        })
-        .catch((error) => {
-          console.error("❌ Error:", error);
-        });
-
-      function actualizarTextos() {
-        console.log("🔄 Actualizando textos...");
-        document.querySelectorAll("[data-i18n]").forEach((el) => {
-          const clave = el.getAttribute("data-i18n");
-          const traduccion = i18next.t(clave);
-          if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") {
-            el.setAttribute("placeholder", traduccion);
-          } else {
-            el.innerText = traduccion;
-          }
-        });
-      }
-
-      function actualizarBotonesIdioma() {
-        const proximoIdioma = i18next.language === "es" ? "EN" : "ES";
-        const btnDesktop = document.getElementById("language-toggle");
-        const btnMobile = document.getElementById("language-toggle-mobile");
-
-        if (btnDesktop) btnDesktop.innerText = proximoIdioma;
-        if (btnMobile) btnMobile.innerText = proximoIdioma;
-        console.log("✅ Botones actualizados:", proximoIdioma);
-      }
-
-      function toggleIdioma() {
-        const nuevoIdioma = i18next.language === "es" ? "en" : "es";
-        console.log(`🔄 Cambiando idioma a ${nuevoIdioma}`);
-        localStorage.setItem("lang", nuevoIdioma);
-        i18next.changeLanguage(nuevoIdioma).then(() => {
-          actualizarTextos();
-          actualizarBotonesIdioma();
-          console.log("✅ Idioma cambiado");
-          // Disparar evento para actualizar Typed.js
-          window.dispatchEvent(new Event("languageChanged"));
-        });
-      }
-
-      function inicializarSistemaIdiomas() {
-        console.log("🚀 Inicializando sistema de idiomas");
-        actualizarTextos();
-        actualizarBotonesIdioma();
-
-        const btnDesktop = document.getElementById("language-toggle");
-        const btnMobile = document.getElementById("language-toggle-mobile");
-
-        if (btnDesktop) {
-          btnDesktop.addEventListener("click", toggleIdioma);
-          console.log("✅ Listener agregado a botón desktop");
-        }
-        if (btnMobile) {
-          btnMobile.addEventListener("click", toggleIdioma);
-          console.log("✅ Listener agregado a botón móvil");
-        }
-      }
-
-      window.debugLanguage = {
-        toggleIdioma,
-        actualizarTextos,
-        currentLang: () => i18next.language,
-      };
+    i18next.init({
+      lng:
+        localStorage.getItem("lang") ||
+        (navigator.language.startsWith("en") ? "en" : "es"),
+      initAsync: false,
+      resources: { es: { translation: es }, en: { translation: en } },
     });
+
+    function actualizarTextos() {
+      document.documentElement.lang = i18next.language;
+      document.querySelectorAll<HTMLElement>("[data-i18n]").forEach((el) => {
+        const traduccion = i18next.t(el.dataset.i18n!);
+        if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") {
+          el.setAttribute("placeholder", traduccion);
+        } else {
+          el.innerText = traduccion;
+        }
+      });
+      botones.forEach((boton) => {
+        boton.innerText = i18next.language === "es" ? "EN" : "ES";
+      });
+    }
+
+    const botones = document.querySelectorAll<HTMLElement>(
+      "#language-toggle, #language-toggle-mobile",
+    );
+    botones.forEach((boton) =>
+      boton.addEventListener("click", async () => {
+        const idioma = i18next.language === "es" ? "en" : "es";
+        localStorage.setItem("lang", idioma);
+        await i18next.changeLanguage(idioma);
+        actualizarTextos();
+        window.dispatchEvent(new Event("languageChanged"));
+      }),
+    );
+    actualizarTextos();
   </script>
 
   <script is:inline>
@@ -336,11 +295,6 @@ const GA_ID = "G-6HNZ11KV86";
       const navLinks = document.querySelectorAll(".nav-link");
       const header = document.querySelector("header");
 
-      if (typeof gsap === "undefined") {
-        console.error("GSAP no está disponible para animaciones");
-        return;
-      }
-
       // Crear underline para animaciones
       if (nav && navLinks.length > 0) {
         const underline = document.createElement("div");
@@ -349,35 +303,25 @@ const GA_ID = "G-6HNZ11KV86";
 
         nav.style.position = "relative";
 
-        gsap.set(underline, { width: "0px", opacity: 0, scaleX: 0.5 });
-
         navLinks.forEach((link) => {
           link.addEventListener("mouseenter", (event) => {
             const linkRect = link.getBoundingClientRect();
             const navRect = nav.getBoundingClientRect();
 
-            gsap.to(underline, {
+            Object.assign(underline.style, {
               width: linkRect.width + "px",
-              height: "3px",
               left: linkRect.left - navRect.left + "px",
               top: linkRect.bottom - navRect.top - 2 + "px",
               opacity: 1,
-              background:
-                "linear-gradient(90deg, rgb(0, 81, 107), rgb(255, 255, 255), rgb(0, 81, 107))",
-              boxShadow: "0 0 10px rgb(15, 94, 173)",
-              scaleX: 1.3,
-              duration: 0.3,
-              ease: "power3.out",
+              transform: "scaleX(1.3)",
             });
           });
 
           link.addEventListener("mouseleave", () => {
-            gsap.to(underline, {
+            Object.assign(underline.style, {
               width: "0px",
               opacity: 0,
-              scaleX: 0.5,
-              duration: 0.3,
-              ease: "power3.in",
+              transform: "scaleX(0.5)",
             });
           });
         });
@@ -994,6 +938,10 @@ const GA_ID = "G-6HNZ11KV86";
 
         // Crear partículas flotantes elegantes alrededor del click
         createFloatingParticles(x, y);
+        if (!animando) {
+          animando = true;
+          requestAnimationFrame(animateEffects);
+        }
       }
 
       // Partículas flotantes elegantes (complemento al ripple)
@@ -1061,6 +1009,7 @@ const GA_ID = "G-6HNZ11KV86";
         }
       }
 
+      let animando = false;
       function animateEffects() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -1084,10 +1033,10 @@ const GA_ID = "G-6HNZ11KV86";
           }
         }
 
-        requestAnimationFrame(animateEffects);
+        // Solo dibuja mientras haya ondas o partículas en pantalla.
+        animando = ripples.length > 0 || floatingParticles.length > 0;
+        if (animando) requestAnimationFrame(animateEffects);
       }
-
-      animateEffects();
 
       console.log("✨ Efectos interactivos modernos activados");
     })();

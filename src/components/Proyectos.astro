@@ -1,4 +1,6 @@
 ---
+import { t } from "../i18n/es";
+
 const base = import.meta.env.BASE_URL;
 
 type Project = {
@@ -112,6 +114,9 @@ const projects: Project[] = [
     category: "propio",
   },
 ];
+
+// El primero va en el HTML del build; el script de abajo cambia el panel.
+const first = projects[0];
 ---
 
 <section
@@ -168,10 +173,19 @@ const projects: Project[] = [
       class="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm p-5 sm:p-6"
       data-proyecto-panel
     >
-      <div data-proyecto-fotos class="mb-6 transition-opacity duration-200"></div>
+      <div data-proyecto-fotos class="mb-6 transition-opacity duration-200">
+        <div class="relative overflow-hidden rounded-xl h-72 sm:h-80">
+          <img
+            src={first.images[0]}
+            alt={t(first.titleKey)}
+            loading="lazy"
+            class="h-full w-full object-cover rounded-xl"
+          />
+        </div>
+      </div>
 
       <div class="flex items-center gap-2 flex-wrap">
-        <h3 class="text-2xl font-semibold text-white" data-proyecto-titulo></h3>
+        <h3 class="text-2xl font-semibold text-white" data-proyecto-titulo>{t(first.titleKey)}</h3>
         <span
           data-proyecto-privado
           class="hidden text-[10px] font-bold uppercase tracking-wide px-2 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40"
@@ -188,7 +202,7 @@ const projects: Project[] = [
       </div>
 
       <p data-proyecto-cliente class="hidden text-xs text-[#2dbdff] font-medium mt-1"></p>
-      <p class="text-gray-400 text-sm mt-2" data-proyecto-desc></p>
+      <p class="text-gray-400 text-sm mt-2" data-proyecto-desc>{t(first.descriptionKey)}</p>
 
       <div class="flex flex-wrap gap-2 mt-4" data-proyecto-tech></div>
 
@@ -223,7 +237,7 @@ const projects: Project[] = [
           class="proyecto-tab shrink-0 md:shrink text-left px-4 py-3 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition whitespace-nowrap md:whitespace-normal"
         >
           <span class="flex items-center gap-1.5 text-sm font-semibold text-white">
-            <span data-i18n={project.titleKey}>{project.titleKey}</span>
+            <span data-i18n={project.titleKey}>{t(project.titleKey)}</span>
             {project.inProgress && (
               <span class="proyecto-tab-dot" title="En desarrollo" />
             )}
@@ -323,19 +337,19 @@ const projects: Project[] = [
     const cellClass = "h-full w-full object-cover rounded-xl";
     const shimmerClass = inProgress ? "proyecto-shimmer" : "";
     if (images.length <= 1) {
-      return `<div class="relative overflow-hidden rounded-xl h-72 sm:h-80 ${shimmerClass}"><img src="${images[0]}" alt="${title}" class="${cellClass}" /></div>`;
+      return `<div class="relative overflow-hidden rounded-xl h-72 sm:h-80 ${shimmerClass}"><img src="${images[0]}" alt="${title}" loading="lazy" class="${cellClass}" /></div>`;
     }
     if (images.length === 2) {
       return `<div class="relative overflow-hidden grid grid-cols-2 gap-2 h-72 sm:h-80 ${shimmerClass}">${images
-        .map((src) => `<img src="${src}" alt="${title}" class="${cellClass}" />`)
+        .map((src) => `<img src="${src}" alt="${title}" loading="lazy" class="${cellClass}" />`)
         .join("")}</div>`;
     }
     const [first, ...rest] = images;
     return `<div class="relative overflow-hidden grid grid-cols-2 grid-rows-2 gap-2 h-72 sm:h-80 ${shimmerClass}">
-      <img src="${first}" alt="${title}" class="row-span-2 ${cellClass}" />
+      <img src="${first}" alt="${title}" loading="lazy" class="row-span-2 ${cellClass}" />
       ${rest
         .slice(0, 2)
-        .map((src) => `<img src="${src}" alt="${title}" class="${cellClass}" />`)
+        .map((src) => `<img src="${src}" alt="${title}" loading="lazy" class="${cellClass}" />`)
         .join("")}
     </div>`;
   }

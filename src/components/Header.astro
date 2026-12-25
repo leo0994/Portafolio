@@ -164,8 +164,9 @@ const base = import.meta.env.BASE_URL;
   </div>
 </header>
 
-<script type="module">
-  import { hackerTextEffect } from "/src/js/hackerTextEffect.js";
+<script>
+  // @ts-nocheck
+  import { hackerTextEffect } from "../js/hackerTextEffect.js";
 
   // Función para generar texto aleatorio
   function randomText(length) {
@@ -270,82 +271,5 @@ const base = import.meta.env.BASE_URL;
         }, index * 50);
       }
     });
-  });
-
-  // ==================== MENÚ MÓVIL ====================
-  const menuToggle = document.getElementById("menu-toggle");
-  const mobileMenu = document.getElementById("mobile-menu");
-  const mobileOverlay = document.getElementById("mobile-overlay");
-  const closeMenu = document.getElementById("close-menu");
-  const mobileLinks = document.querySelectorAll(".mobile-nav-link");
-
-  // Función para abrir el menú
-  function openMobileMenu() {
-    menuToggle.classList.add("active");
-    mobileMenu.classList.add("active");
-    mobileOverlay.classList.add("active");
-    document.body.style.overflow = "hidden"; // Prevenir scroll
-  }
-
-  // Función para cerrar el menú
-  function closeMobileMenu() {
-    menuToggle.classList.remove("active");
-    mobileMenu.classList.remove("active");
-    mobileOverlay.classList.remove("active");
-    document.body.style.overflow = ""; // Restaurar scroll
-  }
-
-  // Event listeners
-  if (menuToggle) {
-    menuToggle.addEventListener("click", openMobileMenu);
-  }
-
-  if (closeMenu) {
-    closeMenu.addEventListener("click", closeMobileMenu);
-  }
-
-  if (mobileOverlay) {
-    mobileOverlay.addEventListener("click", closeMobileMenu);
-  }
-
-  // Cerrar menú al hacer clic en un enlace con scroll suave
-  mobileLinks.forEach((link) => {
-    link.addEventListener("click", (e) => {
-      e.preventDefault();
-      const targetId = link.getAttribute("href");
-      const targetSection = document.querySelector(targetId);
-
-      closeMobileMenu();
-
-      // Scroll suave después de cerrar el menú
-      setTimeout(() => {
-        if (targetSection) {
-          targetSection.scrollIntoView({
-            behavior: "smooth",
-            block: "start",
-          });
-        }
-      }, 400);
-    });
-  });
-
-  // Cerrar menú con tecla ESC
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && mobileMenu.classList.contains("active")) {
-      closeMobileMenu();
-    }
-  });
-
-  // Cerrar menú al cambiar a modo desktop (resize)
-  let resizeTimer;
-  window.addEventListener("resize", () => {
-    // Debounce para evitar múltiples llamadas
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      // Si la ventana es mayor a 768px (modo desktop) y el menú está abierto, cerrarlo
-      if (window.innerWidth > 768 && mobileMenu.classList.contains("active")) {
-        closeMobileMenu();
-      }
-    }, 100);
   });
 </script>
