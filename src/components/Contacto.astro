@@ -369,6 +369,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
   <script>
     import intlTelInput from "intl-tel-input";
     import "intl-tel-input/styles";
+    import { esMensajeOfensivo } from "../js/mensajeOfensivo";
 
     (() => {
       const form = document.getElementById("contact-form");
@@ -541,6 +542,19 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
 
       if (!form.reportValidity()) return;
 
+      const field = (name: string) =>
+        form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement;
+      if (
+        esMensajeOfensivo(
+          field("mensaje").value,
+          `${field("nombre").value} ${field("apellido").value}`,
+        )
+      ) {
+        status.textContent = message("contact_offensive");
+        field("mensaje").focus();
+        return;
+      }
+
       detectCountry();
 
       if (!iti.isValidNumber()) {
@@ -583,6 +597,13 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
             locale: (window as any).i18next?.language || "es",
           }),
         });
+        if (response.status === 422) {
+          status.textContent = message("contact_offensive");
+          (window as any).turnstile?.reset();
+          field("mensaje").focus();
+          return;
+        }
+
         const result = await response.json();
 
         if (!response.ok || result.ok !== true) {
