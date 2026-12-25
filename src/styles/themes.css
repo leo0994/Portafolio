@@ -19,8 +19,8 @@
   --fondo-luz-a: 0 170 255;
   --fondo-luz-b: 24 84 214;
   --fondo-luz-fuerza: 0.26;
-  --fondo-letras: #5fd0ff;
-  --fondo-letras-fuerza: 0.2;
+  --fondo-datos: #6fe0ff;
+  --fondo-datos-fuerza: 0.3;
 }
 
 html[data-theme="light"] {
@@ -42,8 +42,8 @@ html[data-theme="light"] {
   --fondo-luz-a: 45 176 255;
   --fondo-luz-b: 70 140 240;
   --fondo-luz-fuerza: 0.34;
-  --fondo-letras: #00659b;
-  --fondo-letras-fuerza: 0.24;
+  --fondo-datos: #00659b;
+  --fondo-datos-fuerza: 0.24;
 }
 
 body {
