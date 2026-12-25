@@ -368,6 +368,8 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
   )}
   <script>
     import intlTelInput from "intl-tel-input";
+    import es from "intl-tel-input/locale/es";
+    import en from "intl-tel-input/locale/en";
     import "intl-tel-input/styles";
     import { esMensajeOfensivo } from "../js/mensajeOfensivo";
 
@@ -386,14 +388,29 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       )
         return;
 
-      const iti = intlTelInput(phoneInput, {
-        initialCountry: "cr",
-        separateDialCode: true,
-        formatAsYouType: true,
-        strictMode: true,
-        countryOrder: ["cr", "us", "mx", "es", "co", "pa"],
-        containerClass: "w-full",
-        loadUtils: () => import("intl-tel-input/utils"),
+      const createPhone = (country: string) => {
+        const lang =
+          localStorage.getItem("lang") ||
+          (navigator.language.startsWith("en") ? "en" : "es");
+        return intlTelInput(phoneInput, {
+          initialCountry: country as "cr",
+          separateDialCode: true,
+          formatAsYouType: true,
+          strictMode: true,
+          countryOrder: ["cr", "us", "mx", "es", "co", "pa"],
+          countryNameLocale: lang,
+          uiTranslations: lang === "en" ? en : es,
+          containerClass: "w-full",
+          loadUtils: () => import("intl-tel-input/utils"),
+        });
+      };
+      let iti = createPhone("cr");
+
+      // La lista de países se crea en un idioma: al cambiarlo, se vuelve a crear.
+      window.addEventListener("languageChanged", () => {
+        const country = iti.getSelectedCountry()?.iso2 ?? "cr";
+        iti.destroy();
+        iti = createPhone(country);
       });
 
       const digitsOf = (value: string) => value.replace(/\D/g, "");
@@ -831,14 +848,18 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
         transform: scale(3.4);
       }
     }
-    #contact-form .iti {
+    /* La lista se abre fuera del formulario, directo en el body: por eso los
+       colores van también en .iti--detached-country-selector. */
+    #contact-form .iti,
+    .iti--detached-country-selector {
       --iti-border-color: var(--border-color);
       --iti-country-selector-bg: var(--bg-primary);
       --iti-hover-color: var(--hover-bg);
       --iti-icon-color: var(--text-secondary);
-      --iti-mobile-popup-margin: 16px;
-      width: 100%;
       color: var(--text-primary);
+    }
+    #contact-form .iti {
+      width: 100%;
     }
     #contact-form .iti__selected-dial-code {
       color: var(--text-primary);
@@ -847,27 +868,36 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
     #contact-form .iti__selected-country:focus-visible {
       background-color: var(--hover-bg);
     }
-    .iti__dropdown-content {
-      color: var(--text-primary);
+    .iti--detached-country-selector .iti__country-selector {
+      border: 1px solid var(--border-color);
       border-radius: 0.75rem;
-      overflow: hidden;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
-    .iti__country.iti__highlight {
-      background-color: var(--hover-bg);
+    .iti--detached-country-selector .iti__country-list {
+      border-radius: 0 0 0.75rem 0.75rem;
+    }
+    .iti--fullscreen-popup.iti--detached-country-selector {
+      padding-inline: 16px;
+    }
+    .iti--fullscreen-popup .iti__close-button {
+      right: 0;
     }
     .iti__dial-code {
       color: var(--text-secondary);
-      opacity: 0.75;
     }
     .iti__search-input {
       background-color: var(--card-bg) !important;
       color: var(--text-primary) !important;
       border-color: var(--border-color) !important;
+      border-radius: 0.75rem 0.75rem 0 0;
+    }
+    .iti__search-input:focus-visible {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: -2px;
     }
     .iti__search-input::placeholder {
       color: var(--text-secondary);
-      opacity: 0.7;
+      opacity: 1;
     }
   </style>
 </section>
