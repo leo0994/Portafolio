@@ -1,4 +1,6 @@
 ---
+import { t } from "../i18n/es";
+
 interface Props {
   titleKey: string;
   descriptionKey: string;
@@ -15,21 +17,21 @@ const { dateKey, titleKey, link, descriptionKey } = Astro.props;
 <div class="mb-1 flex items-center">
   <span
     id={`typed-exp-date-${dateKey}`}
-    class="hacker-text px-2 py-0.5 rounded bg-[rgb(30,30,30)] text-xs font-bold text-[#2dbdff] tracking-widest shadow-md"
-    data-final={dateKey}></span>
+    class="hacker-text inline-block align-top px-2 py-0.5 rounded bg-[rgb(30,30,30)] text-xs font-bold text-[#2dbdff] tracking-widest shadow-md"
+    data-final={dateKey}>{t(dateKey)}</span>
 </div>
 <h3 class="text-lg font-semibold text-[#2dbdff]">
   <span
     id={`typed-exp-title-${titleKey}`}
-    class="hacker-text"
-    data-final={titleKey}></span>
+    class="hacker-text inline-block align-top"
+    data-final={titleKey}>{t(titleKey)}</span>
 </h3>
 <p
   class="hacker-text standard-body-text mb-4 text-base"
   data-i18n={descriptionKey}
   data-final={descriptionKey}
->
-</p>
+  set:text={t(descriptionKey)}
+/>
 {
   link && (
     <a

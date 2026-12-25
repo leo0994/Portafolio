@@ -45,13 +45,6 @@ const EXPERIENCE = [
     const CHARS =
       "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
 
-    function randomText(length) {
-      return Array(length)
-        .fill(0)
-        .map(() => CHARS[Math.floor(Math.random() * CHARS.length)])
-        .join("");
-    }
-
     function randomTextFromTemplate(template) {
       return Array.from(template)
         .map((char) => {
@@ -63,12 +56,14 @@ const EXPERIENCE = [
 
     function hackerEffect(element, finalText, duration = 1000, fps = 30) {
       if (!element || !finalText) return;
+      const turno = window.fijarTexto(element, finalText);
 
       const frameInterval = 1000 / fps;
       const totalFrames = Math.ceil(duration / frameInterval);
       let currentFrame = 0;
 
       function animate() {
+        if (element.turno !== turno) return;
         currentFrame++;
         const progress = currentFrame / totalFrames;
         const revealedCount = Math.floor(progress * finalText.length);
@@ -91,6 +86,7 @@ const EXPERIENCE = [
         } else {
           // Asegurar que el texto final se muestre correctamente
           element.textContent = finalText;
+          window.soltarTexto(element);
         }
       }
 
@@ -120,7 +116,8 @@ const EXPERIENCE = [
         if (key) {
           const value = window.i18next.t(key);
           if (value && value !== key) {
-            span.textContent = randomText(value.length);
+            window.fijarTexto(span, value);
+            span.textContent = randomTextFromTemplate(value);
             span.classList.add("scrambled");
             span.setAttribute("data-final-text", value);
           }
@@ -133,7 +130,8 @@ const EXPERIENCE = [
         if (key) {
           const value = window.i18next.t(key);
           if (value && value !== key) {
-            span.textContent = randomText(value.length);
+            window.fijarTexto(span, value);
+            span.textContent = randomTextFromTemplate(value);
             span.classList.add("scrambled");
             span.setAttribute("data-final-text", value);
           }
@@ -148,6 +146,7 @@ const EXPERIENCE = [
           if (key) {
             const value = window.i18next.t(key);
             if (value && value !== key) {
+              window.fijarTexto(p, value);
               p.textContent = randomTextFromTemplate(value);
               p.classList.add("scrambled");
               p.setAttribute("data-final-text", value);

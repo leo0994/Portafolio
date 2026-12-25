@@ -3,6 +3,7 @@ import LinkedinInIcon from "../icons/linkedin.astro";
 import GithubInIcon from "../icons/github.astro";
 import FileCVico from "../icons/filecvico.astro";
 import SocialPill from "./SocialPill.astro";
+import { t, typedStrings } from "../i18n/es";
 
 const base = import.meta.env.BASE_URL;
 ---
@@ -23,8 +24,8 @@ const base = import.meta.env.BASE_URL;
         id="name-text"
         class="text-[var(--brand-blue)] hacker-text"
         data-final="Leo Barrantes"
+        >Leo Barrantes</span
       >
-      </span>
     </h1>
 
     <div class="mt-2 min-h-[5.2rem] sm:min-h-[5.8rem]">
@@ -36,17 +37,17 @@ const base = import.meta.env.BASE_URL;
         >
         <span
           id="typed-text"
-          class="text-[var(--brand-blue)] invisible typed-home-text"></span>
+          class="text-[var(--brand-blue)] invisible typed-home-text">{typedStrings[0]}</span>
       </h2>
     </div>
 
     <p
       id="description-text"
       class="hero-description standard-body-text leading-relaxed mt-4 text-left max-w-[700px] hacker-text"
-      data-final={`Desarrollador de Software\n+3 años de experiencia. De San José, Costa Rica.`}
+      data-final={t("descripcion_principal")}
       data-i18n-key="descripcion_principal"
-    >
-    </p>
+      set:text={t("descripcion_principal")}
+    />
   </div>
 
   <!-- Social Buttons -->
