@@ -6,7 +6,6 @@ import Hero from "../components/Hero.astro";
 import Experience from "../components/Experience.astro";
 import Proyectos from "../components/Proyectos.astro";
 import Contacto from "../components/Contacto.astro";
-import SectionContainer from "../components/SectionContainer.astro";
 ---
 
 <Layout
@@ -16,9 +15,11 @@ import SectionContainer from "../components/SectionContainer.astro";
   <main>
     <Hero />
 
-    <SectionContainer id="experiencia" class="py-24 pb-40">
-      <Experience />
-    </SectionContainer>
+    <section id="experiencia" class="w-full max-w-4xl mx-auto sm:px-6 py-16">
+      <div class="cajon">
+        <Experience />
+      </div>
+    </section>
 
     <Proyectos />
     <Contacto />

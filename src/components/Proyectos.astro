@@ -121,7 +121,7 @@ const first = projects[0];
 
 <section
   id="proyectos"
-  class="max-w-6xl mx-auto px-4 py-16"
+  class="w-full max-w-4xl mx-auto sm:px-6 py-16"
   style="scroll-margin-top: 100px;"
 >
   <!-- Título -->
@@ -170,7 +170,7 @@ const first = projects[0];
   <div class="grid md:grid-cols-[minmax(0,1fr)_280px] gap-6 items-start" data-proyectos-root>
     <!-- Panel: fotos + detalle del proyecto seleccionado -->
     <div
-      class="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm p-5 sm:p-6"
+      class="cajon"
       data-proyecto-panel
     >
       <div data-proyecto-fotos class="mb-6 transition-opacity duration-200">
@@ -201,7 +201,7 @@ const first = projects[0];
         </span>
       </div>
 
-      <p data-proyecto-cliente class="hidden text-xs text-[#2dbdff] font-medium mt-1"></p>
+      <p data-proyecto-cliente class="hidden text-xs text-[var(--brand-blue)] font-medium mt-1"></p>
       <p class="text-gray-400 text-sm mt-2" data-proyecto-desc>{t(first.descriptionKey)}</p>
 
       <div class="flex flex-wrap gap-2 mt-4" data-proyecto-tech></div>
@@ -389,7 +389,7 @@ const first = projects[0];
     linksWrap.innerHTML = project.links
       .map((link) => {
         const label = translate(link.labelKey) || link.labelKey;
-        return `<a href="${link.url}" target="_blank" rel="noopener noreferrer" class="text-[#2dbdff] hover:brightness-125 font-semibold">🔗 <span>${label}</span></a>`;
+        return `<a href="${link.url}" target="_blank" rel="noopener noreferrer" class="text-[var(--brand-blue)] hover:brightness-125 font-semibold">🔗 <span>${label}</span></a>`;
       })
       .join("");
 

@@ -17,10 +17,10 @@ const { dateKey, titleKey, link, descriptionKey } = Astro.props;
 <div class="mb-1 flex items-center">
   <span
     id={`typed-exp-date-${dateKey}`}
-    class="hacker-text inline-block align-top px-2 py-0.5 rounded bg-[rgb(30,30,30)] text-xs font-bold text-[#2dbdff] tracking-widest shadow-md"
+    class="hacker-text inline-block align-top px-2 py-0.5 rounded bg-[rgb(30,30,30)] text-xs font-bold text-[var(--brand-blue)] tracking-widest shadow-md"
     data-final={dateKey}>{t(dateKey)}</span>
 </div>
-<h3 class="text-lg font-semibold text-[#2dbdff]">
+<h3 class="text-lg font-semibold text-[var(--brand-blue)]">
   <span
     id={`typed-exp-title-${titleKey}`}
     class="hacker-text inline-block align-top"
@@ -36,7 +36,7 @@ const { dateKey, titleKey, link, descriptionKey } = Astro.props;
   link && (
     <a
       href={link}
-      class="inline-flex items-center px-4 py-2 text-sm font-medium text-[rgb(240,240,240)] bg-[rgb(25,25,25)] border border-[rgb(220,220,220)] rounded-lg hover:bg-[rgb(50,50,50)] hover:text-[#2dbdff] focus:z-10 focus:ring-4 focus:outline-none focus:ring-[rgb(100,100,100)]"
+      class="inline-flex items-center px-4 py-2 text-sm font-medium text-[rgb(240,240,240)] bg-[rgb(25,25,25)] border border-[rgb(220,220,220)] rounded-lg hover:bg-[rgb(50,50,50)] hover:text-[var(--brand-blue)] focus:z-10 focus:ring-4 focus:outline-none focus:ring-[rgb(100,100,100)]"
     >
       Saber más...
       <svg

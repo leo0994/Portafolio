@@ -9,7 +9,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
 
 <section
   id="contacto"
-  class="max-w-4xl mx-auto px-6 py-16"
+  class="w-full max-w-4xl mx-auto sm:px-6 py-16"
   style="scroll-margin-top: 100px;"
 >
   <div class="flex justify-center items-center mb-8 gap-4">
@@ -209,7 +209,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
 
   <form
     method="POST"
-    class="bg-transparent p-6 rounded-xl border border-white/10 shadow-md space-y-4"
+    class="cajon space-y-4"
     id="contact-form"
     data-endpoint={contactApiUrl}
   >
@@ -300,6 +300,26 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       data-size="flexible"
       ></div>
     )}
+    <script is:inline>
+      // La verificación de Cloudflare usa el mismo tema que la página.
+      (function () {
+        const caja = document.querySelector(".cf-turnstile");
+        if (!caja) return;
+        const tema = () => document.documentElement.dataset.theme;
+        caja.dataset.theme = tema();
+        window.addEventListener("themechange", () => {
+          caja.dataset.theme = tema();
+          if (!window.turnstile || !caja.childElementCount) return;
+          window.turnstile.remove(caja);
+          window.turnstile.render(caja, {
+            sitekey: caja.dataset.sitekey,
+            action: caja.dataset.action,
+            theme: tema(),
+            size: caja.dataset.size,
+          });
+        });
+      })();
+    </script>
 
     <div class="flex justify-center">
       <button
@@ -731,7 +751,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       background: var(--accent-secondary);
     }
     [data-theme="light"] #contact-sent-close {
-      background: #1d4ed8;
+      background: var(--accent-primary);
       color: #ffffff;
     }
     #contact-sent-close:focus-visible {

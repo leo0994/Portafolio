@@ -8,7 +8,7 @@
   border: 0;
   border-radius: 0;
   padding: 0;
-  color: #0ba9ff;
+  color: var(--brand-blue);
   position: fixed;
   right: max(24px, env(safe-area-inset-right));
   bottom: calc(100px + env(safe-area-inset-bottom));
@@ -40,7 +40,7 @@
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.45px;
-  color: #2dbdff;
+  color: var(--brand-blue);
   text-shadow: 0 0 8px rgba(18, 167, 245, 0.35);
   animation: scroll-top-text-pulse 1.8s ease-in-out infinite;
 }

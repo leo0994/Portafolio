@@ -31,50 +31,16 @@ const base = import.meta.env.BASE_URL;
       <a href="#proyectos" class="nav-link" data-i18n="proyectos">Proyectos</a>
       <a href="#contacto" class="nav-link" data-i18n="contacto">Contacto</a>
 
-      <!-- Selector de temas minimalista -->
-      <div class="relative group ml-2">
-        <button
-          id="theme-selector"
-          class="w-9 h-9 rounded-full bg-white/10 border border-white/20 hover:bg-white/20 hover:border-white/30 hover:shadow-lg hover:shadow-pink-500/20 transition-all duration-300 flex items-center justify-center text-base"
-          aria-label="Cambiar tema"
-        >
-          🎨
-        </button>
-
-        <!-- Menú desplegable minimalista -->
-        <div
-          class="absolute top-full right-0 mt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50"
-        >
-          <div
-            class="bg-slate-900/95 backdrop-blur-md rounded-xl border border-pink-500/30 shadow-2xl shadow-pink-500/10 p-3 min-w-[160px]"
-          >
-            <button
-              data-theme-btn="default"
-              class="theme-option w-full text-left px-3 py-2 rounded-lg text-sm text-gray-200 hover:bg-pink-500/20 hover:text-pink-300 transition flex items-center gap-2"
-            >
-              <span
-                class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-sm shadow-cyan-400"
-              ></span><span data-i18n="theme_default">Default</span>
-            </button>
-            <button
-              data-theme-btn="light"
-              class="theme-option w-full text-left px-3 py-2 rounded-lg text-sm text-gray-200 hover:bg-blue-500/20 hover:text-blue-300 transition flex items-center gap-2"
-            >
-              <span
-                class="w-2.5 h-2.5 rounded-full bg-blue-300 shadow-sm shadow-blue-300"
-              ></span><span data-i18n="theme_light">Claro</span>
-            </button>
-            <button
-              data-theme-btn="radial-slate"
-              class="theme-option w-full text-left px-3 py-2 rounded-lg text-sm text-gray-200 hover:bg-slate-500/20 hover:text-slate-300 transition flex items-center gap-2"
-            >
-              <span
-                class="w-2.5 h-2.5 rounded-full bg-slate-400 shadow-sm shadow-slate-400"
-              ></span><span data-i18n="theme_dark">Oscuro</span>
-            </button>
-          </div>
-        </div>
-      </div>
+      <!-- Cambiar entre tema claro y oscuro -->
+      <button
+        type="button"
+        id="theme-toggle"
+        class="theme-toggle ml-2 w-9 h-9 rounded-full text-white bg-white/10 border border-white/30 hover:bg-white/20 transition duration-300 flex items-center justify-center"
+        aria-label="Cambiar a tema claro"
+      >
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"></path></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path></svg>
+      </button>
 
       <!-- Botón para cambiar idioma -->
       <button
@@ -135,18 +101,14 @@ const base = import.meta.env.BASE_URL;
 
         <!-- Selector de temas móvil -->
         <div class="mobile-themes-section">
-          <p class="mobile-section-title">🎨 Temas</p>
+          <p class="mobile-section-title">🎨 Tema</p>
           <div class="mobile-themes-list">
-            <button data-theme-btn="default" class="mobile-theme-option">
-              <span class="theme-dot" style="background: #00d9ff;"></span>
-              <span data-i18n="theme_default" class="theme-label">Default</span>
-            </button>
-            <button data-theme-btn="light" class="mobile-theme-option">
-              <span class="theme-dot" style="background: #3b82f6;"></span>
+            <button type="button" data-theme-btn="light" aria-pressed="false" class="mobile-theme-option">
+              <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"></path></svg>
               <span data-i18n="theme_light" class="theme-label">Claro</span>
             </button>
-            <button data-theme-btn="radial-slate" class="mobile-theme-option">
-              <span class="theme-dot" style="background: #60a5fa;"></span>
+            <button type="button" data-theme-btn="dark" aria-pressed="true" class="mobile-theme-option">
+              <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path></svg>
               <span data-i18n="theme_dark" class="theme-label">Oscuro</span>
             </button>
           </div>

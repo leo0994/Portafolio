@@ -11,5 +11,12 @@ main {
 /* Estilos para los títulos principales */
 h1 {
   font-size: 2.5rem; /* Aumenta el tamaño del texto para destacar los títulos */
-  color: rgb(255, 255, 255); /* Establece el color del texto en blanco para mayor contraste */
+  color: var(--text-primary);
+}
+
+/* En el celular, los cajones quedan alineados con el del pie de página. */
+@media (max-width: 639px) {
+  main {
+    padding-inline: 1.5rem;
+  }
 }
