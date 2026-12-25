@@ -1,0 +1,200 @@
+---
+// Fondo de la página: dos luces suaves y un campo de letras que se encienden
+// y cambian cerca del mouse (o al tocar), igual que el efecto de los títulos.
+// En reposo no gasta nada: solo dibuja mientras haya letras encendidas.
+---
+
+<div id="fondo" aria-hidden="true">
+  <div class="fondo-luz fondo-luz--a"></div>
+  <div class="fondo-luz fondo-luz--b"></div>
+  <div class="fondo-textura"></div>
+  <canvas></canvas>
+</div>
+
+<script>
+  const CHARS =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-=<>?/";
+  const CELDA = 26;
+  const RADIO = 150;
+
+  type Celda = { x: number; y: number; letra: string; base: number; borde: number; calor: number };
+
+  const fondo = document.getElementById("fondo")!;
+  const canvas = fondo.querySelector("canvas")!;
+  const ctx = canvas.getContext("2d")!;
+  const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)");
+
+  let celdas: (Celda | null)[] = [];
+  let columnas = 0;
+  let color = "";
+  let fuerza = 0;
+  let animando = false;
+  const encendidas = new Set<Celda>();
+
+  const alAzar = () => CHARS[Math.floor(Math.random() * CHARS.length)];
+
+  function pintar(c: Celda) {
+    ctx.clearRect(c.x - CELDA / 2, c.y - CELDA / 2, CELDA, CELDA);
+    // En el centro, detrás de los textos, las letras casi no se ven.
+    ctx.globalAlpha = c.borde * (c.base * fuerza + c.calor * 0.6);
+    ctx.fillText(c.letra, c.x, c.y);
+  }
+
+  function pintarTodo() {
+    const estilo = getComputedStyle(document.documentElement);
+    color = estilo.getPropertyValue("--fondo-letras").trim();
+    fuerza = parseFloat(estilo.getPropertyValue("--fondo-letras-fuerza"));
+    ctx.fillStyle = color;
+    ctx.font = "400 13px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (const c of celdas) if (c) pintar(c);
+  }
+
+  function crear() {
+    const ancho = fondo.clientWidth;
+    const alto = fondo.clientHeight;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = ancho * dpr;
+    canvas.height = alto * dpr;
+    ctx.scale(dpr, dpr);
+    encendidas.clear();
+    columnas = Math.ceil(ancho / CELDA);
+    celdas = Array.from({ length: columnas * Math.ceil(alto / CELDA) }, (_, i) => {
+      if (Math.random() < 0.3) return null;
+      const x = (i % columnas) * CELDA + CELDA / 2;
+      const y = Math.floor(i / columnas) * CELDA + CELDA / 2;
+      const lejos = (Math.abs(x - ancho / 2) - 330) / 260;
+      const borde = 0.22 + 0.78 * Math.min(1, Math.max(0, lejos));
+      return { x, y, letra: alAzar(), base: 0.25 + Math.random() * 0.75, borde, calor: 0 };
+    });
+    pintarTodo();
+  }
+
+  function encender(px: number, py: number) {
+    if (sinMovimiento.matches) return;
+    const desde = Math.max(0, Math.floor((px - RADIO) / CELDA));
+    const hasta = Math.min(columnas - 1, Math.floor((px + RADIO) / CELDA));
+    for (let f = Math.max(0, Math.floor((py - RADIO) / CELDA)); f <= (py + RADIO) / CELDA; f++) {
+      for (let col = desde; col <= hasta; col++) {
+        const c = celdas[f * columnas + col];
+        if (!c) continue;
+        const calor = 1 - Math.hypot(c.x - px, c.y - py) / RADIO;
+        if (calor <= c.calor) continue;
+        c.calor = calor;
+        encendidas.add(c);
+      }
+    }
+    if (!animando && encendidas.size) {
+      animando = true;
+      antes = performance.now();
+      requestAnimationFrame(animar);
+    }
+  }
+
+  let antes = 0;
+  function animar(ahora: number) {
+    const delta = Math.min(100, Math.max(0, ahora - antes));
+    antes = ahora;
+    for (const c of encendidas) {
+      c.calor *= Math.exp(-delta / 420);
+      if (Math.random() < (delta / 90) * c.calor) c.letra = alAzar();
+      if (c.calor < 0.02) {
+        c.calor = 0;
+        encendidas.delete(c);
+      }
+      pintar(c);
+    }
+    animando = encendidas.size > 0;
+    if (animando) requestAnimationFrame(animar);
+  }
+
+  new ResizeObserver(crear).observe(fondo);
+  document.fonts.ready.then(pintarTodo);
+  window.addEventListener("themechange", pintarTodo);
+  window.addEventListener(
+    "pointermove",
+    (e) => e.pointerType === "mouse" && encender(e.clientX, e.clientY),
+    { passive: true },
+  );
+  window.addEventListener("click", (e) => encender(e.clientX, e.clientY));
+</script>
+
+<style>
+  #fondo {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 100vh;
+    height: 100lvh;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Solo el tema claro lleva textura: ondas en relieve y grano de papel. */
+  :global([data-theme="light"]) .fondo-textura {
+    position: absolute;
+    inset: 0;
+    background:
+      url("../assets/textura-papel.webp") 0 0 / 170px,
+      url("../assets/textura-ondas.webp") 50% 0 / 1200px;
+  }
+
+  .fondo-luz {
+    position: absolute;
+    width: 95vmax;
+    height: 95vmax;
+  }
+
+  .fondo-luz--a {
+    top: -50vmax;
+    right: -34vmax;
+    background: radial-gradient(
+      closest-side,
+      rgb(var(--fondo-luz-a) / var(--fondo-luz-fuerza)),
+      rgb(var(--fondo-luz-a) / calc(var(--fondo-luz-fuerza) * 0.45)) 40%,
+      rgb(var(--fondo-luz-a) / calc(var(--fondo-luz-fuerza) * 0.12)) 72%,
+      transparent
+    );
+  }
+
+  .fondo-luz--b {
+    bottom: -52vmax;
+    left: -40vmax;
+    background: radial-gradient(
+      closest-side,
+      rgb(var(--fondo-luz-b) / var(--fondo-luz-fuerza)),
+      rgb(var(--fondo-luz-b) / calc(var(--fondo-luz-fuerza) * 0.45)) 40%,
+      rgb(var(--fondo-luz-b) / calc(var(--fondo-luz-fuerza) * 0.12)) 72%,
+      transparent
+    );
+  }
+
+  /* Solo en computadora: en el celular las luces quedan quietas para no gastar batería. */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .fondo-luz {
+      animation: fondo-deriva 36s ease-in-out infinite alternate;
+    }
+    .fondo-luz--b {
+      animation-duration: 48s;
+      animation-direction: alternate-reverse;
+    }
+  }
+
+  @keyframes fondo-deriva {
+    from {
+      transform: translate(-7vmax, -3vmax);
+    }
+    to {
+      transform: translate(7vmax, 6vmax);
+    }
+  }
+</style>

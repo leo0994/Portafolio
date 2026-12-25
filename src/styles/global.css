@@ -1,8 +1,6 @@
 /* src/styles/global.css */
 
-/* Activa el modo oscuro */
 :root {
-  color-scheme: light dark;
   /* Offset global para anclas bajo header fijo */
   --anchor-offset: 120px;
   --leo-font-family: "Inter", "Work Sans", "Onest", sans-serif;
@@ -89,11 +87,7 @@ a {
   text-decoration: none;
   font-size: 1.2rem;
   font-weight: var(--leo-font-weight-body);
-  color: white;
-}
-
-a:hover {
-  color: white;
+  color: inherit;
 }
 
 html {

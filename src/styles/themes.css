@@ -1,7 +1,8 @@
-/* Temas de colores para el portafolio */
+/* Temas del portafolio: oscuro (por defecto) y claro.
+   El tema se guarda en <html data-theme="dark|light"> (ver Layout.astro). */
 
-/* Tema por defecto - Slate oscuro con burbujas cyan del logo */
 :root {
+  color-scheme: dark;
   --bg-primary: #020617;
   --bg-secondary: rgba(2, 6, 23, 0.8);
   --text-primary: #ffffff;
@@ -11,522 +12,198 @@
   --border-color: rgba(255, 255, 255, 0.1);
   --card-bg: rgba(15, 23, 42, 0.8);
   --hover-bg: rgba(0, 217, 255, 0.1);
+  --cajon-bg: rgba(10, 19, 40, 0.72);
+  --cajon-sombra: none;
+
+  /* Fondo.astro */
+  --fondo-luz-a: 0 170 255;
+  --fondo-luz-b: 24 84 214;
+  --fondo-luz-fuerza: 0.26;
+  --fondo-letras: #5fd0ff;
+  --fondo-letras-fuerza: 0.2;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg-primary: #f5f9fd;
+  --bg-secondary: rgba(245, 249, 253, 0.9);
+  --text-primary: #0b1b2e;
+  --text-secondary: #3a4a5e;
+  --accent-primary: #00659b;
+  --accent-secondary: #004e78;
+  --border-color: rgba(11, 27, 46, 0.16);
+  --card-bg: #ffffff;
+  --hover-bg: rgba(0, 101, 155, 0.08);
+  --brand-blue: #00659b;
+  --header-text-white: #0b1b2e;
+  --cajon-bg: #ffffff;
+  --cajon-sombra: 0 1px 2px rgba(11, 42, 74, 0.06), 0 16px 36px -20px rgba(11, 60, 104, 0.28);
+
+  --fondo-luz-a: 45 176 255;
+  --fondo-luz-b: 70 140 240;
+  --fondo-luz-fuerza: 0.34;
+  --fondo-letras: #00659b;
+  --fondo-letras-fuerza: 0.24;
 }
 
 body {
-  background-color: #020617;
+  background-color: var(--bg-primary);
   position: relative;
   overflow-x: hidden;
-}
-
-body::before {
-  content: '';
-  position: fixed;
-  bottom: 0;
-  left: -20%;
-  top: -10%;
-  width: 500px;
-  height: 500px;
-  background: radial-gradient(circle farthest-side, rgba(0, 217, 255, 0.15), rgba(255, 255, 255, 0));
-  border-radius: 50%;
-  z-index: -1;
-  animation: float 20s ease-in-out infinite;
-  pointer-events: none;
-}
-
-body::after {
-  content: '';
-  position: fixed;
-  bottom: 0;
-  right: -20%;
-  top: -10%;
-  width: 500px;
-  height: 500px;
-  background: radial-gradient(circle farthest-side, rgba(0, 217, 255, 0.15), rgba(255, 255, 255, 0));
-  border-radius: 50%;
-  z-index: -1;
-  animation: float 15s ease-in-out infinite reverse;
-  pointer-events: none;
-}
-
-/* Círculos de la timeline en tema por defecto */
-:root ol.border-s .absolute.rounded-full,
-body ol.border-s .absolute.rounded-full {
-  background-color: #00d9ff !important;
-  border-color: #66e7ff !important;
-}
-
-/* Tema Light (Claro) */
-[data-theme="light"] {
-  --bg-primary: #f2f2f2;
-  --bg-secondary: rgba(242, 242, 242, 0.95);
-  --text-primary: #0f172a;
-  --text-secondary: #334155;
-  --accent-primary: #3b82f6;
-  --accent-secondary: #2563eb;
-  --border-color: #e2e8f0;
-  --card-bg: rgba(242, 242, 242, 0.95);
-  --hover-bg: rgba(59, 130, 246, 0.1);
-  --light-blue-50: #eff6ff;
-  --light-blue-100: #dbeafe;
-  --light-blue-500: #3b82f6;
-  --light-gray-100: #f1f5f9;
-  --light-gray-200: #e2e8f0;
-  --light-gray-700: #334155;
-  --light-gray-900: #0f172a;
-}
-
-[data-theme="light"] body {
-  background: #f2f2f2;
-  background-image:
-    radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.08) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.06) 0px, transparent 50%),
-    radial-gradient(at 0% 100%, rgba(139, 92, 246, 0.06) 0px, transparent 50%);
-  position: relative;
-}
-
-/* Ocultar pelotas flotantes del tema default en Light */
-[data-theme="light"] body::before,
-[data-theme="light"] body::after {
-  display: none !important;
-}
-
-/* Ajustes específicos para elementos en tema Light */
-[data-theme="light"] h1,
-[data-theme="light"] h2,
-[data-theme="light"] h3,
-[data-theme="light"] h4 {
-  color: var(--text-primary) !important;
-}
-
-[data-theme="light"] p,
-[data-theme="light"] span {
-  color: var(--text-secondary);
-}
-
-[data-theme="light"] .text-white {
-  color: var(--text-primary) !important;
-}
-
-[data-theme="light"] .text-gray-300,
-[data-theme="light"] .text-gray-400 {
-  color: var(--text-secondary) !important;
-}
-
-[data-theme="light"] article {
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-}
-
-[data-theme="light"] article:hover {
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-}
-
-/* Estilos específicos para todos los temas */
-
-/* === TEMA LIGHT === */
-[data-theme="light"] .text-cyan-400,
-[data-theme="light"] .text-cyan-300 {
-  color: #3b82f6 !important;
-}
-
-[data-theme="light"] .text-blue-400 {
-  color: #2563eb !important;
-}
-
-[data-theme="light"] .border-gray-400 {
-  border-color: #cbd5e1 !important;
-}
-
-[data-theme="light"] .bg-cyan-500\/20 {
-  background-color: rgba(59, 130, 246, 0.2) !important;
-}
-
-[data-theme="light"] .hover\:border-cyan-500\/50:hover {
-  border-color: rgba(59, 130, 246, 0.5) !important;
-}
-
-[data-theme="light"] .bg-white\/10,
-[data-theme="light"] .bg-white\/20 {
-  background-color: rgba(242, 242, 242, 0.7) !important;
-  border-color: rgba(0, 0, 0, 0.1) !important;
-}
-
-[data-theme="light"] .bg-gray-900\/60 {
-  background-color: rgba(242, 242, 242, 0.95) !important;
-}
-
-[data-theme="light"] article {
-  background: rgba(242, 242, 242, 0.95);
-  border-color: rgba(0, 0, 0, 0.1);
-}
-
-/* Galería de proyectos (panel + lista) en tema Light */
-[data-theme="light"] [data-proyecto-panel] {
-  background: rgba(255, 255, 255, 0.6) !important;
-  border-color: rgba(0, 0, 0, 0.1) !important;
-}
-
-[data-theme="light"] .proyecto-tab {
-  border-color: rgba(0, 0, 0, 0.1) !important;
-}
-
-[data-theme="light"] .proyecto-tab[aria-selected="true"],
-[data-theme="light"] .proyecto-filtro[aria-pressed="true"] {
-  background-color: rgba(46, 162, 218, 0.15) !important;
-  border-color: rgba(46, 162, 218, 0.45) !important;
-}
-
-[data-theme="light"] [data-proyecto-cliente],
-[data-theme="light"] [data-proyecto-links] a {
-  color: #2380a5 !important;
-}
-
-/* Fechas de la línea de tiempo de Experiencia ("Actualmente", "2024"...)
-   en tema Light: el fondo casi negro no combinaba con el resto de la
-   pagina. Usa el mismo tratamiento "pastilla azul" que el proyecto
-   seleccionado en la galeria de Proyectos. */
-[data-theme="light"] #experiencia [id^="typed-exp-date-"] {
-  background-color: rgba(46, 162, 218, 0.15) !important;
-  border: 1px solid rgba(46, 162, 218, 0.4) !important;
-  color: #0e7490 !important;
-  box-shadow: none !important;
-}
-
-[data-theme="light"] [data-proyecto-tech] span,
-[data-theme="light"] .bg-gray-700 {
-  background-color: rgba(0, 0, 0, 0.06) !important;
-  color: #334155 !important;
-}
-
-[data-theme="light"] .bg-gradient-to-r.from-blue-400.to-cyan-300 {
-  background: linear-gradient(to right, #2563eb, #3b82f6) !important;
-  -webkit-background-clip: text !important;
-  background-clip: text !important;
-}
-
-/* === TEMA RADIAL SLATE === */
-[data-theme="radial-slate"] h1,
-[data-theme="radial-slate"] h2,
-[data-theme="radial-slate"] h3,
-[data-theme="radial-slate"] h4 {
-  color: #f8fafc !important;
-}
-
-[data-theme="radial-slate"] .text-white {
-  color: #f8fafc !important;
-}
-
-[data-theme="radial-slate"] .text-gray-300 {
-  color: #cbd5e1 !important;
-}
-
-[data-theme="radial-slate"] .text-gray-400 {
-  color: #94a3b8 !important;
-}
-
-[data-theme="radial-slate"] .text-cyan-400,
-[data-theme="radial-slate"] .text-cyan-300 {
-  color: #60a5fa !important;
-}
-
-[data-theme="radial-slate"] .text-blue-400 {
-  color: #3b82f6 !important;
-}
-
-[data-theme="radial-slate"] .border-gray-400 {
-  color: #475569 !important;
-}
-
-[data-theme="radial-slate"] article {
-  background: rgba(30, 41, 59, 0.4);
-  border-color: #334155;
-}
-
-/* Galería de proyectos (panel + lista) en tema Radial Slate */
-[data-theme="radial-slate"] [data-proyecto-panel] {
-  background: rgba(30, 41, 59, 0.4) !important;
-  border-color: #334155 !important;
-}
-
-[data-theme="radial-slate"] .proyecto-tab {
-  border-color: #334155 !important;
-}
-
-[data-theme="radial-slate"] .proyecto-tab[aria-selected="true"],
-[data-theme="radial-slate"] .proyecto-filtro[aria-pressed="true"] {
-  background-color: rgba(96, 165, 250, 0.18) !important;
-  border-color: rgba(96, 165, 250, 0.5) !important;
-}
-
-[data-theme="radial-slate"] [data-proyecto-cliente],
-[data-theme="radial-slate"] [data-proyecto-links] a {
-  color: #60a5fa !important;
-}
-
-[data-theme="radial-slate"] .bg-white\/10,
-[data-theme="radial-slate"] .bg-white\/20 {
-  background-color: rgba(248, 250, 252, 0.1) !important;
-}
-
-[data-theme="radial-slate"] .bg-gray-900\/60 {
-  background-color: rgba(30, 41, 59, 0.6) !important;
-}
-
-[data-theme="radial-slate"] .bg-gradient-to-r.from-blue-400.to-cyan-300 {
-  background: linear-gradient(to right, #3b82f6, #60a5fa) !important;
-  -webkit-background-clip: text !important;
-  background-clip: text !important;
-}
-
-/* Círculos de la timeline en tema Radial Slate */
-[data-theme="radial-slate"] ol.border-s .absolute.rounded-full {
-  background-color: #60a5fa !important;
-  border-color: #3b82f6 !important;
-}
-
-/* === ESTILOS GLOBALES PARA TODOS LOS TEMAS (EXCEPTO DEFAULT) === */
-[data-theme] input,
-[data-theme] textarea {
-  background-color: var(--card-bg) !important;
-  border-color: var(--border-color) !important;
-  color: var(--text-primary) !important;
-}
-
-[data-theme] input::placeholder,
-[data-theme] textarea::placeholder {
-  color: var(--text-secondary) !important;
-  opacity: 0.7;
-}
-
-[data-theme] button {
-  transition: all 0.3s ease;
-}
-
-[data-theme] .bg-slate-900\/95 {
-  background-color: var(--card-bg) !important;
-}
-
-[data-theme] .border-pink-500\/30 {
-  border-color: var(--border-color) !important;
-}
-
-/* Tema Radial Slate */
-[data-theme="radial-slate"] {
-  --bg-primary: #020617;
-  --bg-secondary: rgba(2, 6, 23, 0.9);
-  --text-primary: #f8fafc;
-  --text-secondary: #cbd5e1;
-  --accent-primary: #60a5fa;
-  --accent-secondary: #3b82f6;
-  --border-color: #334155;
-  --card-bg: rgba(30, 41, 59, 0.6);
-  --hover-bg: rgba(96, 165, 250, 0.1);
-  --slate-50: #f8fafc;
-  --slate-200: #e2e8f0;
-  --slate-400: #94a3b8;
-  --slate-600: #475569;
-  --slate-800: #1e293b;
-  --slate-950: #020617;
-}
-
-[data-theme="radial-slate"] body {
-  position: relative;
-  background: #020617;
-  overflow-x: hidden;
-}
-
-/* Ocultar pelotas flotantes del tema default en Radial Slate */
-[data-theme="radial-slate"] body::before,
-[data-theme="radial-slate"] body::after {
-  display: none !important;
-}
-
-/* Animación flotante para gradientes */
-@keyframes float {
-  0%, 100% {
-    transform: translate(0, 0) scale(1);
-  }
-  33% {
-    transform: translate(30px, -50px) scale(1.1);
-  }
-  66% {
-    transform: translate(-20px, 20px) scale(0.9);
-  }
-}
-
-/* Transiciones suaves para cambios de tema */
-body,
-body::before,
-body::after {
-  transition: background 0.5s ease, background-color 0.5s ease, background-image 0.5s ease;
+  transition: background-color 0.4s ease;
 }
 
 * {
   transition: color 0.3s ease, border-color 0.3s ease;
 }
 
-/* === ESTILOS ADICIONALES PARA LOGOS E ÍCONOS EN TEMA LIGHT === */
-
-/* Invertir íconos SVG blancos en tema light */
-[data-theme="light"] svg[fill="currentColor"] {
-  color: #334155;
+/* Puntos de la línea de tiempo de Experiencia */
+ol.border-s .absolute.rounded-full {
+  background-color: var(--accent-primary);
+  border-color: var(--accent-secondary);
 }
 
-[data-theme="light"] .text-cyan-400 svg,
-[data-theme="light"] .text-blue-400 svg {
-  color: #3b82f6 !important;
+/* Cajón: el mismo contenedor para Experiencia, Proyectos, Contacto y el pie. */
+.cajon {
+  padding: 1.25rem;
+  border: 1px solid var(--border-color);
+  border-radius: 1rem;
+  background-color: var(--cajon-bg);
+  box-shadow: var(--cajon-sombra);
 }
 
-/* Ajustar footer en tema light */
-[data-theme="light"] footer {
-  background: rgba(242, 242, 242, 0.95) !important;
+@media (min-width: 640px) {
+  .cajon {
+    padding: 1.75rem;
+  }
 }
 
-[data-theme="light"] footer p,
-[data-theme="light"] footer span,
-[data-theme="light"] footer a {
-  color: #334155 !important;
+#experiencia .cajon p {
+  max-width: 72ch;
 }
 
-[data-theme="light"] footer .text-gray-500 {
-  color: #64748b !important;
+/* El último trabajo no deja espacio de más al final del cajón. */
+#experiencia .cajon li:last-child,
+#experiencia .cajon li:last-child p {
+  margin-bottom: 0;
 }
 
-/* Cambiar color de iconos SVG en footer para tema light */
-[data-theme="light"] footer svg {
-  fill: #334155;
+/* ==================== TEMA CLARO ==================== */
+/* Las clases de Tailwind del sitio están pensadas para fondo oscuro. */
+
+/* Textos */
+[data-theme="light"] :is(.text-white, .text-gray-200) {
+  color: var(--text-primary) !important;
 }
 
-/* Menu móvil en tema light */
-[data-theme="light"] #mobile-menu {
-  background: rgba(242, 242, 242, 0.98) !important;
+[data-theme="light"] :is(.text-white\/80, .text-gray-300, .text-gray-400),
+[data-theme="light"] p.standard-body-text {
+  color: var(--text-secondary) !important;
 }
 
-[data-theme="light"] #mobile-menu a {
-  color: #0f172a !important;
+[data-theme="light"] .text-green-400 {
+  color: #15803d !important;
 }
 
-[data-theme="light"] #mobile-menu .border-white\/20 {
-  border-color: rgba(0, 0, 0, 0.1) !important;
-}
-
-/* Badges y etiquetas en tema light */
-[data-theme="light"] .bg-cyan-500\/30,
-[data-theme="light"] .bg-cyan-500\/20 {
-  background-color: rgba(59, 130, 246, 0.15) !important;
-}
-
-[data-theme="light"] .text-cyan-200,
-[data-theme="light"] .text-cyan-300 {
-  color: #2563eb !important;
-}
-
-[data-theme="light"] .border-cyan-400\/50,
-[data-theme="light"] .border-cyan-500\/30 {
-  border-color: rgba(59, 130, 246, 0.4) !important;
-}
-
-/* Botones en tema light */
-[data-theme="light"] .bg-green-500\/20 {
-  background-color: rgba(34, 197, 94, 0.15) !important;
-}
-
-[data-theme="light"] .text-green-300 {
-  color: #16a34a !important;
-}
-
-[data-theme="light"] .border-green-500\/50 {
-  border-color: rgba(34, 197, 94, 0.5) !important;
-}
-
-[data-theme="light"] .bg-gray-800\/50 {
-  background-color: rgba(0, 0, 0, 0.08) !important;
-}
-
-[data-theme="light"] .text-gray-500 {
-  color: #64748b !important;
-}
-
-[data-theme="light"] .border-gray-700\/50 {
-  border-color: rgba(0, 0, 0, 0.15) !important;
-}
-
-/* Experiencia timeline en tema light */
-[data-theme="light"] .border-s {
-  border-color: #cbd5e1 !important;
-}
-
-[data-theme="light"] .ms-4 time {
-  color: #64748b !important;
-}
-
-/* Círculos de la timeline en tema light - hacerlos visibles */
-[data-theme="light"] ol.border-s .absolute.rounded-full {
-  background-color: #3b82f6 !important;
-  border-color: #2563eb !important;
-}
-
-/* Social pills en tema light */
-[data-theme="light"] .border-white\/10 {
-  border-color: rgba(0, 0, 0, 0.1) !important;
-}
-
-[data-theme="light"] .hover\:bg-white\/10:hover {
-  background-color: rgba(0, 0, 0, 0.08) !important;
-}
-
-/* Cambiar color de iconos y texto en social pills para tema light */
-[data-theme="light"] #social-buttons a svg {
-  fill: #0f172a;
-}
-
-[data-theme="light"] #social-buttons a span,
-[data-theme="light"] #social-buttons a .social-text {
-  color: #0f172a;
-}
-
-/* === LOGO LEO DEVELOPER (LeoDeveloperLogo.astro) === */
-/* El logo nuevo usa colores fijos pensados para fondos oscuros; en temas
-   claros el subtitulo quedaba casi invisible. Se ajusta color por tema. */
-[data-theme="light"] .leo-dev-logo__name {
-  color: #2563eb !important;
-  text-shadow: 0 0 6px rgba(37, 99, 235, 0.18) !important;
-}
-
-[data-theme="light"] .leo-dev-logo__role {
-  color: #475569 !important;
-  text-shadow: none !important;
-}
-
-[data-theme="light"] .leo-dev-logo__icon {
-  filter: drop-shadow(0 0 6px rgba(37, 99, 235, 0.3)) !important;
-}
-
-[data-theme="radial-slate"] .leo-dev-logo__name {
-  color: #60a5fa !important;
-  text-shadow: 0 0 8px rgba(96, 165, 250, 0.3) !important;
-}
-
-[data-theme="radial-slate"] .leo-dev-logo__role {
-  color: #cbd5e1 !important;
-}
-
-[data-theme="radial-slate"] .leo-dev-logo__icon {
-  filter: drop-shadow(0 0 8px rgba(96, 165, 250, 0.5)) !important;
-}
-
-/* === BADGES DE PROYECTOS (Privado / En Desarrollo) EN TEMA LIGHT === */
-/* Los tonos pastel (amber-300 / emerald-300) estan pensados para fondos
-   oscuros; sobre el fondo claro quedaban con muy poco contraste. */
-[data-theme="light"] [data-proyecto-privado] {
+[data-theme="light"] .text-amber-200 {
   color: #92400e !important;
-  background-color: rgba(217, 119, 6, 0.12) !important;
-  border-color: rgba(217, 119, 6, 0.35) !important;
+}
+
+/* Superficies y bordes */
+[data-theme="light"] :is(.bg-white\/5, .bg-white\/10) {
+  background-color: rgba(255, 255, 255, 0.8) !important;
+}
+
+[data-theme="light"] :is(.hover\:bg-white\/10, .hover\:bg-white\/20):hover {
+  background-color: #e3f2fc !important;
+}
+
+[data-theme="light"] :is(.border-white\/10, .border-white\/20, .border-white\/30) {
+  border-color: var(--border-color) !important;
+}
+
+[data-theme="light"] .border-s {
+  border-color: rgba(0, 101, 155, 0.3) !important;
+}
+
+/* Fechas de Experiencia */
+[data-theme="light"] #experiencia [id^="typed-exp-date-"] {
+  background-color: #dceffb;
+  color: var(--accent-secondary);
+  box-shadow: none;
+}
+
+/* Proyectos */
+[data-theme="light"] :is(.proyecto-tab[aria-selected="true"], .proyecto-filtro[aria-pressed="true"]) {
+  background-color: #dceffb !important;
+  border-color: rgba(0, 101, 155, 0.5) !important;
+}
+
+[data-theme="light"] [data-proyecto-tech] span {
+  background-color: #eaf1f8;
+}
+
+[data-theme="light"] [data-proyecto-privado] {
+  color: #92400e;
+  background-color: rgba(217, 119, 6, 0.12);
+  border-color: rgba(217, 119, 6, 0.35);
 }
 
 [data-theme="light"] [data-proyecto-progreso] {
-  color: #065f46 !important;
-  background-color: rgba(5, 150, 105, 0.12) !important;
-  border-color: rgba(5, 150, 105, 0.35) !important;
+  color: #065f46;
+  background-color: rgba(5, 150, 105, 0.12);
+  border-color: rgba(5, 150, 105, 0.35);
+}
+
+/* Contacto */
+[data-theme="light"] #contact-form :is(input, textarea) {
+  background-color: #f5f9fd !important;
+  --tw-ring-color: rgba(0, 101, 155, 0.45);
+}
+
+[data-theme="light"] #contact-form :is(input, textarea)::placeholder {
+  color: #5b6b7f;
+}
+
+[data-theme="light"] #contact-form button[type="submit"] {
+  background-color: var(--accent-primary) !important;
+  color: #ffffff !important;
+}
+
+[data-theme="light"] #contact-form button[type="submit"]:hover {
+  background-color: var(--accent-secondary) !important;
+}
+
+[data-theme="light"] #contact-form #contact-plane {
+  color: #ffffff;
+}
+
+/* Pie de página */
+[data-theme="light"] .scroll-top-btn :is(.scroll-top-btn__inner, .scroll-top-btn__logo) {
+  filter: none;
+}
+
+[data-theme="light"] .scroll-top-btn__text {
+  animation: none;
+  text-shadow: none;
+}
+
+/* Logo "Leo Barrantes / Software Developer" */
+[data-theme="light"] :is(.leo-dev-logo__name, .leo-dev-logo__role) {
+  animation: none;
+  text-shadow: none;
+}
+
+[data-theme="light"] .leo-dev-logo__role {
+  color: var(--text-secondary);
+}
+
+[data-theme="light"] .leo-dev-logo__icon {
+  filter: none;
+}
+
+/* En el tema claro, todos los logos usan la versión oscura de la imagen. */
+[data-theme="light"] img[src$="logo-plasma-celeste.png"] {
+  content: url("../assets/logo-plasma-oscuro.png");
+  filter: none;
 }
