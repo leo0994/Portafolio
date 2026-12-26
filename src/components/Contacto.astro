@@ -292,13 +292,22 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
     </label>
 
     {contactConfigured && (
-      <div
-      class="cf-turnstile"
-      data-sitekey={turnstileSiteKey}
-      data-action="contact"
-      data-theme="dark"
-      data-size="flexible"
-      ></div>
+      <div class="robot-check" id="robot-check">
+        <p class="robot-check__label">
+          <img src={`${base}icons/logo-plasma-celeste.png`} alt="" width="36" height="36" />
+          <span data-i18n="contact_robot">{t("contact_robot")}</span>
+        </p>
+        <div
+        class="cf-turnstile"
+        data-sitekey={turnstileSiteKey}
+        data-action="contact"
+        data-theme="dark"
+        data-size="flexible"
+        data-appearance="interaction-only"
+        data-before-interactive-callback="mostrarVerificacion"
+        data-after-interactive-callback="ocultarVerificacion"
+        ></div>
+      </div>
     )}
     <script is:inline>
       // La verificación de Cloudflare usa el mismo tema que la página.
@@ -307,17 +316,56 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
         if (!caja) return;
         const tema = () => document.documentElement.dataset.theme;
         caja.dataset.theme = tema();
-        window.addEventListener("themechange", () => {
-          caja.dataset.theme = tema();
+
+        // El recuadro solo se ve si Cloudflare pide marcar la casilla: el logo
+        // entra girando y lo abre.
+        const marco = document.getElementById("robot-check");
+        const llegada = new IntersectionObserver(([entrada]) => {
+          if (!entrada.isIntersecting) return;
+          llegada.disconnect();
+          marco.classList.add("llega");
+        });
+        window.mostrarVerificacion = () => {
+          marco.classList.add("activa");
+          llegada.observe(marco);
+        };
+        window.ocultarVerificacion = () => {
+          llegada.disconnect();
+          marco.classList.remove("activa", "llega");
+        };
+
+        const redibujar = () => {
           if (!window.turnstile || !caja.childElementCount) return;
+          window.ocultarVerificacion();
           window.turnstile.remove(caja);
           window.turnstile.render(caja, {
             sitekey: caja.dataset.sitekey,
             action: caja.dataset.action,
             theme: tema(),
             size: caja.dataset.size,
+            appearance: caja.dataset.appearance,
+            "before-interactive-callback": window.mostrarVerificacion,
+            "after-interactive-callback": window.ocultarVerificacion,
           });
+        };
+
+        window.addEventListener("themechange", () => {
+          caja.dataset.theme = tema();
+          redibujar();
         });
+
+        // A veces la verificación se queda pegada al cargar: se reintenta.
+        let intentos = 0;
+        const vigilar = setInterval(() => {
+          const lista = caja.querySelector('[name="cf-turnstile-response"]')?.value;
+          if (lista || marco.classList.contains("activa") || intentos === 3) {
+            clearInterval(vigilar);
+            return;
+          }
+          if (!window.turnstile || !caja.childElementCount) return;
+          intentos++;
+          redibujar();
+        }, 12000);
       })();
     </script>
 
@@ -354,7 +402,9 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       <h3 id="contact-sent-title"></h3>
       <p id="contact-sent-body"></p>
       <button type="button" id="contact-sent-close" autofocus></button>
+      <span class="sent-time" aria-hidden="true"></span>
     </div>
+    <img id="contact-sent-star" src={`${base}icons/logo-plasma-celeste.png`} alt="" width="120" height="120" />
     <svg id="contact-sent-plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 2.5 2.8 9.6c-.7.3-.7 1.3 0 1.5l7.2 2.9 2.9 7.2c.3.7 1.3.7 1.5 0z"></path><path d="M10 14 21.5 2.5"></path></svg>
   </dialog>
 
@@ -460,12 +510,92 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       const formPlane = document.getElementById("contact-plane")!;
       const flyingPlane = document.getElementById("contact-sent-plane")!;
 
-      sentClose.addEventListener("click", () => sentDialog.close());
+      const sentTime = sentDialog.querySelector(".sent-time")!;
+      const sentStar = document.getElementById("contact-sent-star")!;
+      const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // El logo cruza la pantalla, corta la tarjeta en dos y todo desaparece.
+      let leaving = false;
+      const leave = async () => {
+        if (leaving || !sentDialog.open) return;
+        if (calm()) return sentDialog.close();
+        leaving = true;
+        countdown?.cancel();
+        const card = sentCard.getBoundingClientRect();
+        const x = card.left + card.width / 2;
+        const y = card.top + card.height / 2;
+        const reach = card.width / 2 + 220;
+        const at = (side: number, turn: number, scale: number) => ({
+          transform: `translate(${x + side * reach}px, ${y - side * reach * 0.35}px) translate(-50%, -50%) rotate(${turn}deg) scale(${scale})`,
+        });
+        const flight = sentStar.animate(
+          [
+            { ...at(-1, 0, 0.7), opacity: 0 },
+            { ...at(-0.8, 200, 0.9), opacity: 1, offset: 0.1 },
+            { ...at(0.8, 1240, 1.1), opacity: 1, offset: 0.9 },
+            { ...at(1, 1440, 0.7), opacity: 0 },
+          ],
+          { duration: 620, easing: "cubic-bezier(0.5, 0, 0.4, 1)" },
+        );
+        await new Promise((resolve) => setTimeout(resolve, 330));
+        if (!sentDialog.open) return flight.cancel();
+
+        // Dos copias de la tarjeta, cada una con la mitad de un lado del corte.
+        const falls = [
+          { clip: "polygon(0 0, 100% 0, 100% 38%, 0 62%)", x: -30, y: -50, turn: -7 },
+          { clip: "polygon(0 62%, 100% 38%, 100% 100%, 0 100%)", x: 40, y: 260, turn: 11 },
+        ].map(({ clip, x, y, turn }) => {
+          const half = sentCard.cloneNode(true) as HTMLElement;
+          half.classList.add("sent-half");
+          half.inert = true;
+          Object.assign(half.style, {
+            clipPath: clip,
+            left: `${card.left}px`,
+            top: `${card.top}px`,
+            width: `${card.width}px`,
+            height: `${card.height}px`,
+          });
+          sentDialog.append(half);
+          return half.animate(
+            [
+              { transform: "none", opacity: 1 },
+              { opacity: 1, offset: 0.35 },
+              { transform: `translate(${x}px, ${y}px) rotate(${turn}deg)`, opacity: 0 },
+            ],
+            { duration: 700, easing: "cubic-bezier(0.4, 0, 0.7, 1)", fill: "forwards" },
+          ).finished;
+        });
+        sentDialog.classList.add("cut");
+        await Promise.all(falls).catch(() => {});
+        sentDialog.close();
+      };
+
+      // Se cierra solo a los 8 segundos; con el mouse encima, espera.
+      let countdown: Animation | undefined;
+      const startCountdown = () => {
+        countdown = sentTime.animate(
+          [{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }],
+          { duration: 8000, fill: "forwards" },
+        );
+        countdown.onfinish = leave;
+        if (sentCard.matches(":hover")) countdown.pause();
+      };
+      sentCard.addEventListener("mouseenter", () => {
+        if (countdown?.playState === "running") countdown.pause();
+      });
+      sentCard.addEventListener("mouseleave", () => {
+        if (countdown?.playState === "paused") countdown.play();
+      });
+
+      sentClose.addEventListener("click", leave);
       sentDialog.addEventListener("click", (event) => {
-        if (event.target === sentDialog) sentDialog.close();
+        if (event.target === sentDialog) leave();
       });
       sentDialog.addEventListener("close", () => {
-        sentDialog.classList.remove("landed");
+        countdown?.cancel();
+        leaving = false;
+        sentDialog.querySelectorAll(".sent-half").forEach((half) => half.remove());
+        sentDialog.classList.remove("landed", "cut");
         submit.focus({ preventScroll: true });
       });
 
@@ -512,7 +642,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
         const from = formPlane.getBoundingClientRect();
         sentDialog.showModal();
 
-        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        if (!calm()) {
           // Mide el destino con la tarjeta ya en su posición final.
           const entrance = sentCard.getAnimations();
           entrance.forEach((a) => (a.currentTime = 500));
@@ -547,10 +677,11 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
               easing: "cubic-bezier(0.45, 0, 0.3, 1)",
             })
             .finished.catch(() => {});
-          if (!sentDialog.open) return;
+          if (!sentDialog.open || leaving) return;
           burst();
         }
         sentDialog.classList.add("landed");
+        startCountdown();
       };
 
       form.addEventListener("submit", async (event) => {
@@ -664,7 +795,11 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
         if ((window as any).turnstile) {
           (window as any).turnstile.reset();
         }
-        status.textContent = message("contact_success");
+        const sent = message("contact_success");
+        status.textContent = sent;
+        setTimeout(() => {
+          if (status.textContent === sent) status.textContent = "";
+        }, 30_000);
         void celebrate(nombre, email);
       } catch (error) {
         // El código ayuda a saber si falló Cloudflare (400) o el correo (502).
@@ -712,6 +847,62 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
     }
     #contact-sent::backdrop {
       background: rgba(2, 6, 23, 0.82);
+    }
+    #contact-sent.cut::backdrop {
+      background: transparent;
+      transition: background 0.6s ease-in;
+    }
+    #contact-sent.cut > .sent-card:not(.sent-half) {
+      visibility: hidden;
+    }
+    #contact-sent .sent-card.sent-half {
+      position: fixed;
+      margin: 0;
+      animation: none;
+    }
+    #contact-sent .sent-half .sent-ring {
+      display: none;
+    }
+    #contact-sent-star {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 120px;
+      height: 120px;
+      max-width: none;
+      opacity: 0;
+      pointer-events: none;
+    }
+    /* Tiempo que falta para que se cierre solo. */
+    #contact-sent .sent-time {
+      display: block;
+      width: 120px;
+      height: 3px;
+      margin: 24px auto 0;
+      border-radius: 2px;
+      background: var(--accent-primary);
+      transform: scaleX(0);
+    }
+
+    .robot-check__label {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 12px;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .robot-check__label img {
+      width: 36px;
+      height: 36px;
+    }
+    .robot-check.activa {
+      padding: 16px;
+      border: 1px solid var(--accent-primary);
+      border-radius: 12px;
+    }
+    .robot-check.activa .robot-check__label {
+      display: flex;
     }
     /* El cursor propio del sitio queda debajo del diálogo. */
     #contact-sent,
@@ -832,8 +1023,22 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       #contact-form.is-sending #contact-plane {
         animation: plane-hover 0.7s ease-in-out infinite alternate;
       }
-      #contact-sent[open]::backdrop {
+      #contact-sent[open]:not(.cut)::backdrop {
         animation: sent-fade 0.3s ease-out;
+      }
+      .robot-check.activa:not(.llega) {
+        opacity: 0;
+      }
+      .robot-check.llega {
+        animation:
+          robot-open 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both,
+          robot-glow 1.1s ease-out 1s 2;
+      }
+      .robot-check.llega .robot-check__label img {
+        animation: robot-star 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
+      }
+      .robot-check.llega .robot-check__label span {
+        animation: robot-text 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.8s both;
       }
       #contact-sent[open] .sent-card {
         animation: sent-card-in 0.5s cubic-bezier(0.16, 1, 0.3, 1);
@@ -857,6 +1062,40 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       }
       to {
         transform: translate(4px, -4px);
+      }
+    }
+    @keyframes robot-open {
+      from {
+        opacity: 0;
+        clip-path: inset(48% 0 48% 0 round 12px);
+        transform: scale(0.92);
+      }
+      60% {
+        clip-path: inset(0 0 0 0 round 12px);
+      }
+      to {
+        opacity: 1;
+        clip-path: inset(-60px);
+        transform: none;
+      }
+    }
+    @keyframes robot-star {
+      from {
+        transform: translateX(min(60vw, 480px)) rotate(1080deg) scale(2.4);
+      }
+    }
+    @keyframes robot-text {
+      from {
+        opacity: 0;
+        transform: translateX(16px);
+      }
+    }
+    @keyframes robot-glow {
+      from {
+        box-shadow: 0 0 0 0 var(--accent-primary);
+      }
+      to {
+        box-shadow: 0 0 0 18px transparent;
       }
     }
     @keyframes sent-fade {
