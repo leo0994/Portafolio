@@ -19,6 +19,7 @@
     "contact_sent_close": "Keep exploring",
     "contact_error": "Your message could not be sent. Please try again in a few minutes.",
     "contact_offensive": "Your message was not sent: it contains offensive or forbidden words. Insults, threats, sexual content and personal matters are not accepted here. If this is a mistake, please edit it and try again.",
+    "contact_robot": "One tap and done: confirm you are a person",
     "contact_verify": "Checking that you are a person. If you see a box, tick it: your message will be sent on its own.",
     "contact_verify_failed": "We could not verify that you are a person. Reload the page and try again.",
     "contact_phone_invalid": "Please enter a valid phone number.",
