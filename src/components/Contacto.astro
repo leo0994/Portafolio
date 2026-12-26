@@ -292,7 +292,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
     </label>
 
     {contactConfigured && (
-      <div class="robot-check" id="robot-check">
+      <div class="robot-check" id="robot-check" inert>
         <p class="robot-check__label">
           <img src={`${base}icons/logo-plasma-celeste.png`} alt="" width="36" height="36" />
           <span data-i18n="contact_robot">{t("contact_robot")}</span>
@@ -303,22 +303,21 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
         data-action="contact"
         data-theme="dark"
         data-size="flexible"
-        data-appearance="interaction-only"
         data-before-interactive-callback="mostrarVerificacion"
         data-after-interactive-callback="ocultarVerificacion"
         ></div>
       </div>
     )}
     <script is:inline>
-      // La verificación de Cloudflare usa el mismo tema que la página.
+      // La verificación de Cloudflare usa el tema con que cargó la página. No se
+      // redibuja al cambiarlo: empezar de nuevo la atrasa muchos segundos.
       (function () {
         const caja = document.querySelector(".cf-turnstile");
         if (!caja) return;
-        const tema = () => document.documentElement.dataset.theme;
-        caja.dataset.theme = tema();
+        caja.dataset.theme = document.documentElement.dataset.theme;
 
-        // El recuadro solo se ve si Cloudflare pide marcar la casilla: el logo
-        // entra girando y lo abre.
+        // Cloudflare trabaja en un recuadro plegado. Se abre si pide marcar la
+        // casilla o si tarda al enviar: el logo entra girando.
         const marco = document.getElementById("robot-check");
         const llegada = new IntersectionObserver(([entrada]) => {
           if (!entrada.isIntersecting) return;
@@ -326,46 +325,15 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
           marco.classList.add("llega");
         });
         window.mostrarVerificacion = () => {
+          marco.inert = false;
           marco.classList.add("activa");
           llegada.observe(marco);
         };
         window.ocultarVerificacion = () => {
+          marco.inert = true;
           llegada.disconnect();
           marco.classList.remove("activa", "llega");
         };
-
-        const redibujar = () => {
-          if (!window.turnstile || !caja.childElementCount) return;
-          window.ocultarVerificacion();
-          window.turnstile.remove(caja);
-          window.turnstile.render(caja, {
-            sitekey: caja.dataset.sitekey,
-            action: caja.dataset.action,
-            theme: tema(),
-            size: caja.dataset.size,
-            appearance: caja.dataset.appearance,
-            "before-interactive-callback": window.mostrarVerificacion,
-            "after-interactive-callback": window.ocultarVerificacion,
-          });
-        };
-
-        window.addEventListener("themechange", () => {
-          caja.dataset.theme = tema();
-          redibujar();
-        });
-
-        // A veces la verificación se queda pegada al cargar: se reintenta.
-        let intentos = 0;
-        const vigilar = setInterval(() => {
-          const lista = caja.querySelector('[name="cf-turnstile-response"]')?.value;
-          if (lista || marco.classList.contains("activa") || intentos === 3) {
-            clearInterval(vigilar);
-            return;
-          }
-          if (!window.turnstile || !caja.childElementCount) return;
-          intentos++;
-          redibujar();
-        }, 12000);
       })();
     </script>
 
@@ -730,7 +698,22 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       if (!robotToken()) {
         submit.disabled = true;
         status.textContent = message("contact_verify");
-        for (let i = 0; i < 90 && !robotToken(); i++) {
+        // Hasta 2 minutos: con internet lento Cloudflare tarda en cargar.
+        const box = document.getElementById("robot-check");
+        for (let i = 0; i < 240 && !robotToken(); i++) {
+          // Pasados 3 segundos se destapa el recuadro, pero solo cuando ya
+          // cargó. El texto lo menciona solo si de verdad está a la vista.
+          const loaded =
+            box?.querySelector<HTMLElement>(".cf-turnstile")?.offsetHeight;
+          if (i >= 6 && loaded && !box.classList.contains("activa")) {
+            (window as any).mostrarVerificacion?.();
+          }
+          const shown = loaded && box.classList.contains("activa");
+          const hint = message(shown ? "contact_verify_box" : "contact_verify");
+          if (status.textContent !== hint) {
+            status.textContent = hint;
+            if (shown) box.scrollIntoView({ block: "nearest" });
+          }
           await new Promise((resolve) => setTimeout(resolve, 500));
         }
         submit.disabled = false;
@@ -794,6 +777,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
         iti.setSelectedCountry("cr");
         if ((window as any).turnstile) {
           (window as any).turnstile.reset();
+          (window as any).ocultarVerificacion?.();
         }
         const sent = message("contact_success");
         status.textContent = sent;
@@ -884,6 +868,12 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       transform: scaleX(0);
     }
 
+    .robot-check:not(.activa) {
+      height: 0;
+      margin: 0;
+      overflow: hidden;
+      opacity: 0;
+    }
     .robot-check__label {
       display: none;
       align-items: center;
