@@ -54,7 +54,7 @@
     "experiencia_laboral": "Work Experience",
     "exp1_fecha": "Currently",
     "exp1_titulo": "Full Stack Web Developer",
-    "exp1_descripcion": "I develop websites and web applications using modern technologies such as Astro, Node.js, Prisma ORM, and SQL databases. I am currently working on a website for a tattoo studio that includes a work gallery, image optimization with Cloudinary, Google authentication, and data management with MySQL. I have also developed multiple complete projects using Spring Boot, .NET, and React as part of university and personal projects.",
+    "exp1_descripcion": "I develop websites and web applications using modern technologies such as Astro, Node.js, Prisma ORM, and SQL databases. I am currently working on Fintrack, a personal project in progress. I have also built complete projects with Spring Boot, .NET, and React, both for university and on my own.",
     "exp2_fecha": "2024",
     "exp2_titulo": "Backend Developer - Messenger Brain (Internship)",
     "exp2_descripcion": "I participated in a backend development internship working on a WhatsApp automation API using Puppeteer. I collaborated with the team developing and testing endpoints related to WhatsApp sessions, as well as documenting and maintaining code within a private project.",
