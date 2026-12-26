@@ -42,8 +42,8 @@ html[data-theme="light"] {
   --fondo-luz-a: 45 176 255;
   --fondo-luz-b: 70 140 240;
   --fondo-luz-fuerza: 0.34;
-  --fondo-datos: #00659b;
-  --fondo-datos-fuerza: 0.24;
+  --fondo-datos: #0076b8;
+  --fondo-datos-fuerza: 0.38;
 }
 
 body {
@@ -196,14 +196,4 @@ ol.border-s .absolute.rounded-full {
 
 [data-theme="light"] .leo-dev-logo__role {
   color: var(--text-secondary);
-}
-
-[data-theme="light"] .leo-dev-logo__icon {
-  filter: none;
-}
-
-/* En el tema claro, todos los logos usan la versión oscura de la imagen. */
-[data-theme="light"] img[src$="logo-plasma-celeste.png"] {
-  content: url("../assets/logo-plasma-oscuro.png");
-  filter: none;
 }
