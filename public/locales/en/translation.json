@@ -56,7 +56,7 @@
     "experiencia_laboral": "Work Experience",
     "exp1_fecha": "Currently",
     "exp1_titulo": "Full Stack Web Developer",
-    "exp1_descripcion": "I develop websites and web applications using modern technologies such as Astro, Node.js, Prisma ORM, and SQL databases. I am currently working on Fintrack, a personal project in progress. I have also built complete projects with Spring Boot, .NET, and React, both for university and on my own.",
+    "exp1_descripcion": "I develop websites and web applications using modern technologies such as Astro, Node.js, Prisma ORM, and SQL databases. I am currently working on Pulpería El Tico, a self-managed online store for neighborhood shops in Costa Rica, built with Astro, Preact, TypeScript, and Firebase. I have also built complete projects with Spring Boot, .NET, and React, both for university and on my own.",
     "exp2_fecha": "2024",
     "exp2_titulo": "Backend Developer - Messenger Brain (Internship)",
     "exp2_descripcion": "I participated in a backend development internship working on a WhatsApp automation API using Puppeteer. I collaborated with the team developing and testing endpoints related to WhatsApp sessions, as well as documenting and maintaining code within a private project.",
@@ -110,6 +110,11 @@
   "ver_backend": "View Backend",
   "proyectoEnDesarrollo": "In Progress",
   "fintrack": "Fintrack",
-  "fintrack_descripcion": "Personal project in progress — more details coming soon."
+  "fintrack_descripcion": "Past personal project.",
+  "pulperiaElTico": "Pulpería El Tico — Online store",
+  "pulperia_el_tico_lista": "Pulpería El Tico",
+  "pulperia_el_tico_etiqueta": "Personal project · Demo in development",
+  "pulperia_el_tico_descripcion": "Self-managed online store for neighborhood shops in Costa Rica, built as a reusable product. It includes 3 apps: customer (catalog, map location and SINPE Móvil payments), admin (real-time orders, products and seasonal themes) and rider (deliveries with routes in Waze or Google Maps). Bilingual Spanish/English, light and dark mode, and automatic deployment with GitHub Actions.",
+  "ver_codigo": "View code"
 }
   

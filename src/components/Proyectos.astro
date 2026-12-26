@@ -13,6 +13,10 @@ type Project = {
   isPrivate: boolean;
   category: "cliente" | "propio";
   client?: string;
+  listTitleKey?: string;
+  subtitle?: string;
+  labelKey?: string;
+  imageClass?: string;
   inProgress?: boolean;
 };
 
@@ -59,6 +63,25 @@ const projects: Project[] = [
     category: "cliente",
   },
   {
+    titleKey: "pulperiaElTico",
+    listTitleKey: "pulperia_el_tico_lista",
+    subtitle: "Astro · Firebase",
+    labelKey: "pulperia_el_tico_etiqueta",
+    descriptionKey: "pulperia_el_tico_descripcion",
+    tech: ["Astro", "Preact", "TypeScript", "Firebase", "Cloud Functions", "GitHub Actions"],
+    images: [`${base}imagen/tienda-demo-portada.webp`],
+    imageClass: "object-left",
+    links: [
+      {
+        labelKey: "ver_codigo",
+        url: "https://github.com/leo0994/tienda-demo",
+      },
+    ],
+    live: "https://demo-tienda.leobarrantes.dev",
+    isPrivate: false,
+    category: "propio",
+  },
+  {
     titleKey: "fintrack",
     descriptionKey: "fintrack_descripcion",
     tech: [],
@@ -67,7 +90,6 @@ const projects: Project[] = [
     live: null,
     isPrivate: false,
     category: "propio",
-    inProgress: true,
   },
   {
     titleKey: "digimonApi",
@@ -237,13 +259,13 @@ const first = projects[0];
           class="proyecto-tab shrink-0 md:shrink text-left px-4 py-3 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition whitespace-nowrap md:whitespace-normal"
         >
           <span class="flex items-center gap-1.5 text-sm font-semibold text-white">
-            <span data-i18n={project.titleKey}>{t(project.titleKey)}</span>
+            <span data-i18n={project.listTitleKey ?? project.titleKey}>{t(project.listTitleKey ?? project.titleKey)}</span>
             {project.inProgress && (
               <span class="proyecto-tab-dot" title="En desarrollo" />
             )}
           </span>
           <span class="hidden md:block text-xs text-gray-400 mt-0.5">
-            {project.client ?? project.tech[0] ?? ""}
+            {project.subtitle ?? project.client ?? project.tech[0] ?? ""}
           </span>
         </button>
       ))}
@@ -333,8 +355,8 @@ const first = projects[0];
     return null;
   }
 
-  function mosaicMarkup(images, title, inProgress) {
-    const cellClass = "h-full w-full object-cover rounded-xl";
+  function mosaicMarkup(images, title, inProgress, imageClass = "") {
+    const cellClass = `h-full w-full object-cover rounded-xl ${imageClass}`;
     const shimmerClass = inProgress ? "proyecto-shimmer" : "";
     if (images.length <= 1) {
       return `<div class="relative overflow-hidden rounded-xl h-72 sm:h-80 ${shimmerClass}"><img src="${images[0]}" alt="${title}" loading="lazy" class="${cellClass}" /></div>`;
@@ -362,7 +384,7 @@ const first = projects[0];
 
     panelFotos.style.opacity = "0";
     window.setTimeout(() => {
-      panelFotos.innerHTML = mosaicMarkup(project.images, title, project.inProgress);
+      panelFotos.innerHTML = mosaicMarkup(project.images, title, project.inProgress, project.imageClass);
       panelFotos.style.opacity = "1";
     }, 120);
 
@@ -374,6 +396,9 @@ const first = projects[0];
 
     if (project.client) {
       clienteLine.textContent = `${translate("proyectos_cliente_label") || "Cliente"}: ${project.client}`;
+      clienteLine.classList.remove("hidden");
+    } else if (project.labelKey) {
+      clienteLine.textContent = translate(project.labelKey) || "";
       clienteLine.classList.remove("hidden");
     } else {
       clienteLine.classList.add("hidden");

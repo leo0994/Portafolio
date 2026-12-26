@@ -49,7 +49,7 @@
   "experiencia_laboral": "Experiencia laboral",
   "exp1_fecha": "Actualmente",
   "exp1_titulo": "Desarrollador Web Full Stack",
-  "exp1_descripcion": "Desarrollo sitios y aplicaciones web con tecnologías modernas como Astro, Node.js, Prisma ORM y bases de datos SQL. Actualmente trabajo en Fintrack, un proyecto personal en desarrollo. También he creado proyectos completos con Spring Boot, .NET y React, tanto universitarios como personales.",
+  "exp1_descripcion": "Desarrollo sitios y aplicaciones web con tecnologías modernas como Astro, Node.js, Prisma ORM y bases de datos SQL. Actualmente trabajo en Pulpería El Tico, una tienda en línea autoadministrable para comercios de barrio en Costa Rica, hecha con Astro, Preact, TypeScript y Firebase. También he creado proyectos completos con Spring Boot, .NET y React, tanto universitarios como personales.",
   "exp2_fecha": "2024",
   "exp2_titulo": "Desarrollador Backend - Messenger Brain (Pasantía)",
   "exp2_descripcion": "Participé en una pasantía de desarrollo backend trabajando en una API de automatización de WhatsApp utilizando Puppeteer. Colaboré con el equipo desarrollando y probando endpoints relacionados con sesiones de WhatsApp, además de documentar y mantener código dentro de un proyecto privado.",
@@ -104,6 +104,11 @@
   "ver_backend": "Ver Backend",
   "proyectoEnDesarrollo": "En Desarrollo",
   "fintrack": "Fintrack",
-  "fintrack_descripcion": "Proyecto personal en desarrollo — más detalles próximamente."
+  "fintrack_descripcion": "Proyecto personal anterior.",
+  "pulperiaElTico": "Pulpería El Tico — Tienda en línea",
+  "pulperia_el_tico_lista": "Pulpería El Tico",
+  "pulperia_el_tico_etiqueta": "Proyecto propio · Demo en desarrollo",
+  "pulperia_el_tico_descripcion": "Tienda en línea autoadministrable para comercios de barrio en Costa Rica, hecha como producto reutilizable. Incluye 3 apps: cliente (catálogo, ubicación en mapa y pago por SINPE Móvil), administración (pedidos en tiempo real, productos y temas de temporada) y repartidor (entregas con ruta a Waze o Google Maps). Bilingüe español/inglés, modo claro y oscuro, y despliegue automático con GitHub Actions.",
+  "ver_codigo": "Ver código"
 }
   
