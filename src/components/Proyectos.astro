@@ -139,6 +139,19 @@ const projects: Project[] = [
 
 // El primero va en el HTML del build; el script de abajo cambia el panel.
 const first = projects[0];
+
+// Textos en español para el panel mientras carga i18next (conexiones lentas).
+const textosEs = Object.fromEntries(
+  [
+    "proyectos_cliente_label",
+    ...projects.flatMap((p) => [
+      p.titleKey,
+      p.descriptionKey,
+      ...(p.labelKey ? [p.labelKey] : []),
+      ...p.links.map((link) => link.labelKey),
+    ]),
+  ].map((key) => [key, t(key)])
+);
 ---
 
 <section
@@ -331,7 +344,7 @@ const first = projects[0];
   }
 </style>
 
-<script define:vars={{ projects }}>
+<script define:vars={{ projects, textosEs }}>
   const panelFotos = document.querySelector("[data-proyecto-fotos]");
   const titulo = document.querySelector("[data-proyecto-titulo]");
   const privadoBadge = document.querySelector("[data-proyecto-privado]");
@@ -352,7 +365,7 @@ const first = projects[0];
       const value = window.i18next.t(key);
       if (value && value !== key) return value;
     }
-    return null;
+    return textosEs[key] || null;
   }
 
   function mosaicMarkup(images, title, inProgress, imageClass = "") {
@@ -474,20 +487,15 @@ const first = projects[0];
 
   window.addEventListener("languageChanged", () => render(currentIndex));
 
-  function waitForI18next(callback, maxAttempts = 50) {
-    let attempts = 0;
-    const check = () => {
-      attempts++;
-      if (window.i18next && window.i18next.isInitialized) {
-        callback();
-      } else if (attempts < maxAttempts) {
-        setTimeout(check, 100);
-      } else {
-        callback();
-      }
-    };
-    check();
-  }
+  render(0);
 
-  waitForI18next(() => render(0));
+  // Si i18next todavía no cargó, el panel queda en español y se traduce al llegar.
+  function traducirAlCargar() {
+    if (window.i18next && window.i18next.isInitialized) {
+      if (window.i18next.language !== "es") render(currentIndex);
+    } else {
+      setTimeout(traducirAlCargar, 100);
+    }
+  }
+  traducirAlCargar();
 </script>
