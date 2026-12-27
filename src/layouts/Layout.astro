@@ -100,6 +100,20 @@ const GA_ID = "G-6HNZ11KV86";
         localStorage.getItem("portfolio-theme") === "light" ? "light" : "dark";
     </script>
 
+    <!-- Si una imagen falla por la conexión, se vuelve a pedir hasta 4 veces. -->
+    <script is:inline>
+      addEventListener(
+        "error",
+        ({ target: img }) => {
+          if (img.tagName !== "IMG") return;
+          img.intentos = (img.intentos || 0) + 1;
+          if (img.intentos <= 4)
+            setTimeout(() => (img.src = img.src), 1500 * img.intentos);
+        },
+        true,
+      );
+    </script>
+
     <!-- Efecto de letras: reserva el tamaño del texto final para que las letras
          al azar no muevan lo que está alrededor. Devuelve un turno: si empieza
          otro efecto en el mismo texto, el anterior se detiene. -->
@@ -142,7 +156,7 @@ const GA_ID = "G-6HNZ11KV86";
         const faviconPath = `${base}icons/logo-plasma-celeste.png`;
         const img = new Image();
         const canvas = document.createElement("canvas");
-        const ctx = canvas.getContext("2d");
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
         let angle = 0;
         let lastTime = Date.now();
 
@@ -525,12 +539,107 @@ const GA_ID = "G-6HNZ11KV86";
         );
       }
 
-      function setTheme(tema) {
-        if (tema === html.dataset.theme) return;
+      function aplicarTema(tema) {
         html.dataset.theme = tema;
         localStorage.setItem("portfolio-theme", tema);
         actualizarBotones();
         window.dispatchEvent(new Event("themechange"));
+      }
+
+      // La oscuridad entra por la derecha y la claridad por la izquierda, con un
+      // borde de cuadritos y números que se va comiendo la página.
+      const LADO = 22;
+      const SALTO = 9; // hasta cuántos cuadritos se atrasa una fila
+      const ESTELA = 12; // cuadritos con números detrás del borde
+      let lienzo = null;
+
+      function barrer(oscuro) {
+        const ancho = innerWidth;
+        const filas = Math.ceil((innerHeight + 200) / LADO);
+        const salto = Array.from(
+          { length: filas },
+          () => Math.floor(Math.random() * SALTO) * LADO,
+        );
+        const recorrido = ancho + (SALTO + ESTELA) * LADO;
+        // Distancia que ya cubrió el tema nuevo en cada fila.
+        const cubierto = (i, avance) => avance * recorrido - salto[i];
+        const forma = (avance) => {
+          const lado = oscuro ? ancho : 0;
+          const puntos = [`${lado}px 0px`];
+          for (let i = 0; i < filas; i++) {
+            const c = cubierto(i, avance);
+            const x = oscuro ? ancho - c : c;
+            const abajo = i === filas - 1 ? 9999 : (i + 1) * LADO;
+            puntos.push(`${x}px ${i * LADO}px`, `${x}px ${abajo}px`);
+          }
+          return `polygon(${puntos.join()}, ${lado}px 9999px)`;
+        };
+        const animacion = html.animate(
+          { clipPath: [forma(0), forma(1)] },
+          {
+            duration: 1100,
+            easing: "cubic-bezier(0.5, 0, 0.3, 1)",
+            fill: "both",
+            pseudoElement: "::view-transition-new(root)",
+          },
+        );
+
+        const dibujo = lienzo.getContext("2d");
+        const fondo = getComputedStyle(html).getPropertyValue("--bg-primary");
+        const numero = oscuro ? "#6fe0ff" : "#0083cc";
+        dibujo.font = "600 15px ui-monospace, Consolas, Menlo, monospace";
+        dibujo.textAlign = "center";
+        dibujo.textBaseline = "middle";
+        (function pintar() {
+          const avance = animacion.effect.getComputedTiming().progress;
+          if (animacion.playState !== "running" || avance === null) return;
+          requestAnimationFrame(pintar);
+          dibujo.clearRect(0, 0, ancho, innerHeight);
+          for (let i = 0; i < filas; i++) {
+            const c = cubierto(i, avance);
+            for (let j = 0; j < ESTELA; j++) {
+              if (Math.random() < (j - 2) / ESTELA) continue;
+              const d = c - (j + 1) * LADO;
+              const x = oscuro ? ancho - d - LADO : d;
+              const y = i * LADO;
+              dibujo.fillStyle = j ? fondo : numero;
+              dibujo.fillRect(x, y, LADO, LADO);
+              dibujo.fillStyle = j ? numero : fondo;
+              dibujo.fillText(
+                Math.random() < 0.5 ? "0" : "1",
+                x + LADO / 2,
+                y + LADO / 2,
+              );
+            }
+          }
+        })();
+      }
+
+      function setTheme(tema) {
+        if (tema === html.dataset.theme) return;
+        if (
+          !document.startViewTransition ||
+          matchMedia("(prefers-reduced-motion: reduce)").matches
+        )
+          return aplicarTema(tema);
+
+        lienzo?.remove();
+        const propio = (lienzo = document.createElement("canvas"));
+        propio.id = "cambio-tema";
+        const dpr = Math.min(devicePixelRatio || 1, 2);
+        propio.width = innerWidth * dpr;
+        propio.height = innerHeight * dpr;
+        propio.getContext("2d").scale(dpr, dpr);
+        html.classList.add("cambio-tema");
+        const cambio = document.startViewTransition(() => {
+          document.body.append(propio);
+          aplicarTema(tema);
+        });
+        cambio.ready
+          .then(() => barrer(tema === "dark"))
+          .catch(() => {}) // otro clic lo interrumpió: el tema ya quedó puesto
+          .finally(() => html.classList.remove("cambio-tema"));
+        cambio.finished.finally(() => propio.remove());
       }
 
       toggle.addEventListener("click", () =>

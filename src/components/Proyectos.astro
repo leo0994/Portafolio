@@ -144,6 +144,9 @@ const first = projects[0];
 const textosEs = Object.fromEntries(
   [
     "proyectos_cliente_label",
+    "proyectoPrivado",
+    "proyectoEnDesarrollo",
+    "demo",
     ...projects.flatMap((p) => [
       p.titleKey,
       p.descriptionKey,
@@ -389,7 +392,45 @@ const textosEs = Object.fromEntries(
     </div>`;
   }
 
-  function render(index) {
+  const quieto = matchMedia("(prefers-reduced-motion: reduce)");
+
+  // El mismo efecto de letras de Experiencia.
+  function descifrar(el, texto, duracion = 700, cuadros = 25) {
+    if (texto && window.descifrarTexto && !quieto.matches)
+      window.descifrarTexto(el, texto, duracion, cuadros);
+  }
+
+  function descifrarPanel() {
+    const project = projects[currentIndex];
+    descifrar(titulo, translate(project.titleKey), 780);
+    descifrar(desc, translate(project.descriptionKey), 1300, 15);
+    descifrar(clienteLine, textoCliente(project));
+    [privadoBadge, progresoBadge.querySelector("span"), linkDemo.querySelector("span")].forEach(
+      (el) => descifrar(el, translate(el.dataset.i18n))
+    );
+    [...techWrap.children].forEach((el, i) => descifrar(el, project.tech[i]));
+    linksWrap
+      .querySelectorAll("span")
+      .forEach((el, i) => descifrar(el, translate(project.links[i].labelKey)));
+  }
+
+  function descifrarLista() {
+    tabs.forEach((tab) => {
+      const nombre = tab.querySelector("[data-i18n]");
+      const detalle = tab.lastElementChild;
+      detalle.dataset.texto ??= detalle.textContent.trim();
+      descifrar(nombre, translate(nombre.dataset.i18n));
+      descifrar(detalle, detalle.dataset.texto);
+    });
+  }
+
+  function textoCliente(project) {
+    if (project.client)
+      return `${translate("proyectos_cliente_label") || "Cliente"}: ${project.client}`;
+    return project.labelKey ? translate(project.labelKey) || "" : "";
+  }
+
+  function render(index, conEfecto = true) {
     currentIndex = index;
     const project = projects[index];
     const title = translate(project.titleKey) || project.titleKey;
@@ -407,15 +448,10 @@ const textosEs = Object.fromEntries(
     privadoBadge.classList.toggle("hidden", !project.isPrivate);
     progresoBadge.classList.toggle("hidden", !project.inProgress);
 
-    if (project.client) {
-      clienteLine.textContent = `${translate("proyectos_cliente_label") || "Cliente"}: ${project.client}`;
-      clienteLine.classList.remove("hidden");
-    } else if (project.labelKey) {
-      clienteLine.textContent = translate(project.labelKey) || "";
-      clienteLine.classList.remove("hidden");
-    } else {
-      clienteLine.classList.add("hidden");
-    }
+    const cliente = textoCliente(project);
+    clienteLine.turno = (clienteLine.turno || 0) + 1; // detiene un efecto en curso
+    clienteLine.textContent = cliente;
+    clienteLine.classList.toggle("hidden", !cliente);
 
     techWrap.innerHTML = project.tech
       .map(
@@ -441,6 +477,8 @@ const textosEs = Object.fromEntries(
     tabs.forEach((tab, i) => {
       tab.setAttribute("aria-selected", i === index ? "true" : "false");
     });
+
+    if (conEfecto) descifrarPanel();
   }
 
   function applyFilter(filter) {
@@ -485,14 +523,27 @@ const textosEs = Object.fromEntries(
     btn.addEventListener("click", () => applyFilter(btn.dataset.filtro));
   });
 
-  window.addEventListener("languageChanged", () => render(currentIndex));
+  window.addEventListener("languageChanged", () => {
+    render(currentIndex);
+    descifrarLista();
+  });
 
-  render(0);
+  // Los textos están desde el inicio; el efecto corre al llegar a la sección.
+  render(0, false);
+  new IntersectionObserver(
+    ([entrada], observador) => {
+      if (!entrada.isIntersecting) return;
+      observador.disconnect();
+      descifrarPanel();
+      descifrarLista();
+    },
+    { rootMargin: "0px 0px -25% 0px" }
+  ).observe(document.querySelector("[data-proyectos-root]"));
 
   // Si i18next todavía no cargó, el panel queda en español y se traduce al llegar.
   function traducirAlCargar() {
     if (window.i18next && window.i18next.isInitialized) {
-      if (window.i18next.language !== "es") render(currentIndex);
+      if (window.i18next.language !== "es") render(currentIndex, false);
     } else {
       setTimeout(traducirAlCargar, 100);
     }
