@@ -13,7 +13,7 @@ const base = import.meta.env.BASE_URL;
     </div>
 
     <!-- Botón menú hamburguesa -->
-    <button id="menu-toggle" class="menu-toggle md:hidden">
+    <button id="menu-toggle" class="menu-toggle md:hidden" aria-label="Menú">
       <span class="hamburger-line"></span>
       <span class="hamburger-line"></span>
       <span class="hamburger-line"></span>
@@ -64,7 +64,7 @@ const base = import.meta.env.BASE_URL;
             alt="Leo Barrantes Logo"
             class="mobile-logo-img animate-spin-slow hover:scale-110 transition duration-300"
           />
-          <h3 class="text-lg font-bold text-white">Menú</h3>
+          <h3 class="text-lg font-bold text-white" data-i18n="menu_titulo">Menú</h3>
         </div>
         <button id="close-menu" class="close-menu-btn" aria-label="Cerrar menú">
           <span class="close-icon">✕</span>
@@ -101,7 +101,7 @@ const base = import.meta.env.BASE_URL;
 
         <!-- Selector de temas móvil -->
         <div class="mobile-themes-section">
-          <p class="mobile-section-title">🎨 Tema</p>
+          <p class="mobile-section-title">🎨 <span data-i18n="menu_tema">Tema</span></p>
           <div class="mobile-themes-list">
             <button type="button" data-theme-btn="light" aria-pressed="false" class="mobile-theme-option">
               <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"></path></svg>
@@ -116,7 +116,7 @@ const base = import.meta.env.BASE_URL;
 
         <!-- Botón idioma móvil -->
         <div class="mobile-language-section">
-          <p class="mobile-section-title">🌐 Idioma</p>
+          <p class="mobile-section-title">🌐 <span data-i18n="menu_idioma">Idioma</span></p>
           <button id="language-toggle-mobile" class="mobile-language-btn">
             <span class="text-lg font-bold">ES / EN</span>
           </button>

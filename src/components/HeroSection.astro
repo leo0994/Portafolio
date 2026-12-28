@@ -28,7 +28,7 @@ const base = import.meta.env.BASE_URL;
       >
     </h1>
 
-    <div class="mt-2 min-h-[5.2rem] sm:min-h-[5.8rem]">
+    <div class="hero-frase mt-2">
       <h2 class="hero-subtitle leading-tight">
         <span
           class="standard-body-text"
@@ -42,7 +42,7 @@ const base = import.meta.env.BASE_URL;
 
     <p
       id="description-text"
-      class="hero-description standard-body-text leading-relaxed mt-4 text-left max-w-[700px] hacker-text"
+      class="hero-description standard-body-text leading-relaxed mt-6 sm:mt-10 text-left max-w-[700px] hacker-text"
       data-final={t("descripcion_principal")}
       data-i18n-key="descripcion_principal"
       set:text={t("descripcion_principal")}
@@ -52,7 +52,7 @@ const base = import.meta.env.BASE_URL;
   <!-- Social Buttons -->
   <div
     id="social-buttons"
-    class="flex items-center justify-center gap-3 mt-4 flex-wrap"
+    class="flex items-center justify-center gap-3 mt-4 flex-wrap max-sm:grid max-sm:grid-cols-2 max-sm:w-full max-sm:max-w-[360px] max-sm:[&>a]:mx-0 max-sm:[&>a]:text-[min(1.2rem,5vw)]"
   >
     <SocialPill href="https://www.linkedin.com/in/leo-barrantes-928aa122a">
       <LinkedinInIcon class="w-6 h-6" />
@@ -85,9 +85,16 @@ const base = import.meta.env.BASE_URL;
     letter-spacing: 0.01em;
   }
 
+  .hero-frase {
+    container-type: inline-size;
+  }
+
+  /* Siempre en un renglón: la frase más larga ("Soy Apasionado por la
+     tecnología") mide 16,5 veces el tamaño de letra; con 6cqi siempre cabe. */
   .hero-subtitle {
     font-family: "Inter", "Work Sans", "Onest", sans-serif;
-    font-size: clamp(1.72rem, 3.8vw, 2.7rem);
+    font-size: min(clamp(1.72rem, 3.8vw, 2.7rem), 6cqi);
+    white-space: nowrap;
     line-height: 1.1;
     font-weight: 400;
     letter-spacing: 0.008em;
@@ -125,9 +132,6 @@ const base = import.meta.env.BASE_URL;
 
   .typed-home-text {
     display: inline;
-    white-space: normal;
-    word-break: normal;
-    overflow-wrap: normal;
   }
 
   :global(.typed-cursor) {
