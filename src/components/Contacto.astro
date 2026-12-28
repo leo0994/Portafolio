@@ -295,7 +295,8 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       <div class="robot-check" id="robot-check" inert>
         <p class="robot-check__label">
           <img src={`${base}icons/logo-plasma-celeste.png`} alt="" width="36" height="36" />
-          <span data-i18n="contact_robot">{t("contact_robot")}</span>
+          <span class="robot-wait" data-i18n="contact_robot_wait">{t("contact_robot_wait")}</span>
+          <span class="robot-tick" data-i18n="contact_robot">{t("contact_robot")}</span>
         </p>
         <div
         class="cf-turnstile"
@@ -303,7 +304,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
         data-action="contact"
         data-theme="dark"
         data-size="flexible"
-        data-before-interactive-callback="mostrarVerificacion"
+        data-before-interactive-callback="pedirCasilla"
         data-after-interactive-callback="ocultarVerificacion"
         ></div>
       </div>
@@ -316,8 +317,9 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
         if (!caja) return;
         caja.dataset.theme = document.documentElement.dataset.theme;
 
-        // Cloudflare trabaja en un recuadro plegado. Se abre si pide marcar la
-        // casilla o si tarda al enviar: el logo entra girando.
+        // Cloudflare trabaja en un recuadro transparente desde que carga la
+        // página, para que la respuesta esté lista al enviar. Se abre si pide
+        // marcar la casilla o si al enviar aún no terminó.
         const marco = document.getElementById("robot-check");
         const llegada = new IntersectionObserver(([entrada]) => {
           if (!entrada.isIntersecting) return;
@@ -329,10 +331,14 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
           marco.classList.add("activa");
           llegada.observe(marco);
         };
+        window.pedirCasilla = () => {
+          marco.classList.add("casilla");
+          window.mostrarVerificacion();
+        };
         window.ocultarVerificacion = () => {
           marco.inert = true;
           llegada.disconnect();
-          marco.classList.remove("activa", "llega");
+          marco.classList.remove("activa", "llega", "casilla");
         };
       })();
     </script>
@@ -700,21 +706,20 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
         status.textContent = message("contact_verify");
         // Hasta 2 minutos: con internet lento Cloudflare tarda en cargar.
         const box = document.getElementById("robot-check");
-        for (let i = 0; i < 240 && !robotToken(); i++) {
-          // Pasados 3 segundos se destapa el recuadro, pero solo cuando ya
-          // cargó. El texto lo menciona solo si de verdad está a la vista.
-          const loaded =
-            box?.querySelector<HTMLElement>(".cf-turnstile")?.offsetHeight;
-          if (i >= 6 && loaded && !box.classList.contains("activa")) {
+        for (let i = 0; i < 480 && !robotToken(); i++) {
+          // El recuadro se abre de una vez y avisa que está verificando. Solo
+          // habla de la casilla cuando Cloudflare la pide.
+          if (!box?.classList.contains("activa")) {
             (window as any).mostrarVerificacion?.();
+            box?.scrollIntoView({ block: "nearest" });
           }
-          const shown = loaded && box.classList.contains("activa");
-          const hint = message(shown ? "contact_verify_box" : "contact_verify");
-          if (status.textContent !== hint) {
-            status.textContent = hint;
-            if (shown) box.scrollIntoView({ block: "nearest" });
-          }
-          await new Promise((resolve) => setTimeout(resolve, 500));
+          const hint = message(
+            box?.classList.contains("casilla")
+              ? "contact_verify_box"
+              : "contact_verify",
+          );
+          if (status.textContent !== hint) status.textContent = hint;
+          await new Promise((resolve) => setTimeout(resolve, 250));
         }
         submit.disabled = false;
         if (!robotToken()) {
@@ -868,11 +873,21 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       transform: scaleX(0);
     }
 
+    /* Transparente pero dentro de la pantalla: el navegador frena los marcos
+       que quedan fuera o sin tamaño, y la verificación no avanzaría. */
     .robot-check:not(.activa) {
-      height: 0;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 300px;
       margin: 0;
-      overflow: hidden;
       opacity: 0;
+      pointer-events: none;
+      z-index: -1;
+    }
+    .robot-check.casilla .robot-wait,
+    .robot-check:not(.casilla) .robot-tick {
+      display: none;
     }
     .robot-check__label {
       display: none;
@@ -890,6 +905,16 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       padding: 16px;
       border: 1px solid var(--accent-primary);
       border-radius: 12px;
+    }
+    /* El recuadro de Cloudflare mide al menos 300px. */
+    @media (max-width: 480px) {
+      .robot-check.activa {
+        margin-inline: -18px;
+        padding-inline: 3px;
+      }
+      .robot-check__label {
+        padding-inline: 12px;
+      }
     }
     .robot-check.activa .robot-check__label {
       display: flex;
@@ -1021,14 +1046,17 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       }
       .robot-check.llega {
         animation:
-          robot-open 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both,
-          robot-glow 1.1s ease-out 1s 2;
+          robot-open 0.5s cubic-bezier(0.16, 1, 0.3, 1) both,
+          robot-glow 1.1s ease-out 0.5s 2;
       }
       .robot-check.llega .robot-check__label img {
-        animation: robot-star 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
+        animation: robot-star 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+      .robot-check.llega:not(.casilla) .robot-check__label img {
+        animation: spin 1.2s linear infinite;
       }
       .robot-check.llega .robot-check__label span {
-        animation: robot-text 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.8s both;
+        animation: robot-text 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
       }
       #contact-sent[open] .sent-card {
         animation: sent-card-in 0.5s cubic-bezier(0.16, 1, 0.3, 1);
