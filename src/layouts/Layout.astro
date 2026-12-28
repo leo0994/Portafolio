@@ -577,8 +577,8 @@ const GA_ID = "G-6HNZ11KV86";
         const animacion = html.animate(
           { clipPath: [forma(0), forma(1)] },
           {
-            duration: 1600,
-            easing: "cubic-bezier(0.5, 0, 0.3, 1)",
+            duration: 5600,
+            easing: "cubic-bezier(0.3, 0.1, 0.7, 0.9)",
             fill: "both",
             pseudoElement: "::view-transition-new(root)",
           },
@@ -586,6 +586,12 @@ const GA_ID = "G-6HNZ11KV86";
 
         const dibujo = lienzo.getContext("2d");
         const fondo = getComputedStyle(html).getPropertyValue("--bg-primary");
+        // Cada cuadrito guarda su número un momento, para que el ojo lo pueda seguir.
+        const sortear = (j) =>
+          Math.random() < (j - 2) / ESTELA ? "" : Math.random() < 0.5 ? "0" : "1";
+        const cuadritos = salto.map(() =>
+          Array.from({ length: ESTELA }, (_, j) => sortear(j)),
+        );
         const numero = oscuro ? "#6fe0ff" : "#0083cc";
         dibujo.font = "600 15px ui-monospace, Consolas, Menlo, monospace";
         dibujo.textAlign = "center";
@@ -598,7 +604,8 @@ const GA_ID = "G-6HNZ11KV86";
           for (let i = 0; i < filas; i++) {
             const c = cubierto(i, avance);
             for (let j = 0; j < ESTELA; j++) {
-              if (Math.random() < (j - 2) / ESTELA) continue;
+              if (Math.random() < 0.05) cuadritos[i][j] = sortear(j);
+              if (!cuadritos[i][j]) continue;
               const d = c - (j + 1) * LADO;
               const x = oscuro ? ancho - d - LADO : d;
               const y = i * LADO;
@@ -606,7 +613,7 @@ const GA_ID = "G-6HNZ11KV86";
               dibujo.fillRect(x, y, LADO, LADO);
               dibujo.fillStyle = j ? numero : fondo;
               dibujo.fillText(
-                Math.random() < 0.5 ? "0" : "1",
+                cuadritos[i][j],
                 x + LADO / 2,
                 y + LADO / 2,
               );
