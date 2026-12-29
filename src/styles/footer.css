@@ -184,13 +184,8 @@
   }
 }
 
-/* Poco espacio: el cajón del pie se angosta y le deja lugar al costado. */
+/* Poco espacio: los cajones se angostan (.ancho-cajon) y el pie se compacta. */
 @media (min-width: 980px) and (max-width: 1179.98px) {
-  .pie {
-    max-width: calc(100vw - 276px);
-    margin-inline: auto;
-  }
-
   .pie .leo-dev-logo {
     min-width: 0;
     white-space: nowrap;

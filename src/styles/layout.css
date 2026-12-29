@@ -14,9 +14,21 @@ h1 {
   color: var(--text-primary);
 }
 
-/* En el celular, los cajones quedan alineados con el del pie de página. */
-@media (max-width: 639px) {
-  main {
-    padding-inline: 1.5rem;
+/* Mismo margen a los lados que el pie de página. */
+main {
+  padding-inline: 1.5rem;
+}
+
+/* Ancho único de Experiencia, Proyectos, Contacto y el pie. */
+.ancho-cajon {
+  width: 100%;
+  max-width: 848px;
+  margin-inline: auto;
+}
+
+/* Aquí se angostan para dejarle lugar al Scroll Top al costado (footer.css). */
+@media (min-width: 980px) and (max-width: 1179.98px) {
+  .ancho-cajon {
+    max-width: calc(100vw - 276px);
   }
 }
