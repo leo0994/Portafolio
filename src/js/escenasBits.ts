@@ -10,6 +10,7 @@ export type Tonos = { claro: boolean; luz: string; resalte: string };
 export type Escena = {
   dura: number; // segundos
   quieta: number; // el momento que se muestra con "reducir movimiento"
+  tranquila?: boolean; // casi no se mueve: le bastan pocos cuadros por segundo
   dibujar: (c: Lapiz, s: number, tonos: Tonos) => void;
 };
 
@@ -69,11 +70,47 @@ function dentro(c: Lapiz, x: number, y: number, w: number, h: number, pintar: ()
   c.restore();
 }
 
+// Letras de 5 bits de alto para los nombres de las tecnologías.
+const LETRAS: Record<string, string> = {
+  A: "### #.# ### #.# #.#", B: "##. #.# ##. #.# ###", C: "### #.. #.. #.. ###",
+  D: "##. #.# #.# #.# ##.", E: "### #.. ##. #.. ###", F: "### #.. ##. #.. #..",
+  G: "### #.. #.# #.# ###", I: "# # # # #", J: "..# ..# ..# #.# ###",
+  L: "#.. #.. #.. #.. ###", N: "#..# ##.# #.## #..# #..#", O: "### #.# #.# #.# ###",
+  P: "### #.# ### #.. #..", Q: ".##. #..# #..# #.#. .#.#", R: "### #.# ##. #.# #.#",
+  S: "### #.. ### ..# ###", T: "### .#. .#. .#. .#.", U: "#.# #.# #.# #.# ###",
+  Y: "#.# #.# ### .#. .#.", ".": ". . . . #", " ": ". . . . .",
+};
+
+/** Escribe un nombre centrado en cx, con y en el borde de arriba. */
+function texto(c: Lapiz, color: string, palabra: string, cx: number, y: number, alfa = 1) {
+  if (alfa <= 0) return;
+  const letras = [...palabra].map((l) => LETRAS[l].split(" "));
+  let x = Math.round(cx - (letras.reduce((n, l) => n + l[0].length + 1, 0) - 1) / 2);
+  c.save();
+  c.globalAlpha = alfa;
+  c.fillStyle = color;
+  for (const letra of letras) {
+    letra.forEach((renglon, j) =>
+      [...renglon].forEach((punto, i) => {
+        if (punto === "#") c.fillRect(x + i, Math.round(y) + j, 1, 1);
+      }),
+    );
+    x += letra[0].length + 1;
+  }
+  c.restore();
+}
+
+export type NombreLogo = keyof typeof LOGOS | "dotnet";
+const NOMBRES: Partial<Record<NombreLogo, string>> = {
+  astro: "ASTRO", preact: "PREACT", typescript: "TYPESCRIPT", firebase: "FIREBASE", angular: "ANGULAR",
+  springboot: "SPRING BOOT", react: "REACT", node: "NODE.JS", dotnet: ".NET",
+};
+
 const trazos = new Map<string, Path2D>();
-const DELGADOS = ["puppeteer", "react", "firebase", "node"]; // se repasan para que brillen
+const DELGADOS = ["react", "node"]; // se engruesan para que se reconozcan
 function logo(
   c: Lapiz,
-  nombre: keyof typeof LOGOS,
+  nombre: NombreLogo,
   tonos: Tonos,
   cx: number,
   cy: number,
@@ -81,14 +118,24 @@ function logo(
   alfa = 1,
 ) {
   if (lado < 1 || alfa <= 0) return;
-  if (!trazos.has(nombre)) trazos.set(nombre, new Path2D(LOGOS[nombre].trazo));
   c.save();
   c.globalAlpha = alfa;
+  if (nombre === "dotnet") {
+    // Su logo son letras: con las de aquí se leen mejor que reducidas.
+    caja(c, "#6d47ea", cx - lado / 2, cy - lado / 2, lado, lado, lado / 7);
+    if (lado >= 13) texto(c, "#ffffff", lado < 16 ? "NET" : ".NET", cx, cy - 2.5, alfa);
+    c.restore();
+    return;
+  }
+  if (!trazos.has(nombre)) trazos.set(nombre, new Path2D(LOGOS[nombre].trazo));
   c.translate(cx - lado / 2, cy - lado / 2);
   c.scale(lado / 24, lado / 24);
-  c.fillStyle = tonos.claro ? LOGOS[nombre].claro : LOGOS[nombre].oscuro;
+  c.fillStyle = c.strokeStyle = tonos.claro ? LOGOS[nombre].claro : LOGOS[nombre].oscuro;
   c.fill(trazos.get(nombre)!);
-  if (DELGADOS.includes(nombre)) c.fill(trazos.get(nombre)!);
+  if (DELGADOS.includes(nombre)) {
+    c.lineWidth = 0.7;
+    c.stroke(trazos.get(nombre)!);
+  }
   c.restore();
 }
 
@@ -102,8 +149,8 @@ function fundirLogos(
   c: Lapiz,
   s: number,
   tonos: Tonos,
-  nombres: readonly (keyof typeof LOGOS)[],
-  o: { desde: number; turno: number; funde: number; origen: Punto; grande: Punto; lado: number; destino: Punto },
+  nombres: readonly NombreLogo[],
+  o: { nombreY: number; desde: number; turno: number; funde: number; origen: Punto; grande: Punto; lado: number; destino: Punto },
 ) {
   const fila = 13;
   nombres.forEach((nombre, i) => {
@@ -126,6 +173,7 @@ function fundirLogos(
       lado = mezcla(lado, 7, junta);
     } else if (guarda < 1) borrar(c, x - lado / 2 - 1, y - lado / 2 - 1, lado + 2, lado + 2, 4);
     logo(c, nombre, tonos, x, y, lado, sale);
+    texto(c, tonos.resalte, NOMBRES[nombre]!, 28, o.nombreY, sale * (1 - entre(t, o.turno - 0.3, o.turno - 0.15)));
   });
   // destello de la fusión
   const chispa = Math.sin(Math.PI * Math.min(1, Math.max(0, (s - o.funde - 0.7) / 0.6)));
@@ -143,53 +191,55 @@ function fundirLogos(
 const PILA = ["astro", "preact", "typescript", "firebase"] as const;
 
 function webTienda(c: Lapiz, s: number, claro: boolean, x: number, y: number, w: number) {
-  // Los colores de la tienda real; en el tema claro, su versión clara.
-  const ORO = claro ? "#c78500" : "#f0b83c";
-  const CREMA = claro ? "#4a2f08" : "#fff1cf";
-  const SUAVE = claro ? "rgba(74,47,8,.45)" : "rgba(255,241,207,.5)";
-  const TARJETA = claro ? "rgba(74,47,8,.14)" : "rgba(255,241,207,.28)";
-  const LISTO = claro ? "#1f9d45" : "#6fdc7a";
+  // Página blanca en los dos temas; en el claro, un gris muy suave para que se
+  // vean sus ceros y unos sobre el cajón blanco.
+  const PAGINA = claro ? "#e3eaf2" : "#ffffff";
+  const ORO = claro ? "#d98a00" : "#f59e0b";
+  const TINTA = "#1e293b";
+  const SUAVE = claro ? "#8fa0b5" : "#94a3b8";
+  const TARJETA = claro ? "#ffffff" : "#d5dee9";
+  const LISTO = "#16a34a";
   const baja = 23 * entre(s, 8, 9);
   const pulsa = s > 10.3;
-  caja(c, claro ? "rgba(199,133,0,.1)" : "rgba(74,48,16,.8)", x, y, w, 60);
+  caja(c, PAGINA, x, y, w, 60);
   c.save();
   c.translate(x, y - baja);
   // portada
-  caja(c, CREMA, 4, 12, 19, 3);
-  caja(c, CREMA, 4, 16.5, 15, 3);
+  caja(c, TINTA, 4, 12, 19, 3);
+  caja(c, TINTA, 4, 17, 15, 3);
   caja(c, SUAVE, 4, 22, 18, 1);
   caja(c, SUAVE, 4, 24, 14, 1);
   caja(c, ORO, 4, 27, 12, 4, 1);
-  if (claro) marco(c, CREMA, 29, 10, 14, 21, 2);
-  else caja(c, CREMA, 29, 10, 14, 21, 2);
+  caja(c, TINTA, 29, 10, 14, 21, 2);
+  caja(c, PAGINA, 30, 11, 12, 19, 1);
   for (let i = 0; i < 4; i++)
-    caja(c, i === 0 ? ORO : "#a9782a", 31 + (i % 2) * 5.5, 13 + (i >> 1) * 7, 4.5, 5.5);
+    caja(c, ["#e8743b", "#3b82f6", "#22a559", "#d9534f"][i], 31 + (i % 2) * 6, 13 + (i >> 1) * 7, 4, 5);
   caja(c, ORO, 31, 27, 10, 2);
   // productos
   for (let i = 0; i < 3; i++) {
     const cx = 3 + i * 15;
     caja(c, TARJETA, cx, 35, 13, 21, 1);
     caja(c, ["#e8743b", "#7fbf5a", "#d9534f"][i], cx + 3, 37, 7, 8, i === 1 ? 3 : 1);
-    caja(c, CREMA, cx + 2, 47, 9, 1);
+    caja(c, TINTA, cx + 2, 47, 9, 1);
     const elegido = i === 1 && pulsa;
     caja(c, elegido ? LISTO : ORO, cx + 2, 50, 9, 4, 1);
   }
   c.restore();
   // barra de arriba, siempre visible, con el carrito que se llena
   borrar(c, x, y, w, 7);
-  caja(c, claro ? "rgba(199,133,0,.25)" : "#3b2608", x, y, w, 7);
-  caja(c, ORO, x, y, w, 1);
+  caja(c, PAGINA, x, y, w, 7);
+  caja(c, SUAVE, x, y + 6, w, 1);
   caja(c, ORO, x + 3, y + 2.5, 3, 3);
-  caja(c, CREMA, x + 8, y + 3.5, 11, 1);
-  caja(c, CREMA, x + w - 9, y + 3, 5, 3);
-  if (pulsa) caja(c, LISTO, x + w - 6, y + 1.5, 4, 4, 2);
+  caja(c, TINTA, x + 8, y + 3, 11, 1);
+  caja(c, TINTA, x + w - 9, y + 2, 5, 3);
+  if (pulsa) caja(c, LISTO, x + w - 6, y + 1, 4, 4, 2);
   // cursor
   const p = entre(s, 9.1, 10.1);
   const toca = s > 10.2 && s < 10.45 ? 1 : 0;
   const mx = x + mezcla(40, 26, p);
   const my = y + mezcla(33, 29, p) + toca;
   c.globalAlpha = entre(s, 8.8, 9.1);
-  c.fillStyle = claro ? "#0b1b2e" : "#ffffff";
+  c.fillStyle = "#0b1b2e";
   c.beginPath();
   for (const [px, py] of [[0, 0], [0, 7], [2, 5.4], [5.4, 5.2]]) c.lineTo(mx + px, my + py);
   c.fill();
@@ -197,12 +247,14 @@ function webTienda(c: Lapiz, s: number, claro: boolean, x: number, y: number, w:
 }
 
 const tienda: Escena = {
-  dura: 12.6,
-  quieta: 7.6,
-  dibujar(c, s, tonos) {
+  dura: 13.8,
+  quieta: 8.8,
+  dibujar(c, segundo, tonos) {
+    // Los logos se toman 1,2 s más; lo que sigue está medido sin ellos.
+    const s = segundo < 5.7 ? Math.min(segundo, 4.7) : segundo - 1.2;
     const abre = entre(s, 0, 0.7);
     const crece = entre(s, 5.7, 6.3);
-    const w = mezcla(34, 50, crece);
+    const w = mezcla(44, 50, crece);
     const h = mezcla(20, 38, crece) * abre;
     const x = (LADO - w) / 2;
     const y = 50 - h;
@@ -211,9 +263,9 @@ const tienda: Escena = {
     borrar(c, 24, 50, 8, 1);
 
     if (s < 6.3) {
-      caja(c, tonos.luz, x + 4, 45, (w - 8) * Math.min(1, Math.max(0, (s - 0.8) / 4)), 2);
-      fundirLogos(c, s, tonos, PILA, {
-        desde: 0.7, turno: 1, funde: 4.8, origen: [28, 42], grande: [28, 22], lado: 24, destino: [28, 38],
+      caja(c, tonos.luz, x + 4, 45, (w - 8) * Math.min(1, Math.max(0, (segundo - 0.8) / 5)), 2);
+      fundirLogos(c, segundo, tonos, PILA, {
+        nombreY: 38, desde: 0.7, turno: 1.3, funde: 6, origen: [28, 42], grande: [28, 25], lado: 22, destino: [28, 38],
       });
       return;
     }
@@ -235,29 +287,45 @@ const mensajes: Escena = {
   dura: 11.6,
   quieta: 11,
   dibujar(c, s, tonos) {
-    const sube = entre(s, 1.3, 1.9);
     const tira = MENSAJES.reduce(
       (n, m) => n + (m.mio ? Math.sin(Math.PI * Math.min(1, Math.max(0, (s - m.sale + 0.25) / 0.5))) : 0),
       0,
     );
-    const mando = mezcla(28, 8, sube) - tira * 1.5;
-    const telefono = mezcla(58, 20, entre(s, 1.9, 2.7)) - tira;
-
-    // hilos
-    const hilos = entre(s, 1.8, 2.3);
-    if (hilos)
-      [-11, 0, 11].forEach((dx, i) => {
-        const vaiven = Math.sin(s * 2.2 + i) * 0.8;
-        const fin = mezcla(mando + 7, telefono, hilos);
-        linea(c, tonos.luz, 1, 28 + dx * 0.5, mando + 7, 28 + dx * 0.8 + vaiven, (mando + fin) / 2 + 3, 28 + dx, fin);
-      });
+    // El logo de Puppeteer: la cruz de una marioneta y la ventana que mueve. La
+    // ventana se convierte después en el teléfono, colgado de los mismos hilos.
+    const cambia = entre(s, 1.9, 2.7);
+    const llega = entre(s, 0, 0.5);
+    const mando = 9 - tira * 1.5 - 8 * (1 - llega);
+    const telefono = mezcla(23, 20, cambia) - tira;
+    const jade = tonos.claro ? "#1d8577" : "#4fd1bd";
+    c.globalAlpha = llega;
+    for (const lado of [-1, 1]) {
+      const vaiven = Math.sin(s * 2.2 + lado) * 0.6;
+      linea(c, tonos.luz, 1, 28 + lado * 11, mando + 4, 28 + lado * 12 + vaiven, 17, 28 + lado * 12, telefono + 1);
+      linea(c, tonos.luz, 1, 28 + lado * 9, mando - 4, 28 + lado * 9, telefono + 1);
+    }
+    linea(c, jade, 4.5, 16, mando - 5, 40, mando + 5);
+    linea(c, jade, 4.5, 16, mando + 5, 40, mando - 5);
+    c.globalAlpha = 1;
+    if (cambia < 1) {
+      const vx = mezcla(8, 13, cambia);
+      const vw = mezcla(40, 30, cambia);
+      const vh = mezcla(24, 50, cambia);
+      c.globalAlpha = llega;
+      borrar(c, vx, telefono, vw, vh, 3);
+      marco(c, jade, vx, telefono, vw, vh, 3);
+      caja(c, jade, vx, telefono, vw, 5 * (1 - cambia), [3, 3, 0, 0]);
+      for (let i = 0; i < 3; i++) borrar(c, vx + 3 + i * 3, telefono + 2, 2, 2 * (1 - cambia));
+      texto(c, tonos.resalte, "PUPPETEER", 28, telefono + 12, llega * (1 - cambia * 2));
+      c.globalAlpha = 1;
+    }
 
     // teléfono
     const x = 13;
     const verde = tonos.claro ? "#128c4b" : "#2fe071";
-    borrar(c, x, telefono, 30, 50, 4);
-    marco(c, tonos.luz, x, telefono, 30, 50, 4);
-    if (s > 2.6)
+    if (cambia === 1) {
+      borrar(c, x, telefono, 30, 50, 4);
+      marco(c, tonos.luz, x, telefono, 30, 50, 4);
       dentro(c, x + 1, telefono + 1, 28, 48, () => {
         const inicio = entre(s, 2.7, 3.1) - entre(s, 3.8, 4.1);
         logo(c, "whatsapp", tonos, 28, telefono + 18, 24 * inicio, inicio);
@@ -272,26 +340,23 @@ const mensajes: Escena = {
           const llega = entre(s, m.sale, m.sale + 0.35);
           if (!llega) return;
           const mx = m.mio ? x + 28 - m.ancho : x + 2;
-          const my = telefono + 8 + i * 7 + 3 * (1 - llega);
-          c.globalAlpha = llega * (m.mio ? 0.85 : 0.6);
-          caja(c, m.mio ? verde : tonos.luz, mx, my, m.ancho, 5.5, 2);
-          borrar(c, mx + 2, my + 2, m.ancho - (m.mio ? 9 : 4), 1.2);
+          const my = Math.round(telefono + 8 + i * 7 + 3 * (1 - llega));
+          c.globalAlpha = llega * (m.mio ? 1 : 0.75);
+          caja(c, m.mio ? verde : tonos.luz, mx, my, m.ancho, 6, 1);
+          borrar(c, mx + 2, my + 2, m.ancho - (m.mio ? 11 : 4), 1);
           c.globalAlpha = 1;
           if (!m.mio) return;
-          borrar(c, mx + m.ancho - 7, my + 1, 6, 4);
-          const leido = s > m.sale + 1.1;
-          for (let k = 0; k < (s > m.sale + 0.7 ? 2 : 1); k++) {
-            const px = mx + m.ancho - 6.5 + k * 2;
-            linea(c, leido ? tonos.resalte : tonos.luz, 0.9, px, my + 3, px + 1, my + 4.2, px + 3, my + 1.5);
-          }
+          // una marca al enviarse, dos al llegar y otro color al leerse
+          c.fillStyle = s > m.sale + 1.1 ? "#ffffff" : "rgba(0,0,0,.45)";
+          const marcas = s > m.sale + 0.7 ? ["...#.#", "#.#.#.", ".#.#.."] : ["...#..", "#.#...", ".#...."];
+          marcas.forEach((renglon, f) =>
+            [...renglon].forEach((punto, k) => {
+              if (punto === "#") c.fillRect(mx + m.ancho - 8 + k, my + 1 + f, 1, 1);
+            }),
+          );
         });
       });
-
-    // el logo de Puppeteer es el mando de la marioneta
-    const llega = entre(s, 0, 0.5);
-    const lado = mezcla(38, 15, sube) * mezcla(0.5, 1, llega);
-    if (sube > 0.5) borrar(c, 28 - lado / 2, mando - lado / 2, lado, lado, 2);
-    logo(c, "puppeteer", tonos, 28, mando, lado, llega);
+    }
   },
 };
 
@@ -331,13 +396,15 @@ function pieza(c: Lapiz, tipo: string, color: string, x: number, y: number) {
 }
 
 const ajedrez: Escena = {
-  dura: 15.8,
-  quieta: 11.9,
-  dibujar(c, s, tonos) {
+  dura: 16.6,
+  quieta: 12.7,
+  dibujar(c, segundo, tonos) {
+    // Los logos se toman 0,8 s más; lo que sigue está medido sin ellos.
+    const s = segundo - 0.8;
     const negras = tonos.claro ? "#c05600" : "#ffb52e";
     if (s < 5)
-      fundirLogos(c, s, tonos, EQUIPO, {
-        desde: 0, turno: 1.05, funde: 3.3, origen: [28, 34], grande: [28, 34], lado: 34, destino: [28, 30],
+      fundirLogos(c, segundo, tonos, EQUIPO, {
+        nombreY: 50, desde: 0, turno: 1.3, funde: 4.1, origen: [28, 32], grande: [28, 31], lado: 31, destino: [28, 30],
       });
     const salto = entre(s, 4.1, 4.5);
     if (salto && s < TABLERO + 0.4) {
@@ -401,88 +468,110 @@ const ajedrez: Escena = {
 
 // ---------- 4. Aplicación completa: cada logo se vuelve una capa ----------
 
+const SERVIDORES = [
+  ["node", 2],
+  ["dotnet", 20],
+  ["springboot", 38],
+] as const;
+
 const capas: Escena = {
-  dura: 13,
-  quieta: 11.8,
+  dura: 14.6,
+  quieta: 13.4,
   dibujar(c, s, tonos) {
     // Datos que ya volvieron a la pantalla: cada uno levanta una barra.
     const VIAJE = 1.7;
-    const pide = 5.6;
+    const pide = 7;
     const vuelta = Math.floor((s - pide) / VIAJE);
     const p = (s - pide) / VIAJE - vuelta;
 
-    const ventana = entre(s, 0.9, 1.4);
+    const ventana = entre(s, 1.2, 1.7);
     if (ventana) {
       c.globalAlpha = ventana;
-      marco(c, tonos.luz, 5, 1, 46, 23, 2);
-      caja(c, tonos.luz, 5, 1, 46, 4, [2, 2, 0, 0]);
-      for (let i = 0; i < 3; i++) borrar(c, 7 + i * 3, 2, 2, 2, 1);
+      marco(c, tonos.luz, 5, 0, 46, 23, 2);
+      caja(c, tonos.luz, 5, 0, 46, 4, [2, 2, 0, 0]);
+      for (let i = 0; i < 3; i++) borrar(c, 7 + i * 3, 1, 2, 2, 1);
       c.globalAlpha = 1;
       for (let i = 0; i < 4; i++) {
         const alto = [8, 12, 10, 15][i] * entre(s, pide + (i + 0.95) * VIAJE, pide + (i + 1.2) * VIAJE);
-        caja(c, "rgba(127,127,127,.35)", 27 + i * 5.5, 21, 4, 1);
-        caja(c, i === 3 ? tonos.resalte : tonos.luz, 27 + i * 5.5, 22 - alto, 4, alto);
+        caja(c, "rgba(127,127,127,.35)", 27 + i * 5.5, 20, 4, 1);
+        caja(c, i === 3 ? tonos.resalte : tonos.luz, 27 + i * 5.5, 21 - alto, 4, alto);
       }
     }
 
-    // cables, servidores y base de datos
-    const base = entre(s, 4.4, 5);
-    if (base) {
-      caja(c, tonos.luz, 27.5, 24, 1, 5 * base);
-      caja(c, tonos.luz, 27.5, 43, 1, 3 * base);
-    }
-    ([
-      ["node", 1.9, 29],
-      ["dotnet", 3.4, 36],
-    ] as const).forEach(([nombre, desde, y]) => {
-      const listo = entre(s, desde + 0.8, desde + 1.2);
+    // servidores, cables y base de datos; cada petición la atiende uno distinto
+    const base = entre(s, 5.8, 6.4);
+    const turno = Math.max(0, vuelta) % 3;
+    SERVIDORES.forEach(([nombre, x], i) => {
+      const listo = entre(s, 2.8 + i * 1.3, 3.1 + i * 1.3);
       if (!listo) return;
+      const activo = vuelta >= 0 && vuelta < 4 && turno === i;
       c.globalAlpha = listo;
-      marco(c, tonos.luz, 12, y, 32, 7, 1);
-      logo(c, nombre, tonos, 17, y + 3.5, 6, listo);
-      caja(c, tonos.luz, 23, y + 3, 11, 1);
-      const activo = vuelta >= 0 && ((p > 0.15 && p < 0.35) || (p > 0.6 && p < 0.8));
-      c.globalAlpha = activo ? 1 : 0.35;
-      caja(c, activo ? "#4ade80" : tonos.luz, 39, y + 2.5, 2, 2);
+      marco(c, activo ? "#4ade80" : tonos.luz, x, 26, 16, 17, 2);
+      logo(c, nombre, tonos, x + 8, 34.5, nombre === "dotnet" ? 14 : 13, listo);
       c.globalAlpha = 1;
+      if (base) {
+        caja(c, tonos.luz, x + 7.5, 23, 1, 3 * base);
+        caja(c, tonos.luz, x + 7.5, 43, 1, 3 * base);
+      }
     });
     if (base) {
-      c.globalAlpha = base;
+      caja(c, tonos.luz, 9.5, 45, 37 * base, 1);
       const y = 47 + 6 * (1 - base);
-      caja(c, tonos.luz, 18, y, 20, 7);
-      for (const cy of [y, y + 7]) {
-        c.beginPath();
-        c.ellipse(28, cy, 10, 1.8, 0, 0, 7);
-        c.fill();
-      }
-      borrar(c, 18, y + 2.6, 20, 0.9);
-      borrar(c, 18, y + 5.4, 20, 0.9);
+      c.globalAlpha = base;
+      caja(c, LOGOS.sql[tonos.claro ? "claro" : "oscuro"], 14, y, 28, 9, 3);
+      borrar(c, 21, y + 1, 14, 7);
+      texto(c, tonos.resalte, "SQL", 28, y + 2, base);
       c.globalAlpha = 1;
     }
 
-    // la petición baja y la respuesta sube
+    // la petición baja por su servidor y la respuesta sube
     if (vuelta >= 0 && vuelta < 4) {
-      const y = mezcla(20, 48, suave(p / 0.45) - suave((p - 0.5) / 0.45));
-      borrar(c, 25, y - 1, 6, 5);
-      caja(c, p < 0.48 ? tonos.resalte : "#4ade80", 26, y, 4, 3);
+      const y = mezcla(19, 45, suave(p / 0.45) - suave((p - 0.5) / 0.45));
+      const x = SERVIDORES[turno][1] + 6;
+      if (y < 25 || y > 41) {
+        borrar(c, x - 1, y - 1, 6, 5);
+        caja(c, p < 0.48 ? tonos.resalte : "#4ade80", x, y, 4, 3);
+      }
     }
 
-    // los logos entran grandes y se encogen hasta su capa
-    const entra = (nombre: keyof typeof LOGOS, desde: number, x: number, y: number, lado: number) => {
-      const k = entre(s, desde, desde + 0.35);
-      const cae = entre(s, desde + 0.75, desde + 1.15);
-      if (!k || (cae === 1 && lado < 10)) return;
-      const tam = mezcla((desde < 1 ? 36 : 29) * k, lado, cae);
+    // los logos entran grandes, con su nombre, y se encogen hasta su lugar
+    const entra = (nombre: NombreLogo, desde: number, x: number, y: number, lado: number) => {
+      const k = entre(s, desde, desde + 0.3);
+      const cae = entre(s, desde + 1, desde + 1.3);
+      if (!k || (cae === 1 && nombre !== "react")) return;
+      const primero = nombre === "react";
+      const tam = mezcla((primero ? 38 : 22) * k, lado, cae);
       const cx = mezcla(28, x, cae);
-      const cy = mezcla(desde < 1 ? 28 : 40.5, y, cae);
-      if (cae < 1) borrar(c, cx - tam / 2 - 1, cy - tam / 2 - 1, tam + 2, tam + 2, 4);
+      const cy = mezcla(primero ? 26 : 37, y, cae);
+      if (cae < 1) borrar(c, cx - tam / 2 - 1, cy - tam / 2 - 1, tam + 2, tam + 2, 3);
       logo(c, nombre, tonos, cx, cy, tam, k);
+      if (cae < 0.5) borrar(c, 4, 49, 48, 7);
+      texto(c, tonos.resalte, NOMBRES[nombre]!, 28, 50, k * (1 - cae * 2));
     };
-    entra("react", 0, 16, 14.5, 15);
-    entra("node", 1.9, 17, 32.5, 6);
-    entra("dotnet", 3.4, 17, 39.5, 6);
+    entra("react", 0, 16, 13.5, 16);
+    SERVIDORES.forEach(([nombre, x], i) => entra(nombre, 1.8 + i * 1.3, x + 8, 34.5, 13));
   },
 };
+
+// ---------- La franja de tecnologías: un logo por cuadro ----------
+
+export const LADO_LOGO = 22;
+
+export function escenaLogo(nombre: NombreLogo, i: number): Escena {
+  return {
+    dura: 9,
+    quieta: 1,
+    tranquila: true,
+    dibujar(c, s, tonos) {
+      logo(c, nombre, tonos, LADO_LOGO / 2, LADO_LOGO / 2, 20);
+      // de vez en cuando un brillo baja por el logo
+      const y = (s - 2 - (i % 6) * 0.5) * 14 - 6;
+      c.globalCompositeOperation = "source-atop";
+      c.globalAlpha = 0.55;
+      if (y < LADO_LOGO) caja(c, tonos.resalte, 0, y, LADO_LOGO, 4);
+    },
+  };
+}
 
 /** Mismo orden que las etapas de Experience.astro. */
 export const ESCENAS: Escena[] = [tienda, mensajes, ajedrez, capas];

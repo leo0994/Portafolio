@@ -1,15 +1,14 @@
 // Convierte las escenas de escenasBits.ts en ceros y unos: cada píxel de la escena
 // es una casilla con un 0 o un 1 de su color. La escena empieza desde el principio
 // cada vez que su etapa entra en pantalla, y cae de arriba hacia abajo.
-import { ESCENAS, LADO, type Tonos } from "./escenasBits";
+import { LADO as LADO_ESCENA, type Escena, type Tonos } from "./escenasBits";
 
 const CUADRO = 1000 / 20;
 const CUADRO_CELULAR = 1000 / 14;
 
 const ENTRA = 0.35; // parte del dibujo que debe verse para que empiece
 
-export function crearDibujo(lienzo: HTMLCanvasElement, etapa: number) {
-  const escena = ESCENAS[etapa];
+export function crearDibujo(lienzo: HTMLCanvasElement, escena: Escena, LADO = LADO_ESCENA) {
   const total = LADO * LADO;
   const chico = document.createElement("canvas");
   chico.width = chico.height = LADO;
@@ -117,10 +116,20 @@ export function crearDibujo(lienzo: HTMLCanvasElement, etapa: number) {
         }
       }
       if (fuerza < 0.03) continue;
-      const { sitio, tinta } = letras[bit[i]];
       const esquina = (y * lienzo.width + x) * casilla;
+      // Lo que brilla lleva además un relleno de su color, para que se reconozca.
+      const relleno = 0.72 * Math.min(1, fuerza) ** 2;
+      if (relleno > 0.03) {
+        const tono = ((relleno * 255) << 24) | colores[i];
+        for (let fila = 0; fila < casilla; fila++) {
+          const desde = esquina + fila * lienzo.width;
+          pixeles.fill(tono, desde, desde + casilla);
+        }
+      }
+      const { sitio, tinta } = letras[bit[i]];
       for (let n = 0; n < sitio.length; n++)
-        pixeles[esquina + sitio[n]] = ((tinta[n] * Math.min(1, fuerza)) << 24) | colores[i];
+        pixeles[esquina + sitio[n]] =
+          ((relleno * 255 + (1 - relleno) * tinta[n] * Math.min(1, fuerza)) << 24) | colores[i];
     }
     ctx.putImageData(imagen, 0, 0);
     // Unos pocos bits sueltos cambian, para que el dibujo respire.
@@ -130,7 +139,9 @@ export function crearDibujo(lienzo: HTMLCanvasElement, etapa: number) {
   function latir(ahora: number) {
     reloj = 0;
     if (!empezada || quieto.matches) return;
-    if (ahora - ultimo >= (innerWidth < 700 ? CUADRO_CELULAR : CUADRO) - 4) {
+    const normal = innerWidth < 700 ? CUADRO_CELULAR : CUADRO;
+    const cuadro = escena.tranquila ? (ahora - inicio < 1200 ? 100 : 200) : normal;
+    if (ahora - ultimo >= cuadro - 4) {
       ultimo = ahora;
       pintar(ahora);
     }
@@ -145,6 +156,7 @@ export function crearDibujo(lienzo: HTMLCanvasElement, etapa: number) {
     const ahora = performance.now();
     empezada = true;
     inicio = ahora + 350;
+    ultimo = ahora - Math.random() * 100; // para que varios dibujos no pinten a la vez
     brillo.fill(0);
     for (let i = 0; i < total; i++)
       espera[i] = ahora + ((i / LADO) | 0) * 9 + Math.random() * 240;

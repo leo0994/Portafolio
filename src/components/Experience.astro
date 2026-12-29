@@ -29,6 +29,22 @@ const EXPERIENCE = [
     tech: ["React", ".NET", "Spring Boot", "Node.js", "SQL"],
   },
 ];
+
+// La franja del final: [logo en src/js/logosTecnologia.ts, nombre].
+const TECNOLOGIAS = [
+  ["dotnet", ".NET"],
+  ["springboot", "Spring Boot"],
+  ["node", "Node.js"],
+  ["react", "React"],
+  ["angular", "Angular"],
+  ["astro", "Astro"],
+  ["html", "HTML"],
+  ["css", "CSS"],
+  ["javascript", "JavaScript"],
+  ["typescript", "TypeScript"],
+  ["sql", "SQL"],
+  ["firebase", "Firebase"],
+];
 ---
 
 <div class="exp-cuerpo">
@@ -47,6 +63,19 @@ const EXPERIENCE = [
       <div class="exp-linea-llena"><span class="exp-pulso"></span></div>
     </div>
     <span class="exp-punta" aria-hidden="true"></span>
+  </div>
+  <div class="exp-tecnologias">
+    <h3 data-i18n="experiencia_tecnologias">Tecnologías</h3>
+    <ul>
+      {
+        TECNOLOGIAS.map(([logo, nombre]) => (
+          <li>
+            <canvas class="exp-logo" data-logo={logo} aria-hidden="true" />
+            {nombre}
+          </li>
+        ))
+      }
+    </ul>
   </div>
 </div>
 
@@ -192,6 +221,49 @@ const EXPERIENCE = [
 
     .exp-con-dibujo .exp-hito:last-child {
       padding-bottom: 0;
+    }
+  }
+
+  .exp-tecnologias {
+    position: relative;
+    margin-top: 4rem;
+    text-align: center;
+  }
+
+  .exp-tecnologias h3 {
+    font-size: 1.375rem;
+    line-height: 1.25;
+    color: var(--text-primary);
+  }
+
+  .exp-tecnologias ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .exp-tecnologias li {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--text-secondary);
+  }
+
+  .exp-logo {
+    display: none;
+    width: min(100%, 104px);
+    aspect-ratio: 1;
+    margin: 0 auto 0.5rem;
+    color: color-mix(in srgb, var(--exp-luz) 30%, #ffffff);
+  }
+
+  .exp-con-dibujo .exp-logo {
+    display: block;
+  }
+
+  @container (min-width: 600px) {
+    .exp-tecnologias ul {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
     }
   }
 
@@ -651,15 +723,19 @@ const EXPERIENCE = [
 <script>
   import { animarBitsSuaves } from "../js/bitsSuaves";
   import { crearDibujo } from "../js/dibujoBits";
+  import { ESCENAS, LADO_LOGO, escenaLogo, type NombreLogo } from "../js/escenasBits";
 
   document.querySelector(".exp-cuerpo")!.classList.add("exp-con-dibujo");
   animarBitsSuaves(
     document.querySelector<HTMLCanvasElement>(".exp-suave")!,
     document.querySelectorAll(
-      ".exp-linea, .exp-hito :is(.exp-nodo, .exp-fecha, h3, .exp-dibujo, .exp-texto, .exp-techs)",
+      ".exp-linea, .exp-hito :is(.exp-nodo, .exp-fecha, h3, .exp-dibujo, .exp-texto, .exp-techs), .exp-tecnologias :is(h3, li)",
     ),
   );
   document
     .querySelectorAll<HTMLCanvasElement>(".exp-dibujo")
-    .forEach((lienzo, etapa) => crearDibujo(lienzo, etapa));
+    .forEach((lienzo, etapa) => crearDibujo(lienzo, ESCENAS[etapa]));
+  document
+    .querySelectorAll<HTMLCanvasElement>(".exp-logo")
+    .forEach((lienzo, i) => crearDibujo(lienzo, escenaLogo(lienzo.dataset.logo as NombreLogo, i), LADO_LOGO));
 </script>
