@@ -522,14 +522,17 @@ const GA_ID = "G-6HNZ11KV86";
     // Cambio de tema. El tema inicial ya lo puso el script del <head>.
     document.addEventListener("DOMContentLoaded", () => {
       const html = document.documentElement;
-      const toggle = document.getElementById("theme-toggle");
+      // Uno en el menú de escritorio y otro junto a la hamburguesa.
+      const toggles = document.querySelectorAll(".theme-toggle");
       const opciones = document.querySelectorAll("[data-theme-btn]");
 
       function actualizarBotones() {
         const claro = html.dataset.theme === "light";
-        toggle.setAttribute(
-          "aria-label",
-          window.i18next.t(claro ? "theme_to_dark" : "theme_to_light"),
+        toggles.forEach((btn) =>
+          btn.setAttribute(
+            "aria-label",
+            window.i18next.t(claro ? "theme_to_dark" : "theme_to_light"),
+          ),
         );
         opciones.forEach((btn) =>
           btn.setAttribute(
@@ -546,83 +549,8 @@ const GA_ID = "G-6HNZ11KV86";
         window.dispatchEvent(new Event("themechange"));
       }
 
-      // La oscuridad entra por la derecha y la claridad por la izquierda, con un
-      // borde de cuadritos y números que se va comiendo la página.
-      const LADO = 22;
-      const SALTO = 9; // hasta cuántos cuadritos se atrasa una fila
-      const ESTELA = 12; // cuadritos con números detrás del borde
-      let lienzo = null;
-
-      function barrer(oscuro) {
-        const ancho = innerWidth;
-        const filas = Math.ceil((innerHeight + 200) / LADO);
-        const salto = Array.from(
-          { length: filas },
-          () => Math.floor(Math.random() * SALTO) * LADO,
-        );
-        const recorrido = ancho + (SALTO + ESTELA) * LADO;
-        // Distancia que ya cubrió el tema nuevo en cada fila.
-        const cubierto = (i, avance) => avance * recorrido - salto[i];
-        const forma = (avance) => {
-          const lado = oscuro ? ancho : 0;
-          const puntos = [`${lado}px 0px`];
-          for (let i = 0; i < filas; i++) {
-            const c = cubierto(i, avance);
-            const x = oscuro ? ancho - c : c;
-            const abajo = i === filas - 1 ? 9999 : (i + 1) * LADO;
-            puntos.push(`${x}px ${i * LADO}px`, `${x}px ${abajo}px`);
-          }
-          return `polygon(${puntos.join()}, ${lado}px 9999px)`;
-        };
-        const animacion = html.animate(
-          { clipPath: [forma(0), forma(1)] },
-          {
-            duration: 2500,
-            easing: "cubic-bezier(0.3, 0.1, 0.7, 0.9)",
-            fill: "both",
-            pseudoElement: "::view-transition-new(root)",
-          },
-        );
-
-        const dibujo = lienzo.getContext("2d");
-        const fondo = getComputedStyle(html).getPropertyValue("--bg-primary");
-        // Cada cuadrito guarda su número un momento, para que el ojo lo pueda seguir.
-        const sortear = (j) =>
-          Math.random() < (j - 2) / ESTELA ? "" : Math.random() < 0.5 ? "0" : "1";
-        const cuadritos = salto.map(() =>
-          Array.from({ length: ESTELA }, (_, j) => sortear(j)),
-        );
-        const numero = oscuro ? "#6fe0ff" : "#0083cc";
-        dibujo.font = "600 15px ui-monospace, Consolas, Menlo, monospace";
-        dibujo.textAlign = "center";
-        dibujo.textBaseline = "middle";
-        (function pintar() {
-          const avance = animacion.effect.getComputedTiming().progress;
-          if (animacion.playState !== "running" || avance === null) return;
-          requestAnimationFrame(pintar);
-          dibujo.clearRect(0, 0, ancho, innerHeight);
-          for (let i = 0; i < filas; i++) {
-            const c = cubierto(i, avance);
-            for (let j = 0; j < ESTELA; j++) {
-              if (Math.random() < 0.05) cuadritos[i][j] = sortear(j);
-              if (!cuadritos[i][j]) continue;
-              const d = c - (j + 1) * LADO;
-              const x = oscuro ? ancho - d - LADO : d;
-              const y = i * LADO;
-              dibujo.fillStyle = j ? fondo : numero;
-              dibujo.fillRect(x, y, LADO, LADO);
-              dibujo.fillStyle = j ? numero : fondo;
-              dibujo.fillText(
-                cuadritos[i][j],
-                x + LADO / 2,
-                y + LADO / 2,
-              );
-            }
-          }
-        })();
-      }
-
-      function setTheme(tema) {
+      // El tema nuevo se abre en círculo desde el botón que se tocó.
+      function setTheme(tema, boton) {
         if (tema === html.dataset.theme) return;
         if (
           !document.startViewTransition ||
@@ -630,30 +558,42 @@ const GA_ID = "G-6HNZ11KV86";
         )
           return aplicarTema(tema);
 
-        lienzo?.remove();
-        const propio = (lienzo = document.createElement("canvas"));
-        propio.id = "cambio-tema";
-        const dpr = Math.min(devicePixelRatio || 1, 2);
-        propio.width = innerWidth * dpr;
-        propio.height = innerHeight * dpr;
-        propio.getContext("2d").scale(dpr, dpr);
+        const caja = boton.getBoundingClientRect();
+        const x = caja.left + caja.width / 2;
+        const y = caja.top + caja.height / 2;
+        const radio =
+          Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) +
+          120; // de más, por la barra del navegador en el celular
         html.classList.add("cambio-tema");
-        const cambio = document.startViewTransition(() => {
-          document.body.append(propio);
-          aplicarTema(tema);
-        });
-        cambio.ready
-          .then(() => barrer(tema === "dark"))
+        document
+          .startViewTransition(() => aplicarTema(tema))
+          .ready.then(() =>
+            html.animate(
+              {
+                clipPath: [
+                  `circle(0px at ${x}px ${y}px)`,
+                  `circle(${radio}px at ${x}px ${y}px)`,
+                ],
+              },
+              {
+                duration: 900,
+                easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+                fill: "both",
+                pseudoElement: "::view-transition-new(root)",
+              },
+            ),
+          )
           .catch(() => {}) // otro clic lo interrumpió: el tema ya quedó puesto
           .finally(() => html.classList.remove("cambio-tema"));
-        cambio.finished.finally(() => propio.remove());
       }
 
-      toggle.addEventListener("click", () =>
-        setTheme(html.dataset.theme === "light" ? "dark" : "light"),
+      toggles.forEach((btn) =>
+        btn.addEventListener("click", () =>
+          setTheme(html.dataset.theme === "light" ? "dark" : "light", btn),
+        ),
       );
       opciones.forEach((btn) =>
-        btn.addEventListener("click", () => setTheme(btn.dataset.themeBtn)),
+        btn.addEventListener("click", () => setTheme(btn.dataset.themeBtn, btn)),
       );
       window.addEventListener("languageChanged", actualizarBotones);
       actualizarBotones();

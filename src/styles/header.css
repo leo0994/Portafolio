@@ -170,6 +170,21 @@ nav a:hover {
   stroke-linejoin: round;
 }
 
+.theme-toggle--movil {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  border-radius: 50%;
+}
+
+.theme-toggle--movil svg {
+  width: 21px;
+  height: 21px;
+}
+
 .theme-toggle .icon-moon,
 [data-theme="light"] .theme-toggle .icon-sun {
   display: none;
@@ -752,7 +767,8 @@ nav a:hover {
 }
 
 @media screen and (max-width: 768px) {
-  .menu-toggle {
+  .menu-toggle,
+  .theme-toggle--movil {
     display: flex;
   }
   
