@@ -255,7 +255,7 @@ const enlaces = [
         });
       })();
     </script>
-    <div class="cajon pie">
+    <div class="cajon pie" data-pie>
       <div class="pie__fila">
         <LeoDeveloperLogo size="sm" />
 
@@ -294,6 +294,7 @@ const enlaces = [
 <script is:inline>
   (function () {
     const boton = document.getElementById("scrollTopBtn");
+    const pie = document.querySelector("[data-pie]");
 
     // El botón se esconde al llegar arriba: el foco pasa al contenido.
     boton.addEventListener("click", () => {
@@ -301,8 +302,27 @@ const enlaces = [
       document.getElementById("contenido")?.focus({ preventScroll: true });
     });
 
+    // Imán: cuando el pie ya se ve, atrae al botón hasta dejarlo pegado a su borde.
+    // Aquí se mide el caso del costado; si va encima, la distancia está en footer.css.
+    function medirIman() {
+      const cajon = pie.getBoundingClientRect();
+      const raiz = document.documentElement;
+      const alFinal =
+        cajon.top + window.scrollY - (raiz.scrollHeight - window.innerHeight);
+      const x = cajon.right + 12 - boton.offsetLeft;
+      const y =
+        alFinal + cajon.height / 2 - (boton.offsetTop + boton.offsetHeight / 2);
+      boton.style.setProperty("--iman-x", `${Math.round(x)}px`);
+      boton.style.setProperty("--iman-y", `${Math.round(y)}px`);
+    }
+
     function actualizar() {
+      const visto = window.innerHeight - pie.getBoundingClientRect().top;
+      const atrae = visto > 110;
+      if (atrae && !boton.classList.contains("is-iman")) medirIman();
       boton.classList.toggle("is-visible", window.scrollY > 100);
+      boton.classList.toggle("is-iman", atrae);
+      pie.classList.toggle("is-iman", atrae);
     }
 
     let pendiente = false;
@@ -317,5 +337,13 @@ const enlaces = [
 
     actualizar();
     window.addEventListener("scroll", alMover, { passive: true });
+    window.addEventListener(
+      "resize",
+      () => {
+        medirIman();
+        alMover();
+      },
+      { passive: true },
+    );
   })();
 </script>

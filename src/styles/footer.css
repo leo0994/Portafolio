@@ -65,13 +65,36 @@
   }
 }
 
-/* Scroll Top: flota en toda la página. En pantallas sin espacio al lado del
-   contenido es solo el logo y, al llegar al pie, se queda justo encima
-   (sticky: va antes del pie en el HTML). */
+/* Luz en el borde del pie donde se pega el botón. */
+.pie {
+  position: relative;
+}
+
+.pie::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 2px solid var(--accent-primary);
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  -webkit-mask-image: radial-gradient(circle 150px at calc(100% - 40px) 0, #000, transparent);
+  mask-image: radial-gradient(circle 150px at calc(100% - 40px) 0, #000, transparent);
+  transition: opacity 0.3s ease;
+}
+
+.pie.is-iman::after {
+  opacity: 0.9;
+  transition: opacity 0.15s ease 0.42s;
+}
+
+/* Scroll Top: flota en toda la página, con el logo a la izquierda del texto.
+   Es sticky y va antes del pie en el HTML: por eso se detiene justo encima. */
 .scroll-top-btn {
   position: sticky;
   z-index: 50;
   align-self: flex-end;
+  height: 48px;
   margin: -48px max(16px, env(safe-area-inset-right)) 0 0;
   bottom: calc(16px + env(safe-area-inset-bottom));
   display: flex;
@@ -81,7 +104,8 @@
   filter: drop-shadow(0 0 12px rgba(0, 126, 255, 0.38));
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.3s ease, visibility 0.3s ease, transform 0.2s ease;
+  transition: opacity 0.3s ease, visibility 0.3s ease,
+    translate 0.4s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
 .scroll-top-btn.is-visible {
@@ -89,8 +113,12 @@
   visibility: visible;
 }
 
-.scroll-top-btn:hover {
-  transform: scale(1.06);
+/* El pie lo atrae: arranca lento, acelera y rebota al pegarse. */
+.scroll-top-btn.is-iman {
+  translate: 0 calc(4rem - 12px); /* el margen del pie (mt-16) menos el aire */
+  transition: opacity 0.3s ease, visibility 0.3s ease,
+    translate 0.45s cubic-bezier(0.7, 0, 0.84, 0);
+  animation: scroll-top-choque 0.4s ease-out 0.45s;
 }
 
 .scroll-top-btn__logo {
@@ -103,6 +131,7 @@
 .scroll-top-btn__text {
   display: none;
   flex-direction: column;
+  align-items: flex-start;
   gap: 2px;
   line-height: 0.94;
   font-size: 13px;
@@ -111,35 +140,69 @@
   animation: scroll-top-text-pulse 1.8s ease-in-out infinite;
 }
 
-/* Cabe al lado del contenido (848px): texto debajo del logo. */
-@media (min-width: 1024px) {
+.scroll-top-btn:hover .scroll-top-btn__text {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 768px) {
+  .scroll-top-btn__text {
+    display: flex;
+  }
+
+  .scroll-top-btn.is-iman {
+    translate: 0 calc(6rem - 12px); /* md:mt-24 */
+  }
+}
+
+/* Poco espacio al lado del contenido (848px): un poco más pequeño. */
+@media (min-width: 768px) and (max-width: 1179.98px) {
   .scroll-top-btn {
-    position: fixed;
-    margin: 0;
-    right: 12px;
-    bottom: 48px;
-    flex-direction: column;
     gap: 6px;
+    margin-right: 8px;
+  }
+
+  .scroll-top-btn__logo {
+    width: 40px;
+    height: 40px;
   }
 
   .scroll-top-btn__text {
-    display: flex;
-    align-items: center;
     font-size: 12px;
   }
 }
 
-/* Hay espacio de sobra: texto a la derecha del logo. */
+/* Cabe completo al costado, también junto al pie. */
 @media (min-width: 1180px) {
   .scroll-top-btn {
+    position: fixed;
+    margin: 0;
     right: 24px;
-    flex-direction: row;
-    gap: 8px;
+    bottom: 48px;
   }
 
-  .scroll-top-btn__text {
-    align-items: flex-start;
-    font-size: 13px;
+  .scroll-top-btn.is-iman {
+    translate: var(--iman-x, 0) var(--iman-y, 0);
+  }
+
+  .pie::after {
+    -webkit-mask-image: radial-gradient(circle 150px at 100% 50%, #000, transparent);
+    mask-image: radial-gradient(circle 150px at 100% 50%, #000, transparent);
+  }
+}
+
+@keyframes scroll-top-choque {
+  0% {
+    scale: 1;
+  }
+  30% {
+    scale: 0.88;
+  }
+  65% {
+    scale: 1.06;
+  }
+  100% {
+    scale: 1;
   }
 }
 
