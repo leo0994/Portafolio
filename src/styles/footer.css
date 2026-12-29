@@ -172,6 +172,38 @@
   }
 }
 
+/* El pie lo atrae a la línea de los enlaces, afuera del cajón. */
+@media (min-width: 960px) {
+  .scroll-top-btn.is-iman {
+    translate: var(--iman-x, 0) var(--iman-y, 0);
+  }
+
+  .pie::after {
+    -webkit-mask-image: radial-gradient(circle 150px at 100% 35%, #000, transparent);
+    mask-image: radial-gradient(circle 150px at 100% 35%, #000, transparent);
+  }
+}
+
+/* Poco espacio: el cajón del pie se angosta y le deja lugar al costado. */
+@media (min-width: 960px) and (max-width: 1179.98px) {
+  .pie {
+    max-width: calc(100vw - 252px);
+    margin-inline: auto;
+  }
+
+  .pie .leo-dev-logo {
+    min-width: 0;
+  }
+
+  .pie__enlaces {
+    gap: 0.5rem;
+  }
+
+  .pie__enlace {
+    padding-inline: 0.875rem;
+  }
+}
+
 /* Cabe completo al costado, también junto al pie. */
 @media (min-width: 1180px) {
   .scroll-top-btn {
@@ -179,15 +211,6 @@
     margin: 0;
     right: 24px;
     bottom: 48px;
-  }
-
-  .scroll-top-btn.is-iman {
-    translate: var(--iman-x, 0) var(--iman-y, 0);
-  }
-
-  .pie::after {
-    -webkit-mask-image: radial-gradient(circle 150px at 100% 50%, #000, transparent);
-    mask-image: radial-gradient(circle 150px at 100% 50%, #000, transparent);
   }
 }
 

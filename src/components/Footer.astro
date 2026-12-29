@@ -302,16 +302,30 @@ const enlaces = [
       document.getElementById("contenido")?.focus({ preventScroll: true });
     });
 
-    // Imán: cuando el pie ya se ve, atrae al botón hasta dejarlo pegado a su borde.
-    // Aquí se mide el caso del costado; si va encima, la distancia está en footer.css.
+    // Imán: cuando el pie ya se ve, atrae al botón hasta dejarlo afuera del cajón,
+    // en la línea de los enlaces. En pantallas chicas va encima (footer.css).
     function medirIman() {
-      const cajon = pie.getBoundingClientRect();
-      const raiz = document.documentElement;
-      const alFinal =
-        cajon.top + window.scrollY - (raiz.scrollHeight - window.innerHeight);
-      const x = cajon.right + 12 - boton.offsetLeft;
-      const y =
-        alFinal + cajon.height / 2 - (boton.offsetTop + boton.offsetHeight / 2);
+      const enlaces = pie
+        .querySelector(".pie__enlaces")
+        .getBoundingClientRect();
+      const linea = enlaces.top + enlaces.height / 2;
+      const x = pie.getBoundingClientRect().right + 12 - boton.offsetLeft;
+      let y;
+      if (getComputedStyle(boton).position === "fixed") {
+        // Se mide con la página al final.
+        const falta =
+          document.documentElement.scrollHeight -
+          window.innerHeight -
+          window.scrollY;
+        y = linea - falta - (boton.offsetTop + boton.offsetHeight / 2);
+      } else {
+        // Sticky: descansa justo antes del margen del pie.
+        const footer = pie.closest("footer");
+        const reposo =
+          footer.getBoundingClientRect().top -
+          parseFloat(getComputedStyle(footer).marginTop);
+        y = linea - (reposo - boton.offsetHeight / 2);
+      }
       boton.style.setProperty("--iman-x", `${Math.round(x)}px`);
       boton.style.setProperty("--iman-y", `${Math.round(y)}px`);
     }
