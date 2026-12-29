@@ -1,14 +1,14 @@
 // Convierte las escenas de escenasBits.ts en ceros y unos: cada píxel de la escena
 // es una casilla con un 0 o un 1 de su color. La escena empieza desde el principio
 // cada vez que su etapa entra en pantalla, y cae de arriba hacia abajo.
-import { LADO as LADO_ESCENA, type Escena, type Tonos } from "./escenasBits";
+import { LADO, type Escena, type Tonos } from "./escenasBits";
 
 const CUADRO = 1000 / 20;
 const CUADRO_CELULAR = 1000 / 14;
 
 const ENTRA = 0.35; // parte del dibujo que debe verse para que empiece
 
-export function crearDibujo(lienzo: HTMLCanvasElement, escena: Escena, LADO = LADO_ESCENA) {
+export function crearDibujo(lienzo: HTMLCanvasElement, escena: Escena) {
   const total = LADO * LADO;
   const chico = document.createElement("canvas");
   chico.width = chico.height = LADO;
@@ -139,9 +139,7 @@ export function crearDibujo(lienzo: HTMLCanvasElement, escena: Escena, LADO = LA
   function latir(ahora: number) {
     reloj = 0;
     if (!empezada || quieto.matches) return;
-    const normal = innerWidth < 700 ? CUADRO_CELULAR : CUADRO;
-    const cuadro = escena.tranquila ? (ahora - inicio < 1200 ? 100 : 200) : normal;
-    if (ahora - ultimo >= cuadro - 4) {
+    if (ahora - ultimo >= (innerWidth < 700 ? CUADRO_CELULAR : CUADRO) - 4) {
       ultimo = ahora;
       pintar(ahora);
     }
@@ -156,7 +154,6 @@ export function crearDibujo(lienzo: HTMLCanvasElement, escena: Escena, LADO = LA
     const ahora = performance.now();
     empezada = true;
     inicio = ahora + 350;
-    ultimo = ahora - Math.random() * 100; // para que varios dibujos no pinten a la vez
     brillo.fill(0);
     for (let i = 0; i < total; i++)
       espera[i] = ahora + ((i / LADO) | 0) * 9 + Math.random() * 240;

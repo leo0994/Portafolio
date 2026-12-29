@@ -10,7 +10,6 @@ export type Tonos = { claro: boolean; luz: string; resalte: string };
 export type Escena = {
   dura: number; // segundos
   quieta: number; // el momento que se muestra con "reducir movimiento"
-  tranquila?: boolean; // casi no se mueve: le bastan pocos cuadros por segundo
   dibujar: (c: Lapiz, s: number, tonos: Tonos) => void;
 };
 
@@ -74,8 +73,9 @@ function dentro(c: Lapiz, x: number, y: number, w: number, h: number, pintar: ()
 const LETRAS: Record<string, string> = {
   A: "### #.# ### #.# #.#", B: "##. #.# ##. #.# ###", C: "### #.. #.. #.. ###",
   D: "##. #.# #.# #.# ##.", E: "### #.. ##. #.. ###", F: "### #.. ##. #.. #..",
-  G: "### #.. #.# #.# ###", I: "# # # # #", J: "..# ..# ..# #.# ###",
-  L: "#.. #.. #.. #.. ###", N: "#..# ##.# #.## #..# #..#", O: "### #.# #.# #.# ###",
+  G: "### #.. #.# #.# ###", H: "#.# #.# ### #.# #.#", I: "# # # # #", J: "..# ..# ..# #.# ###",
+  L: "#.. #.. #.. #.. ###", M: "#...# ##.## #.#.# #...# #...#",
+  N: "#..# ##.# #.## #..# #..#", O: "### #.# #.# #.# ###",
   P: "### #.# ### #.. #..", Q: ".##. #..# #..# #.#. .#.#", R: "### #.# ##. #.# #.#",
   S: "### #.. ### ..# ###", T: "### .#. .#. .#. .#.", U: "#.# #.# #.# #.# ###",
   Y: "#.# #.# ### .#. .#.", ".": ". . . . #", " ": ". . . . .",
@@ -103,7 +103,7 @@ function texto(c: Lapiz, color: string, palabra: string, cx: number, y: number, 
 export type NombreLogo = keyof typeof LOGOS | "dotnet";
 const NOMBRES: Partial<Record<NombreLogo, string>> = {
   astro: "ASTRO", preact: "PREACT", typescript: "TYPESCRIPT", firebase: "FIREBASE", angular: "ANGULAR",
-  springboot: "SPRING BOOT", react: "REACT", node: "NODE.JS", dotnet: ".NET",
+  springboot: "SPRING BOOT", html: "HTML", css: "CSS", javascript: "JS", react: "REACT", node: "NODE.JS", dotnet: ".NET",
 };
 
 const trazos = new Map<string, Path2D>();
@@ -475,16 +475,27 @@ const SERVIDORES = [
 ] as const;
 
 const capas: Escena = {
-  dura: 14.6,
-  quieta: 13.4,
-  dibujar(c, s, tonos) {
+  dura: 16.5,
+  quieta: 15.3,
+  dibujar(c, segundo, tonos) {
+    // HTML, CSS y JavaScript se juntan y forman la ventana; lo demás sigue después.
+    const s = segundo - 1.9;
+    const junta = entre(segundo, 1.5, 2);
+    if (junta < 1)
+      (["html", "css", "javascript"] as const).forEach((nombre, i) => {
+        const k = entre(segundo, i * 0.2, i * 0.2 + 0.35);
+        const x = 9 + i * 19;
+        logo(c, nombre, tonos, mezcla(x, 28, junta), mezcla(25, 12, junta), mezcla(18 * k, 6, junta), k);
+        texto(c, tonos.resalte, NOMBRES[nombre]!, x, 38, k * (1 - junta * 2));
+      });
+
     // Datos que ya volvieron a la pantalla: cada uno levanta una barra.
     const VIAJE = 1.7;
     const pide = 7;
     const vuelta = Math.floor((s - pide) / VIAJE);
     const p = (s - pide) / VIAJE - vuelta;
 
-    const ventana = entre(s, 1.2, 1.7);
+    const ventana = entre(segundo, 1.8, 2.2);
     if (ventana) {
       c.globalAlpha = ventana;
       marco(c, tonos.luz, 5, 0, 46, 23, 2);
@@ -518,7 +529,7 @@ const capas: Escena = {
       caja(c, tonos.luz, 9.5, 45, 37 * base, 1);
       const y = 47 + 6 * (1 - base);
       c.globalAlpha = base;
-      caja(c, LOGOS.sql[tonos.claro ? "claro" : "oscuro"], 14, y, 28, 9, 3);
+      caja(c, tonos.claro ? "#0b6fa4" : "#5cc8f2", 14, y, 28, 9, 3);
       borrar(c, 21, y + 1, 14, 7);
       texto(c, tonos.resalte, "SQL", 28, y + 2, base);
       c.globalAlpha = 1;
@@ -539,10 +550,9 @@ const capas: Escena = {
       const k = entre(s, desde, desde + 0.3);
       const cae = entre(s, desde + 1, desde + 1.3);
       if (!k || (cae === 1 && nombre !== "react")) return;
-      const primero = nombre === "react";
-      const tam = mezcla((primero ? 38 : 22) * k, lado, cae);
+      const tam = mezcla(22 * k, lado, cae);
       const cx = mezcla(28, x, cae);
-      const cy = mezcla(primero ? 26 : 37, y, cae);
+      const cy = mezcla(37, y, cae);
       if (cae < 1) borrar(c, cx - tam / 2 - 1, cy - tam / 2 - 1, tam + 2, tam + 2, 3);
       logo(c, nombre, tonos, cx, cy, tam, k);
       if (cae < 0.5) borrar(c, 4, 49, 48, 7);
@@ -552,26 +562,6 @@ const capas: Escena = {
     SERVIDORES.forEach(([nombre, x], i) => entra(nombre, 1.8 + i * 1.3, x + 8, 34.5, 13));
   },
 };
-
-// ---------- La franja de tecnologías: un logo por cuadro ----------
-
-export const LADO_LOGO = 22;
-
-export function escenaLogo(nombre: NombreLogo, i: number): Escena {
-  return {
-    dura: 9,
-    quieta: 1,
-    tranquila: true,
-    dibujar(c, s, tonos) {
-      logo(c, nombre, tonos, LADO_LOGO / 2, LADO_LOGO / 2, 20);
-      // de vez en cuando un brillo baja por el logo
-      const y = (s - 2 - (i % 6) * 0.5) * 14 - 6;
-      c.globalCompositeOperation = "source-atop";
-      c.globalAlpha = 0.55;
-      if (y < LADO_LOGO) caja(c, tonos.resalte, 0, y, LADO_LOGO, 4);
-    },
-  };
-}
 
 /** Mismo orden que las etapas de Experience.astro. */
 export const ESCENAS: Escena[] = [tienda, mensajes, ajedrez, capas];

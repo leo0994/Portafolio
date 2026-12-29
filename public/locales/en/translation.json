@@ -56,7 +56,6 @@
     "espanol": "Spanish",
     "derechos": "All rights reserved.",
     "experiencia_laboral": "Work Experience",
-  "experiencia_tecnologias": "Technologies",
     "exp1_fecha": "Currently",
     "exp1_titulo": "Full Stack Web Developer",
     "exp1_descripcion": "I develop websites and web applications using modern technologies such as Astro, Node.js, Prisma ORM, and SQL databases. I am currently working on Pulpería El Tico, a self-managed online store for neighborhood shops in Costa Rica, built with Astro, Preact, TypeScript, and Firebase. I have also built complete projects with Spring Boot, .NET, and React, both for university and on my own.",
