@@ -40,7 +40,8 @@
   "saludo_intro": "Hola, soy ",
   "soy_prefix": "Soy\u00a0",
   "disponible": "Disponible para trabajar",
-  "descripcion_principal": "Desarrollador de Software\n+3 años de experiencia. De San José, Costa Rica.",
+  "descripcion_principal": "Desarrollador de Software",
+  "descripcion_lugar": "De San José, Costa Rica",
   "typed_strings": [
     "Desarrollador Full Stack",
     "Ingeniero de Software",

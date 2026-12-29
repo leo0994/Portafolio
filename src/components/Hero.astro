@@ -68,6 +68,11 @@ import HeroSection from "./HeroSection.astro";
       animate();
     }
 
+    // Profesión y lugar
+    function textosDescripcion() {
+      return document.querySelectorAll("#description-text, #place-text");
+    }
+
     // Scramble inmediato (antes del render visual)
     function scrambleImmediately() {
       // Nombre
@@ -79,14 +84,10 @@ import HeroSection from "./HeroSection.astro";
       }
 
       // Descripción
-      var descText = document.getElementById("description-text");
-      if (descText) {
-        var finalDesc =
-          descText.getAttribute("data-final") ||
-          "3+ years of experience. From San José, Costa Rica.";
-        scramble(descText, finalDesc);
+      textosDescripcion().forEach(function (descText) {
+        scramble(descText, descText.getAttribute("data-final"));
         descText.classList.add("scrambled");
-      }
+      });
 
       // Botones sociales
       var socialTexts = document.querySelectorAll(".social-text");
@@ -147,8 +148,7 @@ import HeroSection from "./HeroSection.astro";
       }
 
       // Descripción - usar traducción si está disponible
-      var descText = document.getElementById("description-text");
-      if (descText) {
+      textosDescripcion().forEach(function (descText) {
         var i18nKey = descText.getAttribute("data-i18n-key");
 
         waitForI18next(function () {
@@ -161,7 +161,7 @@ import HeroSection from "./HeroSection.astro";
           }
           hackerEffect(descText, finalDesc, 1300, 20);
         });
-      }
+      });
 
       // Botones sociales
       var socialTexts = document.querySelectorAll(".social-text");
@@ -210,16 +210,15 @@ import HeroSection from "./HeroSection.astro";
       }
 
       // Actualizar descripción con efecto hacker
-      var descText = document.getElementById("description-text");
-      if (descText && window.i18next) {
+      textosDescripcion().forEach(function (descText) {
         var i18nKey = descText.getAttribute("data-i18n-key");
-        if (i18nKey) {
+        if (i18nKey && window.i18next) {
           var finalDesc = window.i18next.t(i18nKey);
           if (finalDesc && finalDesc !== i18nKey) {
             hackerEffect(descText, finalDesc, 700, 20);
           }
         }
-      }
+      });
     });
   })();
 </script>
