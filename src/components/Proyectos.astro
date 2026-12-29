@@ -21,6 +21,26 @@ type Project = {
 };
 
 const projects: Project[] = [
+  // Leo quiere que Pulpería El Tico salga siempre de primero.
+  {
+    titleKey: "pulperiaElTico",
+    listTitleKey: "pulperia_el_tico_lista",
+    subtitle: "Astro · Firebase",
+    labelKey: "pulperia_el_tico_etiqueta",
+    descriptionKey: "pulperia_el_tico_descripcion",
+    tech: ["Astro", "Preact", "TypeScript", "Firebase", "Cloud Functions", "GitHub Actions"],
+    images: [`${base}imagen/tienda-demo-portada.webp`],
+    imageClass: "object-left",
+    links: [
+      {
+        labelKey: "ver_codigo",
+        url: "https://github.com/leo0994/tienda-demo",
+      },
+    ],
+    live: "https://demo-tienda.leobarrantes.dev",
+    isPrivate: false,
+    category: "propio",
+  },
   {
     titleKey: "fincaEsmeralda",
     descriptionKey: "finca_esmeralda_descripcion",
@@ -61,25 +81,6 @@ const projects: Project[] = [
     live: null,
     isPrivate: true,
     category: "cliente",
-  },
-  {
-    titleKey: "pulperiaElTico",
-    listTitleKey: "pulperia_el_tico_lista",
-    subtitle: "Astro · Firebase",
-    labelKey: "pulperia_el_tico_etiqueta",
-    descriptionKey: "pulperia_el_tico_descripcion",
-    tech: ["Astro", "Preact", "TypeScript", "Firebase", "Cloud Functions", "GitHub Actions"],
-    images: [`${base}imagen/tienda-demo-portada.webp`],
-    imageClass: "object-left",
-    links: [
-      {
-        labelKey: "ver_codigo",
-        url: "https://github.com/leo0994/tienda-demo",
-      },
-    ],
-    live: "https://demo-tienda.leobarrantes.dev",
-    isPrivate: false,
-    category: "propio",
   },
   {
     titleKey: "fintrack",
@@ -199,7 +200,7 @@ const textosEs = Object.fromEntries(
             src={first.images[0]}
             alt={`${t("proyecto_imagen")} ${t(first.titleKey)}`}
             loading="lazy"
-            class="h-full w-full object-cover rounded-xl"
+            class:list={["h-full w-full object-cover rounded-xl", first.imageClass]}
           />
         </div>
       </div>
@@ -488,8 +489,8 @@ const textosEs = Object.fromEntries(
       if (matches && firstVisibleIndex === -1) firstVisibleIndex = index;
     });
 
-    const activeTabVisible = !tabs[currentIndex].classList.contains("hidden");
-    if (!activeTabVisible && firstVisibleIndex !== -1) {
+    // Cada filtro abre con su primer proyecto.
+    if (firstVisibleIndex !== -1 && firstVisibleIndex !== currentIndex) {
       render(firstVisibleIndex);
     }
   }
