@@ -215,24 +215,37 @@ const textosEs = Object.fromEntries(
           rel="noopener noreferrer"
           class="proyecto-accion proyecto-accion--demo hidden"
         >
-          <span class="proyecto-accion__vivo" aria-hidden="true"></span>
-          <span data-i18n="demo">Demo en Vivo</span>
-          <svg
-            class="proyecto-accion__flecha"
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.25"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M7 17 17 7M8 7h9v9"></path>
-          </svg>
+          <span class="proyecto-accion__bits" aria-hidden="true"></span>
+          <span class="proyecto-accion__icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2.5"></rect>
+              <path d="M3 8.5h18"></path>
+              <path d="m10.5 11.5 4 2.5-4 2.5z" fill="currentColor"></path>
+            </svg>
+            <span class="proyecto-accion__vivo"></span>
+          </span>
+          <span class="proyecto-accion__texto">
+            <span class="proyecto-accion__titulo" data-i18n="demo">Demo en Vivo</span>
+            <span class="proyecto-accion__detalle" data-proyecto-host></span>
+          </span>
+          <span class="proyecto-accion__flecha" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 17 17 7M8 7h9v9"></path>
+            </svg>
+          </span>
         </a>
         <div data-proyecto-links class="contents"></div>
       </div>
-      <template data-icono-codigo><Github class="proyecto-accion__icono" /></template>
+      <!-- El logo de GitHub gira y muestra el símbolo de código al pasar el mouse. -->
+      <template data-icono-codigo>
+        <span class="proyecto-accion__bits" aria-hidden="true"></span>
+        <span class="proyecto-accion__icono proyecto-accion__icono--gira" aria-hidden="true">
+          <Github />
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m7.5 7-5 5 5 5M16.5 7l5 5-5 5M13.8 5l-3.6 14"></path>
+          </svg>
+        </span>
+      </template>
     </div>
 
     <!-- Lista seleccionable de proyectos -->
@@ -332,28 +345,28 @@ const textosEs = Object.fromEntries(
 <!-- Global: los enlaces al código los crea el script de abajo. -->
 <style is:global>
   .proyecto-acciones {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr));
     gap: 0.75rem;
     margin-top: 1.5rem;
   }
 
   .proyecto-accion {
-    display: inline-flex;
+    --accion-fondo: #0b1d33;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    min-height: 44px;
-    padding: 0.5rem 1.125rem;
+    gap: 0.625rem;
+    min-height: 60px;
+    padding: 0.625rem 0.75rem;
     border: 1px solid var(--border-color);
-    border-radius: 999px;
-    background-color: var(--hover-bg);
+    border-radius: 0.875rem;
+    background-color: var(--accion-fondo);
     color: var(--text-primary);
-    font-size: 0.875rem;
-    font-weight: 600;
-    white-space: nowrap;
-    transition: background-color 0.2s ease, border-color 0.2s ease,
-      box-shadow 0.2s ease, scale 0.15s ease-out;
+    transition: border-color 0.2s ease, box-shadow 0.25s ease,
+      translate 0.25s ease-out, scale 0.15s ease-out;
   }
 
   .proyecto-acciones.hidden,
@@ -363,6 +376,7 @@ const textosEs = Object.fromEntries(
 
   .proyecto-accion:hover {
     border-color: var(--accent-primary);
+    box-shadow: 0 10px 26px -12px var(--accent-primary);
   }
 
   .proyecto-accion:active {
@@ -374,48 +388,156 @@ const textosEs = Object.fromEntries(
     outline-offset: 3px;
   }
 
-  .proyecto-accion__icono {
-    width: 1.125rem;
-    height: 1.125rem;
-    flex-shrink: 0;
+  [data-theme="light"] .proyecto-accion {
+    --accion-fondo: #f3f8fc;
   }
 
-  /* La demo es la acción principal. */
+  /* La demo es la acción principal: una luz recorre su borde. */
   .proyecto-accion--demo {
-    border-color: transparent;
+    --accion-fondo: #06304a;
+    padding: calc(0.625rem + 1px) calc(0.75rem + 1px);
+    border: 0;
+    background-color: var(--accent-primary);
+  }
+
+  [data-theme="light"] .proyecto-accion--demo {
+    --accion-fondo: #dceffb;
+  }
+
+  .proyecto-accion--demo::after {
+    content: "";
+    position: absolute;
+    z-index: -2;
+    inset: 2px;
+    border-radius: 0.75rem;
+    background-color: var(--accion-fondo);
+  }
+
+  .proyecto-accion__bits {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    overflow: hidden;
+    color: var(--accent-primary);
+    font: 600 0.75rem/1 ui-monospace, Consolas, monospace;
+    pointer-events: none;
+  }
+
+  .proyecto-accion__bits > span {
+    position: absolute;
+    top: 0;
+    opacity: 0;
+  }
+
+  .proyecto-accion__icono {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.625rem;
+    background-color: var(--hover-bg);
+    color: var(--accent-primary);
+  }
+
+  .proyecto-accion__icono > svg {
+    grid-area: 1 / 1;
+    width: 1.25rem;
+    height: 1.25rem;
+    backface-visibility: hidden;
+    transition: transform 0.45s cubic-bezier(0.3, 0.8, 0.3, 1);
+  }
+
+  .proyecto-accion__icono--gira > svg:last-child {
+    transform: rotateY(-180deg);
+  }
+
+  .proyecto-accion:is(:hover, :focus-visible) .proyecto-accion__icono--gira > svg:first-child {
+    transform: rotateY(180deg);
+  }
+
+  .proyecto-accion:is(:hover, :focus-visible) .proyecto-accion__icono--gira > svg:last-child {
+    transform: none;
+  }
+
+  .proyecto-accion--demo .proyecto-accion__icono {
     background-color: var(--accent-primary);
     color: #04121f;
   }
 
-  .proyecto-accion--demo:hover {
-    border-color: transparent;
-    background-color: var(--accent-secondary);
-    box-shadow: 0 6px 20px -6px var(--accent-primary);
-  }
-
-  [data-theme="light"] .proyecto-accion--demo {
+  [data-theme="light"] .proyecto-accion--demo .proyecto-accion__icono {
     color: #ffffff;
   }
 
-  .proyecto-accion__flecha {
-    width: 1rem;
-    height: 1rem;
-    flex-shrink: 0;
-    transition: translate 0.2s ease-out;
+  .proyecto-accion__vivo {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: #22c55e;
+    box-shadow: 0 0 0 2px var(--accion-fondo);
   }
 
-  .proyecto-accion__vivo {
-    position: relative;
-    width: 0.5rem;
-    height: 0.5rem;
-    flex-shrink: 0;
-    border-radius: 50%;
-    background-color: currentColor;
+  .proyecto-accion__texto {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    line-height: 1.3;
+  }
+
+  .proyecto-accion__titulo {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .proyecto-accion__detalle {
+    overflow: hidden;
+    color: var(--text-secondary);
+    font-size: 0.6875rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .proyecto-accion__flecha {
+    position: absolute;
+    top: 0.625rem;
+    right: 0.75rem;
+    overflow: hidden;
+    width: 1rem;
+    height: 1rem;
+    color: var(--accent-primary);
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .proyecto-accion--demo:is(:hover, :focus-visible) .proyecto-accion__flecha {
-      translate: 2px -2px;
+    .proyecto-accion:hover {
+      translate: 0 -2px;
+    }
+
+    .proyecto-accion--demo {
+      background-color: var(--border-color);
+    }
+
+    .proyecto-accion--demo::before {
+      content: "";
+      position: absolute;
+      z-index: -3;
+      top: 50%;
+      left: 50%;
+      width: 150%;
+      aspect-ratio: 1;
+      margin: -75% 0 0 -75%;
+      background: conic-gradient(
+        transparent 10%,
+        var(--accent-primary) 45%,
+        var(--accent-secondary) 50%,
+        transparent 52%
+      );
+      animation: proyecto-luz 4s linear infinite;
     }
 
     .proyecto-accion__vivo::after {
@@ -426,23 +548,43 @@ const textosEs = Object.fromEntries(
       background-color: inherit;
       animation: proyecto-vivo 2s ease-out infinite;
     }
+
+    /* La flecha sale por la esquina y vuelve a entrar. */
+    .proyecto-accion--demo:is(:hover, :focus-visible) .proyecto-accion__flecha > svg {
+      animation: proyecto-despega 0.45s ease-in-out;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .proyecto-accion__icono > svg {
+      transition: none;
+    }
+  }
+
+  @keyframes proyecto-luz {
+    to {
+      rotate: 1turn;
+    }
   }
 
   @keyframes proyecto-vivo {
     from {
-      opacity: 0.6;
+      opacity: 0.7;
       scale: 1;
     }
     70%,
     to {
       opacity: 0;
-      scale: 2.6;
+      scale: 2.8;
     }
   }
 
-  @media (max-width: 479.98px) {
-    .proyecto-accion {
-      flex: 1 1 auto;
+  @keyframes proyecto-despega {
+    45% {
+      translate: 110% -110%;
+    }
+    45.01% {
+      translate: -110% 110%;
     }
   }
 </style>
@@ -506,7 +648,36 @@ const textosEs = Object.fromEntries(
       window.descifrarTexto(el, texto, duracion, cuadros);
   }
 
+  // Lluvia de 0 y 1 dentro del botón, como el fondo de la web.
+  function lloverBits(boton) {
+    const capa = boton.querySelector(".proyecto-accion__bits");
+    if (quieto.matches || !capa || capa.childElementCount) return;
+    const alto = boton.offsetHeight;
+    for (let i = 0; i < 22; i++) {
+      const bit = document.createElement("span");
+      bit.textContent = Math.random() < 0.5 ? "0" : "1";
+      bit.style.left = `${(i / 22) * 100}%`;
+      capa.append(bit);
+      bit.animate(
+        [
+          { transform: "translateY(-14px)", opacity: 0 },
+          { opacity: 0.5, offset: 0.3 },
+          { transform: `translateY(${alto}px)`, opacity: 0 },
+        ],
+        { duration: 600 + Math.random() * 500, delay: Math.random() * 450, easing: "ease-in" }
+      ).onfinish = () => bit.remove();
+    }
+  }
+
+  ["pointerover", "focusin"].forEach((evento) =>
+    acciones.addEventListener(evento, (e) => {
+      const boton = e.target.closest(".proyecto-accion");
+      if (boton && !boton.contains(e.relatedTarget)) lloverBits(boton);
+    })
+  );
+
   function descifrarPanel() {
+    acciones.querySelectorAll(".proyecto-accion:not(.hidden)").forEach(lloverBits);
     const project = projects[currentIndex];
     descifrar(titulo, translate(project.titleKey), 780);
     descifrar(desc, translate(project.descriptionKey), 1300, 15);
@@ -567,13 +738,14 @@ const textosEs = Object.fromEntries(
     linksWrap.innerHTML = project.links
       .map((link) => {
         const label = translate(link.labelKey) || link.labelKey;
-        return `<a href="${link.url}" target="_blank" rel="noopener noreferrer" class="proyecto-accion">${iconoCodigo}<span data-enlace>${label}</span></a>`;
+        return `<a href="${link.url}" target="_blank" rel="noopener noreferrer" class="proyecto-accion">${iconoCodigo}<span class="proyecto-accion__texto"><span class="proyecto-accion__titulo" data-enlace>${label}</span><span class="proyecto-accion__detalle">${link.url.split("/").pop()}</span></span></a>`;
       })
       .join("");
 
     acciones.classList.toggle("hidden", !project.live && !project.links.length);
     if (project.live) {
       linkDemo.href = project.live;
+      linkDemo.querySelector("[data-proyecto-host]").textContent = new URL(project.live).host;
       linkDemo.classList.remove("hidden");
     } else {
       linkDemo.classList.add("hidden");
