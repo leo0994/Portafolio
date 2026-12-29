@@ -1,5 +1,6 @@
 ---
 import { t } from "../i18n/es";
+import Github from "../icons/github.astro";
 
 const base = import.meta.env.BASE_URL;
 
@@ -206,18 +207,32 @@ const textosEs = Object.fromEntries(
 
       <div class="flex flex-wrap gap-2 mt-4" data-proyecto-tech></div>
 
-      <div class="flex items-center gap-x-6 gap-y-2 mt-6 min-h-[1.75rem] flex-wrap">
-        <div data-proyecto-links class="flex items-center gap-x-6 gap-y-2 flex-wrap"></div>
+      <div data-proyecto-acciones class="proyecto-acciones">
         <a
           data-proyecto-live
           href="#"
           target="_blank"
           rel="noopener noreferrer"
-          class="hidden text-green-400 hover:text-green-300 font-semibold"
+          class="proyecto-accion proyecto-accion--demo hidden"
         >
-          <span aria-hidden="true">🚀</span> <span data-i18n="demo">Demo en Vivo</span>
+          <span class="proyecto-accion__vivo" aria-hidden="true"></span>
+          <span data-i18n="demo">Demo en Vivo</span>
+          <svg
+            class="proyecto-accion__flecha"
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.25"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M7 17 17 7M8 7h9v9"></path>
+          </svg>
         </a>
+        <div data-proyecto-links class="contents"></div>
       </div>
+      <template data-icono-codigo><Github class="proyecto-accion__icono" /></template>
     </div>
 
     <!-- Lista seleccionable de proyectos -->
@@ -314,6 +329,124 @@ const textosEs = Object.fromEntries(
   }
 </style>
 
+<!-- Global: los enlaces al código los crea el script de abajo. -->
+<style is:global>
+  .proyecto-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .proyecto-accion {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.5rem 1.125rem;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background-color: var(--hover-bg);
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, border-color 0.2s ease,
+      box-shadow 0.2s ease, scale 0.15s ease-out;
+  }
+
+  .proyecto-acciones.hidden,
+  .proyecto-accion.hidden {
+    display: none;
+  }
+
+  .proyecto-accion:hover {
+    border-color: var(--accent-primary);
+  }
+
+  .proyecto-accion:active {
+    scale: 0.97;
+  }
+
+  .proyecto-accion:focus-visible {
+    outline: 2px solid var(--text-primary);
+    outline-offset: 3px;
+  }
+
+  .proyecto-accion__icono {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex-shrink: 0;
+  }
+
+  /* La demo es la acción principal. */
+  .proyecto-accion--demo {
+    border-color: transparent;
+    background-color: var(--accent-primary);
+    color: #04121f;
+  }
+
+  .proyecto-accion--demo:hover {
+    border-color: transparent;
+    background-color: var(--accent-secondary);
+    box-shadow: 0 6px 20px -6px var(--accent-primary);
+  }
+
+  [data-theme="light"] .proyecto-accion--demo {
+    color: #ffffff;
+  }
+
+  .proyecto-accion__flecha {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    transition: translate 0.2s ease-out;
+  }
+
+  .proyecto-accion__vivo {
+    position: relative;
+    width: 0.5rem;
+    height: 0.5rem;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-color: currentColor;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .proyecto-accion--demo:is(:hover, :focus-visible) .proyecto-accion__flecha {
+      translate: 2px -2px;
+    }
+
+    .proyecto-accion__vivo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background-color: inherit;
+      animation: proyecto-vivo 2s ease-out infinite;
+    }
+  }
+
+  @keyframes proyecto-vivo {
+    from {
+      opacity: 0.6;
+      scale: 1;
+    }
+    70%,
+    to {
+      opacity: 0;
+      scale: 2.6;
+    }
+  }
+
+  @media (max-width: 479.98px) {
+    .proyecto-accion {
+      flex: 1 1 auto;
+    }
+  }
+</style>
+
 <script define:vars={{ projects, textosEs }}>
   const panelFotos = document.querySelector("[data-proyecto-fotos]");
   const titulo = document.querySelector("[data-proyecto-titulo]");
@@ -324,6 +457,8 @@ const textosEs = Object.fromEntries(
   const techWrap = document.querySelector("[data-proyecto-tech]");
   const linksWrap = document.querySelector("[data-proyecto-links]");
   const linkDemo = document.querySelector("[data-proyecto-live]");
+  const acciones = document.querySelector("[data-proyecto-acciones]");
+  const iconoCodigo = document.querySelector("[data-icono-codigo]").innerHTML;
   const panel = document.querySelector("[data-proyecto-panel]");
   const lista = document.querySelector("[data-proyecto-lista]");
   const tabs = Array.from(document.querySelectorAll(".proyecto-tab"));
@@ -432,10 +567,11 @@ const textosEs = Object.fromEntries(
     linksWrap.innerHTML = project.links
       .map((link) => {
         const label = translate(link.labelKey) || link.labelKey;
-        return `<a href="${link.url}" target="_blank" rel="noopener noreferrer" class="text-[var(--brand-blue)] hover:brightness-125 font-semibold"><span aria-hidden="true">🔗</span> <span data-enlace>${label}</span></a>`;
+        return `<a href="${link.url}" target="_blank" rel="noopener noreferrer" class="proyecto-accion">${iconoCodigo}<span data-enlace>${label}</span></a>`;
       })
       .join("");
 
+    acciones.classList.toggle("hidden", !project.live && !project.links.length);
     if (project.live) {
       linkDemo.href = project.live;
       linkDemo.classList.remove("hidden");
