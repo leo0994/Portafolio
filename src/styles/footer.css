@@ -173,7 +173,7 @@
 }
 
 /* El pie lo atrae a la línea de los enlaces, afuera del cajón. */
-@media (min-width: 960px) {
+@media (min-width: 980px) {
   .scroll-top-btn.is-iman {
     translate: var(--iman-x, 0) var(--iman-y, 0);
   }
@@ -185,9 +185,9 @@
 }
 
 /* Poco espacio: el cajón del pie se angosta y le deja lugar al costado. */
-@media (min-width: 960px) and (max-width: 1179.98px) {
+@media (min-width: 980px) and (max-width: 1179.98px) {
   .pie {
-    max-width: calc(100vw - 252px);
+    max-width: calc(100vw - 276px);
     margin-inline: auto;
   }
 
