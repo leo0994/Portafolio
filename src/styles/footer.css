@@ -78,8 +78,8 @@
   border-radius: inherit;
   pointer-events: none;
   opacity: 0;
-  -webkit-mask-image: radial-gradient(circle 150px at calc(100% - 40px) 0, #000, transparent);
-  mask-image: radial-gradient(circle 150px at calc(100% - 40px) 0, #000, transparent);
+  -webkit-mask-image: radial-gradient(circle 150px at 50% 100%, #000, transparent);
+  mask-image: radial-gradient(circle 150px at 50% 100%, #000, transparent);
   transition: opacity 0.3s ease;
 }
 
@@ -89,7 +89,8 @@
 }
 
 /* Scroll Top: flota en toda la página, con el logo a la izquierda del texto.
-   Es sticky y va antes del pie en el HTML: por eso se detiene justo encima. */
+   Es sticky y va antes del pie en el HTML: por eso espera justo encima
+   hasta que el imán lo atrae a su lugar (ver Footer.astro). */
 .scroll-top-btn {
   position: sticky;
   z-index: 50;
@@ -115,7 +116,7 @@
 
 /* El pie lo atrae: arranca lento, acelera y rebota al pegarse. */
 .scroll-top-btn.is-iman {
-  translate: 0 calc(4rem - 12px); /* el margen del pie (mt-16) menos el aire */
+  translate: var(--iman-x, 0) var(--iman-y, 0);
   transition: opacity 0.3s ease, visibility 0.3s ease,
     translate 0.45s cubic-bezier(0.7, 0, 0.84, 0);
   animation: scroll-top-choque 0.4s ease-out 0.45s;
@@ -149,9 +150,21 @@
   .scroll-top-btn__text {
     display: flex;
   }
+}
 
-  .scroll-top-btn.is-iman {
-    translate: 0 calc(6rem - 12px); /* md:mt-24 */
+/* Celular: flota solo el logo y el texto aparece al pegarse al pie. */
+@media (max-width: 767.98px) {
+  .scroll-top-btn__text {
+    display: flex;
+    position: absolute;
+    left: calc(100% + 8px);
+    white-space: nowrap;
+    visibility: hidden;
+  }
+
+  .scroll-top-btn.is-iman .scroll-top-btn__text {
+    visibility: visible;
+    transition: visibility 0s 0.45s;
   }
 }
 
@@ -172,12 +185,8 @@
   }
 }
 
-/* El pie lo atrae a la línea de los enlaces, afuera del cajón. */
+/* Al costado, en la línea de los enlaces: la luz va en el borde derecho. */
 @media (min-width: 980px) {
-  .scroll-top-btn.is-iman {
-    translate: var(--iman-x, 0) var(--iman-y, 0);
-  }
-
   .pie::after {
     -webkit-mask-image: radial-gradient(circle 150px at 100% 35%, #000, transparent);
     mask-image: radial-gradient(circle 150px at 100% 35%, #000, transparent);

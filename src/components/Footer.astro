@@ -56,7 +56,7 @@ const enlaces = [
   </span>
 </button>
 
-<footer class="w-full mt-16 md:mt-24 pb-6 relative">
+<footer class="w-full mt-16 md:mt-24 pb-10 min-[980px]:pb-6 relative">
   <div class="px-6">
     <script is:inline>
       (function () {
@@ -302,14 +302,23 @@ const enlaces = [
       document.getElementById("contenido")?.focus({ preventScroll: true });
     });
 
-    // Imán: cuando el pie ya se ve, atrae al botón hasta dejarlo afuera del cajón,
-    // en la línea de los enlaces. En pantallas chicas va encima (footer.css).
+    // Imán: el pie atrae al botón hasta dejarlo afuera del cajón. Con espacio al
+    // costado, en la línea de los enlaces; si no, centrado debajo.
+    const hayCostado = window.matchMedia("(min-width: 980px)");
+
     function medirIman() {
+      const cajon = pie.getBoundingClientRect();
       const enlaces = pie
         .querySelector(".pie__enlaces")
         .getBoundingClientRect();
-      const linea = enlaces.top + enlaces.height / 2;
-      const x = pie.getBoundingClientRect().right + 24 - boton.offsetLeft;
+      let linea = enlaces.top + enlaces.height / 2;
+      let x = cajon.right + 24 - boton.offsetLeft;
+      if (!hayCostado.matches) {
+        const texto = boton.querySelector(".scroll-top-btn__text");
+        const ancho = texto.offsetLeft + texto.offsetWidth;
+        linea = cajon.bottom + 16 + boton.offsetHeight / 2;
+        x = cajon.left + (cajon.width - ancho) / 2 - boton.offsetLeft;
+      }
       let y;
       if (getComputedStyle(boton).position === "fixed") {
         // Se mide con la página al final.
@@ -331,8 +340,10 @@ const enlaces = [
     }
 
     function actualizar() {
-      const visto = window.innerHeight - pie.getBoundingClientRect().top;
-      const atrae = visto > 110;
+      const cajon = pie.getBoundingClientRect();
+      const atrae = hayCostado.matches
+        ? window.innerHeight - cajon.top > 110
+        : cajon.bottom < window.innerHeight;
       if (atrae && !boton.classList.contains("is-iman")) medirIman();
       boton.classList.toggle("is-visible", window.scrollY > 100);
       boton.classList.toggle("is-iman", atrae);
