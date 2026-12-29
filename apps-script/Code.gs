@@ -151,7 +151,7 @@ const PHONE_COUNTRIES = {
   BR: ["Brasil", "55"],
 };
 
-// "+5060000 0000" + "CR" → "+506 0000 0000 · 🇨🇷 Costa Rica"
+// "+50688887777" + "CR" → "+506 88887777 · 🇨🇷 Costa Rica"
 function describePhone(data) {
   let phone = data.telefono.trim();
   const iso2 = data.telefonoPais;
