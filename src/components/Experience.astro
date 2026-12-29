@@ -14,13 +14,13 @@ const EXPERIENCE = [
     dateKey: "exp2_fecha",
     titleKey: "exp2_titulo",
     descriptionKey: "exp2_descripcion",
-    tech: ["API", "WhatsApp", "Puppeteer"],
+    tech: ["API", "WhatsApp", { nombre: "Puppeteer", url: "https://pptr.dev" }],
   },
   {
     dateKey: "exp3_fecha",
     titleKey: "exp3_titulo",
     descriptionKey: "exp3_descripcion",
-    tech: ["Angular", "TypeScript", "Spring Boot", "Stockfish API"],
+    tech: ["Angular", "TypeScript", "Spring Boot", { nombre: "Stockfish API", url: "https://stockfishchess.org" }],
   },
   {
     dateKey: "exp5_fecha",
@@ -32,6 +32,7 @@ const EXPERIENCE = [
 ---
 
 <div class="exp-cuerpo">
+  <canvas class="exp-suave" aria-hidden="true"></canvas>
   <div class="exp-columnas">
     <div class="exp-barra">
       <ol class="border-s border-gray-400">
@@ -59,8 +60,27 @@ const EXPERIENCE = [
      movimiento") se ve completa, encendida y quieta. */
   .exp-cuerpo {
     --exp-luz: var(--accent-primary);
-    --exp-resalte: var(--text-primary);
+    position: relative;
     container-type: inline-size;
+  }
+
+  /* Números tenues en los espacios sin texto (src/js/bitsSuaves.ts). */
+  .exp-suave {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: color-mix(in srgb, var(--exp-luz) 16%, transparent);
+    pointer-events: none;
+  }
+
+  .exp-columnas {
+    position: relative;
+  }
+
+  /* Lo que falta por descifrar en una descripción se ve apenas. */
+  .exp-pendiente {
+    opacity: 0.22;
   }
 
   .exp-barra {
@@ -106,7 +126,7 @@ const EXPERIENCE = [
     margin-top: 1rem;
   }
 
-  .exp-techs > li {
+  .exp-tech {
     padding: 0.2rem 0.65rem;
     border: 1px solid color-mix(in srgb, var(--exp-luz) 45%, transparent);
     border-radius: 0.375rem;
@@ -116,24 +136,63 @@ const EXPERIENCE = [
     color: var(--text-primary);
   }
 
+  .exp-techs > li:has(.exp-tech--enlace) {
+    display: flex;
+  }
+
+  .exp-tech--enlace {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+  }
+
+  .exp-tech__sitio {
+    padding-left: 0.5rem;
+    border-left: 1px solid color-mix(in srgb, var(--exp-luz) 35%, transparent);
+    color: var(--brand-blue);
+  }
+
+  .exp-tech--enlace svg {
+    width: 0.75rem;
+    height: 0.75rem;
+    color: var(--brand-blue);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .exp-hito .exp-tech--enlace:is(:hover, :focus-visible) {
+    border-color: var(--exp-luz);
+    background: color-mix(in srgb, var(--exp-luz) 18%, transparent);
+  }
+
+  .exp-tech--enlace:hover svg {
+    transform: translate(2px, -2px);
+  }
+
+  .exp-tech--enlace:focus-visible {
+    outline: 2px solid var(--exp-luz);
+    outline-offset: 2px;
+  }
+
   /* El dibujo de ceros y unos. Sin JS no se muestra. En pantallas angostas cada
      etapa lleva el suyo; con espacio hay uno solo que acompaña la lectura. */
   .exp-dibujo {
     display: none;
     aspect-ratio: 1;
+    color: color-mix(in srgb, var(--exp-luz) 50%, var(--text-primary)); /* lo que resalta */
   }
 
   .exp-con-dibujo .exp-hito .exp-dibujo {
     display: block;
-    width: min(100%, 230px);
+    width: min(100%, 320px);
     margin: 1.25rem 0 0.25rem;
   }
 
   @container (min-width: 600px) {
     .exp-con-dibujo .exp-columnas {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) clamp(230px, 40cqi, 320px);
-      gap: 2.5rem;
+      grid-template-columns: minmax(0, 1fr) clamp(230px, 42cqi, 340px);
+      gap: 2.25rem;
     }
 
     .exp-con-dibujo .exp-hito .exp-dibujo {
@@ -143,7 +202,7 @@ const EXPERIENCE = [
     .exp-con-dibujo .exp-escena .exp-dibujo {
       display: block;
       position: sticky;
-      top: max(120px, calc(50vh - 160px));
+      top: max(120px, calc(50vh - 170px));
       width: 100%;
     }
 
@@ -156,7 +215,7 @@ const EXPERIENCE = [
     }
   }
 
-  .exp-anima .exp-techs > li {
+  .exp-anima .exp-tech {
     border-color: var(--border-color);
     background: transparent;
     transition:
@@ -165,7 +224,7 @@ const EXPERIENCE = [
     transition-delay: calc(var(--i) * 70ms);
   }
 
-  .exp-anima .exp-encendido .exp-techs > li {
+  .exp-anima .exp-encendido .exp-tech {
     border-color: color-mix(in srgb, var(--exp-luz) 45%, transparent);
     background: var(--hover-bg);
   }
@@ -386,6 +445,19 @@ const EXPERIENCE = [
         .join("");
     }
 
+    // En las descripciones no hay letras al azar: lo ya leído queda firme y el
+    // resto son ceros y unos tenues, para que la lectura no se interrumpa.
+    function pintarSuave(el, texto, listas) {
+      const resto = texto.slice(listas).replace(/\S/g, () => (Math.random() < 0.5 ? "0" : "1"));
+      window.pintarLetras(el, texto.slice(0, listas), texto);
+      const capa = el.querySelector(".letras");
+      if (!capa) return; // "reducir movimiento"
+      const pendiente = document.createElement("span");
+      pendiente.className = "exp-pendiente";
+      pendiente.textContent = resto;
+      capa.append(pendiente);
+    }
+
     function hackerEffect(element, finalText, duration = 1000, fps = 30) {
       if (!element || !finalText) return;
       const turno = window.fijarTexto(element, finalText);
@@ -411,7 +483,9 @@ const EXPERIENCE = [
           }
         }
 
-        window.pintarLetras(element, displayText, finalText);
+        if (element.classList.contains("exp-texto"))
+          pintarSuave(element, finalText, revealedCount);
+        else window.pintarLetras(element, displayText, finalText);
 
         if (currentFrame < totalFrames) {
           setTimeout(animate, frameInterval);
@@ -458,7 +532,8 @@ const EXPERIENCE = [
       el.dataset.finalText = valor;
       el.classList.add("scrambled");
       window.fijarTexto(el, valor);
-      window.pintarLetras(el, randomTextFromTemplate(valor), valor);
+      if (el.classList.contains("exp-texto")) pintarSuave(el, valor, 0);
+      else window.pintarLetras(el, randomTextFromTemplate(valor), valor);
     }
 
     const hitosTodos = () => document.querySelectorAll(".exp-hito");
@@ -630,10 +705,19 @@ const EXPERIENCE = [
 </script>
 
 <script>
+  import { animarBitsSuaves } from "../js/bitsSuaves";
   import { crearDibujo } from "../js/dibujoBits";
+
 
   const barra = document.querySelector<HTMLElement>(".exp-barra")!;
   document.querySelector(".exp-cuerpo")!.classList.add("exp-con-dibujo");
+  animarBitsSuaves(
+    document.querySelector<HTMLCanvasElement>(".exp-suave")!,
+    document.querySelectorAll(
+      ".exp-escena, .exp-linea, .exp-hito :is(.exp-nodo, .exp-fecha, h3, .exp-dibujo, .exp-texto, .exp-techs)",
+    ),
+    document.querySelector(".exp-escena .exp-dibujo")!,
+  );
 
   const grande = crearDibujo(document.querySelector(".exp-escena .exp-dibujo")!);
   const mostrar = () => grande.mostrar(Number(barra.dataset.etapa ?? 0));

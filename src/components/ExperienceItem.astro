@@ -5,7 +5,7 @@ interface Props {
   dateKey: string;
   titleKey: string;
   descriptionKey: string;
-  tech: string[];
+  tech: (string | { nombre: string; url: string })[];
 }
 const { dateKey, titleKey, descriptionKey, tech } = Astro.props;
 // "Puesto - Lugar" se muestra en dos renglones (ver textoDe en Experience.astro).
@@ -31,5 +31,21 @@ const lugar = resto.join(" - ");
 <canvas class="exp-dibujo" aria-hidden="true"></canvas>
 <p class="exp-texto hacker-text" data-final={descriptionKey} set:text={t(descriptionKey)} />
 <ul class="exp-techs">
-  {tech.map((nombre, i) => <li style={`--i:${i}`}>{nombre}</li>)}
+  {
+    tech.map((dato, i) =>
+      typeof dato === "string" ? (
+        <li class="exp-tech" style={`--i:${i}`}>{dato}</li>
+      ) : (
+        <li style={`--i:${i}`}>
+          <a class="exp-tech exp-tech--enlace" href={dato.url} target="_blank" rel="noopener noreferrer">
+            {dato.nombre}
+            <span class="exp-tech__sitio">{new URL(dato.url).hostname}</span>
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3.5 8.5 8.5 3.5M4.5 3.5h4v4" />
+            </svg>
+          </a>
+        </li>
+      ),
+    )
+  }
 </ul>

@@ -12,7 +12,7 @@
   --border-color: rgba(255, 255, 255, 0.1);
   --card-bg: rgba(15, 23, 42, 0.8);
   --hover-bg: rgba(0, 217, 255, 0.1);
-  --cajon-bg: rgba(10, 19, 40, 0.72);
+  --cajon-bg: #071022; /* sólido: los números del fondo no pasan detrás del texto */
   --cajon-sombra: none;
 
   /* Fondo.astro */
