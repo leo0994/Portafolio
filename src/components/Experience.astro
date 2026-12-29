@@ -8,7 +8,6 @@ const EXPERIENCE = [
     dateKey: "exp1_fecha",
     titleKey: "exp1_titulo",
     descriptionKey: "exp1_descripcion",
-    signos: "01", // prueba: se descifra con ceros y unos en vez de letras
     tech: ["Astro", "Preact", "TypeScript", "Firebase", "Node.js", "Prisma ORM", "SQL"],
   },
   {
@@ -417,14 +416,11 @@ const EXPERIENCE = [
     const CHARS =
       "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
 
-    // Un texto puede traer sus propios signos en data-signos.
-    const signosDe = (el) => el.dataset.signos || CHARS;
-
-    function randomTextFromTemplate(template, signos) {
+    function randomTextFromTemplate(template) {
       return Array.from(template)
         .map((char) => {
           if (/\s/.test(char)) return char;
-          return signos[Math.floor(Math.random() * signos.length)];
+          return CHARS[Math.floor(Math.random() * CHARS.length)];
         })
         .join("");
     }
@@ -432,7 +428,6 @@ const EXPERIENCE = [
     function hackerEffect(element, finalText, duration = 1000, fps = 30) {
       if (!element || !finalText) return;
       const turno = window.fijarTexto(element, finalText);
-      const signos = signosDe(element);
 
       const frameInterval = 1000 / fps;
       const totalFrames = Math.ceil(duration / frameInterval);
@@ -451,7 +446,7 @@ const EXPERIENCE = [
           } else if (/\s/.test(finalText[i])) {
             displayText += finalText[i];
           } else {
-            displayText += signos[Math.floor(Math.random() * signos.length)];
+            displayText += CHARS[Math.floor(Math.random() * CHARS.length)];
           }
         }
 
@@ -502,7 +497,7 @@ const EXPERIENCE = [
       el.dataset.finalText = valor;
       el.classList.add("scrambled");
       window.fijarTexto(el, valor);
-      window.pintarLetras(el, randomTextFromTemplate(valor, signosDe(el)), valor);
+      window.pintarLetras(el, randomTextFromTemplate(valor), valor);
     }
 
     const hitosTodos = () => document.querySelectorAll(".exp-hito");
