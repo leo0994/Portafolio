@@ -218,11 +218,17 @@ const textosEs = Object.fromEntries(
           <span class="proyecto-accion__bits" aria-hidden="true"></span>
           <span class="proyecto-accion__icono" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="4" width="18" height="16" rx="2.5"></rect>
-              <path d="M3 8.5h18"></path>
-              <path d="m10.5 11.5 4 2.5-4 2.5z" fill="currentColor"></path>
+              <circle cx="12" cy="12" r="9.5"></circle>
+              <path d="M2.5 12h19"></path>
+              <path class="proyecto-accion__meridiano" d="M12 2.5a9.5 9.5 0 0 1 0 19"></path>
+              <path class="proyecto-accion__meridiano" d="M12 2.5a9.5 9.5 0 0 1 0 19"></path>
+              <path class="proyecto-accion__meridiano" d="M12 2.5a9.5 9.5 0 0 1 0 19"></path>
             </svg>
-            <span class="proyecto-accion__vivo"></span>
+            <span class="proyecto-accion__listo">
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m3 6.2 2.1 2.1L9 4.2"></path>
+              </svg>
+            </span>
           </span>
           <span class="proyecto-accion__texto">
             <span class="proyecto-accion__titulo" data-i18n="demo">Demo en Vivo</span>
@@ -470,14 +476,35 @@ const textosEs = Object.fromEntries(
     color: #ffffff;
   }
 
-  .proyecto-accion__vivo {
+  /* Un mundo que gira, con su visto bueno: la demo ya está en internet. */
+  .proyecto-accion__meridiano {
+    transform: scaleX(0.45);
+    transform-origin: 12px 12px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .proyecto-accion__meridiano:nth-of-type(3) {
+    transform: scaleX(-0.45);
+  }
+
+  .proyecto-accion__meridiano:nth-of-type(4) {
+    transform: scaleX(0);
+  }
+
+  .proyecto-accion--demo .proyecto-accion__icono > svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .proyecto-accion__listo {
     position: absolute;
-    top: -3px;
-    right: -3px;
-    width: 10px;
-    height: 10px;
+    top: -5px;
+    right: -5px;
+    width: 15px;
+    height: 15px;
     border-radius: 50%;
-    background-color: #22c55e;
+    background-color: #15803d;
+    color: #ffffff;
     box-shadow: 0 0 0 2px var(--accion-fondo);
   }
 
@@ -540,13 +567,16 @@ const textosEs = Object.fromEntries(
       animation: proyecto-luz 4s linear infinite;
     }
 
-    .proyecto-accion__vivo::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      background-color: inherit;
-      animation: proyecto-vivo 2s ease-out infinite;
+    .proyecto-accion__meridiano {
+      animation: proyecto-gira 4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+    }
+
+    .proyecto-accion__meridiano:nth-of-type(3) {
+      animation-delay: -1.33s;
+    }
+
+    .proyecto-accion__meridiano:nth-of-type(4) {
+      animation-delay: -2.67s;
     }
 
     /* La flecha sale por la esquina y vuelve a entrar. */
@@ -567,15 +597,13 @@ const textosEs = Object.fromEntries(
     }
   }
 
-  @keyframes proyecto-vivo {
+  /* Cada meridiano cruza de un borde al otro, como en un globo. */
+  @keyframes proyecto-gira {
     from {
-      opacity: 0.7;
-      scale: 1;
+      transform: scaleX(-1);
     }
-    70%,
     to {
-      opacity: 0;
-      scale: 2.8;
+      transform: scaleX(1);
     }
   }
 
