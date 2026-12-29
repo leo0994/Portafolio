@@ -37,6 +37,25 @@ const enlaces = [
 ];
 ---
 
+<!-- Acompaña toda la página, al lado del contenido (ver footer.css). -->
+<button
+  id="scrollTopBtn"
+  type="button"
+  class="scroll-top-btn"
+  aria-label="Scroll top: volver arriba"
+  data-i18n-aria="ir_arriba"
+>
+  <img
+    src={`${base}icons/logo-plasma-celeste.png`}
+    alt=""
+    class="scroll-top-btn__logo animate-spin-slow"
+  />
+  <span class="scroll-top-btn__text" aria-hidden="true">
+    <span>SCROLL</span>
+    <span>TOP ↑</span>
+  </span>
+</button>
+
 <footer class="w-full mt-16 md:mt-24 pb-6 relative">
   <div class="max-w-4xl mx-auto px-6">
     <script is:inline>
@@ -236,7 +255,7 @@ const enlaces = [
         });
       })();
     </script>
-    <div class="cajon pie" data-pie>
+    <div class="cajon pie">
       <div class="pie__fila">
         <LeoDeveloperLogo size="sm" />
 
@@ -267,60 +286,23 @@ const enlaces = [
             >Ningún derecho reservado.</span
           >
         </p>
-
-        <button
-          type="button"
-          data-ir-arriba
-          class="scroll-top-btn"
-          aria-label="Scroll top: volver arriba"
-          data-i18n-aria="ir_arriba"
-        >
-          <img
-            src={`${base}icons/logo-plasma-celeste.png`}
-            alt=""
-            class="scroll-top-btn__logo animate-spin-slow"
-          />
-          <span class="scroll-top-btn__text" aria-hidden="true">SCROLL TOP ↑</span>
-        </button>
       </div>
     </div>
   </div>
 </footer>
 
-<!-- Botón flotante: se retira al llegar al pie, que tiene el suyo. -->
-<button
-  id="scrollTopBtn"
-  type="button"
-  data-ir-arriba
-  class="scroll-top-btn scroll-top-btn--flotante"
-  aria-label="Scroll top: volver arriba"
-  data-i18n-aria="ir_arriba"
->
-  <img
-    src={`${base}icons/logo-plasma-celeste.png`}
-    alt=""
-    class="scroll-top-btn__logo animate-spin-slow"
-  />
-  <span class="scroll-top-btn__text" aria-hidden="true">SCROLL TOP ↑</span>
-</button>
-
 <script is:inline>
   (function () {
-    const flotante = document.getElementById("scrollTopBtn");
-    const pie = document.querySelector("[data-pie]");
+    const boton = document.getElementById("scrollTopBtn");
 
     // El botón se esconde al llegar arriba: el foco pasa al contenido.
-    document.querySelectorAll("[data-ir-arriba]").forEach((btn) =>
-      btn.addEventListener("click", () => {
-        window.scrollTo({ top: 0 }); // suave o directo, según global.css
-        document.getElementById("contenido")?.focus({ preventScroll: true });
-      }),
-    );
+    boton.addEventListener("click", () => {
+      window.scrollTo({ top: 0 }); // suave o directo, según global.css
+      document.getElementById("contenido")?.focus({ preventScroll: true });
+    });
 
-    // Se ve al bajar y se retira justo antes de tocar el cajón del pie.
     function actualizar() {
-      const libre = pie.getBoundingClientRect().top > window.innerHeight;
-      flotante.classList.toggle("is-visible", window.scrollY > 100 && libre);
+      boton.classList.toggle("is-visible", window.scrollY > 100);
     }
 
     let pendiente = false;
@@ -335,6 +317,5 @@ const enlaces = [
 
     actualizar();
     window.addEventListener("scroll", alMover, { passive: true });
-    window.addEventListener("resize", alMover, { passive: true });
   })();
 </script>
