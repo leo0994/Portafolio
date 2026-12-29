@@ -1,51 +1,173 @@
 ---
 import ExperienceItem from "./ExperienceItem.astro";
 
+// "tech" repite tecnologías que ya nombra cada descripción. El orden de las
+// etapas es el de las figuras de src/js/dibujoBits.ts.
 const EXPERIENCE = [
   {
     dateKey: "exp1_fecha",
     titleKey: "exp1_titulo",
     descriptionKey: "exp1_descripcion",
+    tech: ["Astro", "Preact", "TypeScript", "Firebase", "Node.js", "Prisma ORM", "SQL"],
   },
   {
     dateKey: "exp2_fecha",
     titleKey: "exp2_titulo",
     descriptionKey: "exp2_descripcion",
+    tech: ["API", "WhatsApp", "Puppeteer"],
   },
   {
     dateKey: "exp3_fecha",
     titleKey: "exp3_titulo",
     descriptionKey: "exp3_descripcion",
+    tech: ["Angular", "TypeScript", "Spring Boot", "Stockfish API"],
   },
   {
     dateKey: "exp5_fecha",
     titleKey: "exp5_titulo",
     descriptionKey: "exp5_descripcion",
+    tech: ["React", ".NET", "Spring Boot", "Node.js", "SQL"],
   },
 ];
 ---
 
-<div class="exp-barra relative ml-3">
-  <ol class="border-s border-gray-400">
-    {
-      EXPERIENCE.map((experience) => (
-        <li class="exp-hito mb-10 ms-4">
-          <ExperienceItem {...experience} />
-        </li>
-      ))
-    }
-  </ol>
-  <div class="exp-linea" aria-hidden="true">
-    <div class="exp-linea-llena"><span class="exp-pulso"></span></div>
+<div class="exp-cuerpo">
+  <div class="exp-columnas">
+    <div class="exp-barra">
+      <ol class="border-s border-gray-400">
+        {
+          EXPERIENCE.map((experience) => (
+            <li class="exp-hito">
+              <ExperienceItem {...experience} />
+            </li>
+          ))
+        }
+      </ol>
+      <div class="exp-linea" aria-hidden="true">
+        <div class="exp-linea-llena"><span class="exp-pulso"></span></div>
+      </div>
+      <span class="exp-punta" aria-hidden="true"></span>
+    </div>
+    <div class="exp-escena" aria-hidden="true">
+      <canvas class="exp-dibujo"></canvas>
+    </div>
   </div>
-  <span class="exp-punta" aria-hidden="true"></span>
 </div>
 
 <style is:global>
   /* Barra de Experiencia. Sin la clase .exp-anima (sin JS o con "reducir
      movimiento") se ve completa, encendida y quieta. */
-  .exp-barra {
+  .exp-cuerpo {
     --exp-luz: var(--accent-primary);
+    --exp-resalte: var(--text-primary);
+    container-type: inline-size;
+  }
+
+  .exp-barra {
+    position: relative;
+    margin-left: 0.75rem;
+  }
+
+  .exp-hito {
+    margin-left: 1.25rem;
+    padding-bottom: 3.5rem;
+  }
+
+  .exp-hito:last-child {
+    padding-bottom: 0;
+  }
+
+  .exp-puesto {
+    margin-top: 0.75rem;
+    font-size: 1.375rem;
+    line-height: 1.25;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+
+  .exp-lugar {
+    margin-top: 0.25rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--brand-blue);
+  }
+
+  .exp-hito .exp-texto {
+    margin-top: 0.75rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  .exp-techs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .exp-techs > li {
+    padding: 0.2rem 0.65rem;
+    border: 1px solid color-mix(in srgb, var(--exp-luz) 45%, transparent);
+    border-radius: 0.375rem;
+    background: var(--hover-bg);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--text-primary);
+  }
+
+  /* El dibujo de ceros y unos. Sin JS no se muestra. En pantallas angostas cada
+     etapa lleva el suyo; con espacio hay uno solo que acompaña la lectura. */
+  .exp-dibujo {
+    display: none;
+    aspect-ratio: 1;
+  }
+
+  .exp-con-dibujo .exp-hito .exp-dibujo {
+    display: block;
+    width: min(100%, 230px);
+    margin: 1.25rem 0 0.25rem;
+  }
+
+  @container (min-width: 600px) {
+    .exp-con-dibujo .exp-columnas {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(230px, 40cqi, 320px);
+      gap: 2.5rem;
+    }
+
+    .exp-con-dibujo .exp-hito .exp-dibujo {
+      display: none;
+    }
+
+    .exp-con-dibujo .exp-escena .exp-dibujo {
+      display: block;
+      position: sticky;
+      top: max(120px, calc(50vh - 160px));
+      width: 100%;
+    }
+
+    .exp-con-dibujo .exp-hito {
+      padding-bottom: 5rem;
+    }
+
+    .exp-con-dibujo .exp-hito:last-child {
+      padding-bottom: 0;
+    }
+  }
+
+  .exp-anima .exp-techs > li {
+    border-color: var(--border-color);
+    background: transparent;
+    transition:
+      border-color 0.5s ease,
+      background-color 0.5s ease;
+    transition-delay: calc(var(--i) * 70ms);
+  }
+
+  .exp-anima .exp-encendido .exp-techs > li {
+    border-color: color-mix(in srgb, var(--exp-luz) 45%, transparent);
+    background: var(--hover-bg);
   }
 
   .exp-linea {
@@ -319,139 +441,80 @@ const EXPERIENCE = [
       check();
     }
 
-    function scrambleExperienceTexts() {
-      if (!window.i18next || !window.i18next.isInitialized) return;
-
-      // Scramble fechas
-      document.querySelectorAll('[id^="typed-exp-date-"]').forEach((span) => {
-        const key = span.getAttribute("data-final");
-        if (key) {
-          const value = window.i18next.t(key);
-          if (value && value !== key) {
-            window.fijarTexto(span, value);
-            window.pintarLetras(span, randomTextFromTemplate(value), value);
-            span.classList.add("scrambled");
-            span.setAttribute("data-final-text", value);
-          }
-        }
-      });
-
-      // Scramble títulos
-      document.querySelectorAll('[id^="typed-exp-title-"]').forEach((span) => {
-        const key = span.getAttribute("data-final");
-        if (key) {
-          const value = window.i18next.t(key);
-          if (value && value !== key) {
-            window.fijarTexto(span, value);
-            window.pintarLetras(span, randomTextFromTemplate(value), value);
-            span.classList.add("scrambled");
-            span.setAttribute("data-final-text", value);
-          }
-        }
-      });
-
-      // Scramble descripciones
-      const section = document.getElementById("experiencia");
-      if (section) {
-        section.querySelectorAll("p.hacker-text[data-final]").forEach((p) => {
-          const key = p.getAttribute("data-final");
-          if (key) {
-            const value = window.i18next.t(key);
-            if (value && value !== key) {
-              window.fijarTexto(p, value);
-              window.pintarLetras(p, randomTextFromTemplate(value), value);
-              p.classList.add("scrambled");
-              p.setAttribute("data-final-text", value);
-            }
-          }
-        });
-      }
+    // "Puesto - Lugar" viene en un solo texto; cada parte va en su renglón.
+    function textoDe(el) {
+      const clave = el.dataset.final;
+      const valor = window.i18next.t(clave);
+      if (!valor || valor === clave) return "";
+      if (!el.dataset.parte) return valor;
+      const [puesto, ...lugar] = valor.split(" - ");
+      return el.dataset.parte === "puesto" ? puesto : lugar.join(" - ");
     }
 
-    function setupExperienceObserver() {
-      const section = document.getElementById("experiencia");
-      if (!section) return;
+    // Deja un texto en letras al azar hasta que le toque descifrarse.
+    function revolver(el) {
+      const valor = textoDe(el);
+      if (!valor) return;
+      el.dataset.finalText = valor;
+      el.classList.add("scrambled");
+      window.fijarTexto(el, valor);
+      window.pintarLetras(el, randomTextFromTemplate(valor), valor);
+    }
 
+    const hitosTodos = () => document.querySelectorAll(".exp-hito");
+    const textosDe = (hito) => hito.querySelectorAll("[data-final]");
+
+    function revolverTodo() {
+      hitosTodos().forEach((hito) => textosDe(hito).forEach(revolver));
+    }
+
+    // El puesto y la descripción se descifran al entrar cada etapa en pantalla.
+    function descifrarHito(hito) {
+      hito.dataset.leido = "true";
+      textosDe(hito).forEach((el) => {
+        if (el.closest(".exp-fecha")) return;
+        const largo = el.classList.contains("exp-texto");
+        hackerEffect(el, el.dataset.finalText, largo ? 1300 : 780, largo ? 15 : 25);
+      });
+    }
+
+    function observarHitos() {
       const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting && !entry.target.dataset.hackerApplied) {
-              entry.target.dataset.hackerApplied = "true";
-
-              // Verificar que i18next esté disponible antes de aplicar efectos
-              if (!window.i18next || !window.i18next.isInitialized) return;
-
-              // Efecto en títulos
-              document
-                .querySelectorAll('[id^="typed-exp-title-"]')
-                .forEach((span, index) => {
-                  let finalText = span.getAttribute("data-final-text");
-
-                  // Si no hay texto final guardado, intentar obtenerlo de nuevo
-                  if (!finalText) {
-                    const key = span.getAttribute("data-final");
-                    if (key) {
-                      const translated = window.i18next.t(key);
-                      if (translated && translated !== key) {
-                        finalText = translated;
-                        span.setAttribute("data-final-text", finalText);
-                      }
-                    }
-                  }
-
-                  if (finalText && finalText.length > 0) {
-                    setTimeout(
-                      () => {
-                        hackerEffect(span, finalText, 780, 25);
-                      },
-                      index * 150 + 100,
-                    );
-                  }
-                });
-
-              // Efecto en descripciones
-              section
-                .querySelectorAll("p.hacker-text[data-final]")
-                .forEach((p, index) => {
-                  let finalText = p.getAttribute("data-final-text");
-
-                  // Si no hay texto final guardado, intentar obtenerlo de nuevo
-                  if (!finalText) {
-                    const key = p.getAttribute("data-final");
-                    if (key) {
-                      const translated = window.i18next.t(key);
-                      if (translated && translated !== key) {
-                        finalText = translated;
-                        p.setAttribute("data-final-text", finalText);
-                      }
-                    }
-                  }
-
-                  if (finalText && finalText.length > 0) {
-                    setTimeout(
-                      () => {
-                        hackerEffect(p, finalText, 1300, 15);
-                      },
-                      index * 200 + 300,
-                    );
-                  }
-                });
-            }
-          });
-        },
-        {
-          threshold: 0.01,
-          rootMargin: "0px 0px -25% 0px",
-        },
+        (entradas) =>
+          entradas.forEach(({ isIntersecting, target }) => {
+            if (!isIntersecting) return;
+            observer.unobserve(target);
+            descifrarHito(target);
+          }),
+        { rootMargin: "0px 0px -12% 0px" },
       );
+      hitosTodos().forEach((hito) => observer.observe(hito));
 
-      observer.observe(section);
+      // Lo que sigue revuelto tiene el ancho fijo: se vuelve a medir si cambia.
+      let ancho = innerWidth;
+      addEventListener("resize", () => {
+        if (innerWidth === ancho) return;
+        ancho = innerWidth;
+        hitosTodos().forEach((hito) => {
+          if (!hito.dataset.leido) textosDe(hito).forEach(revolver);
+        });
+      });
+    }
+
+    // El dibujo (script de abajo) cambia con la etapa que está encendida.
+    let etapa = -1;
+    function avisar(nueva) {
+      if (nueva === etapa) return;
+      etapa = nueva;
+      const barra = document.querySelector(".exp-barra");
+      barra.dataset.etapa = nueva;
+      barra.dispatchEvent(new Event("etapa"));
     }
 
     // Las fechas se descifran cuando la luz de la barra llega a ellas.
     function descifrarFecha(hito) {
       const span = hito.querySelector('[id^="typed-exp-date-"]');
-      hackerEffect(span, span?.getAttribute("data-final-text"), 620, 25);
+      hackerEffect(span, span?.dataset.finalText, 620, 25);
     }
 
     function iniciarBarra() {
@@ -464,6 +527,15 @@ const EXPERIENCE = [
           hito.classList.add("exp-encendido");
           descifrarFecha(hito);
         });
+        // Todo encendido y quieto; solo cambia el dibujo según lo que se lee.
+        const seguirLectura = () => {
+          const pasados = hitos.filter(
+            (hito) => hito.getBoundingClientRect().top <= innerHeight * 0.62,
+          );
+          avisar(Math.max(0, pasados.length - 1));
+        };
+        addEventListener("scroll", seguirLectura, { passive: true });
+        seguirLectura();
         return;
       }
 
@@ -501,6 +573,7 @@ const EXPERIENCE = [
           }
           hito.classList.toggle("exp-actual", i === actual);
         });
+        avisar(Math.max(0, actual));
       }
 
       function avanzar(ahora) {
@@ -534,9 +607,9 @@ const EXPERIENCE = [
 
     function init() {
       waitForI18next(() => {
-        scrambleExperienceTexts();
+        revolverTodo();
         iniciarBarra();
-        setupExperienceObserver();
+        observarHitos();
       });
     }
 
@@ -547,11 +620,36 @@ const EXPERIENCE = [
     }
 
     window.addEventListener("languageChanged", () => {
-      const section = document.getElementById("experiencia");
-      if (section) section.removeAttribute("data-hacker-applied");
-      scrambleExperienceTexts();
-      document.querySelectorAll(".exp-hito.exp-encendido").forEach(descifrarFecha);
-      setupExperienceObserver();
+      revolverTodo();
+      hitosTodos().forEach((hito) => {
+        if (hito.dataset.leido) descifrarHito(hito);
+        if (hito.classList.contains("exp-encendido")) descifrarFecha(hito);
+      });
     });
   })();
+</script>
+
+<script>
+  import { crearDibujo } from "../js/dibujoBits";
+
+  const barra = document.querySelector<HTMLElement>(".exp-barra")!;
+  document.querySelector(".exp-cuerpo")!.classList.add("exp-con-dibujo");
+
+  const grande = crearDibujo(document.querySelector(".exp-escena .exp-dibujo")!);
+  const mostrar = () => grande.mostrar(Number(barra.dataset.etapa ?? 0));
+  barra.addEventListener("etapa", mostrar);
+  mostrar();
+
+  // En pantallas angostas cada etapa forma su dibujo cuando entra en pantalla.
+  barra.querySelectorAll<HTMLCanvasElement>(".exp-dibujo").forEach((lienzo, i) => {
+    const dibujo = crearDibujo(lienzo);
+    new IntersectionObserver(
+      (entradas, observer) => {
+        if (!entradas.some((entrada) => entrada.isIntersecting)) return;
+        observer.disconnect();
+        dibujo.mostrar(i);
+      },
+      { threshold: 0.35 },
+    ).observe(lienzo);
+  });
 </script>

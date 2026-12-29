@@ -81,12 +81,6 @@ body {
   mix-blend-mode: normal;
 }
 
-/* Puntos de la línea de tiempo de Experiencia */
-ol.border-s .absolute.rounded-full {
-  background-color: var(--accent-primary);
-  border-color: var(--accent-secondary);
-}
-
 /* Cajón: el mismo contenedor para Experiencia, Proyectos, Contacto y el pie. */
 .cajon {
   padding: 1.25rem;
@@ -104,12 +98,6 @@ ol.border-s .absolute.rounded-full {
 
 #experiencia .cajon p {
   max-width: 72ch;
-}
-
-/* El último trabajo no deja espacio de más al final del cajón. */
-#experiencia .cajon li:last-child,
-#experiencia .cajon li:last-child p {
-  margin-bottom: 0;
 }
 
 /* ==================== TEMA CLARO ==================== */
