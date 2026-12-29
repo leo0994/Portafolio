@@ -1,22 +1,23 @@
 // Números muy tenues en los espacios libres de Experiencia. Nunca caen sobre un
 // texto ni un dibujo, y no se desplazan: cada uno aparece y se apaga en su sitio.
-// Además, una hilera de bits lleva la luz de la barra desde la fecha encendida
-// hasta el dibujo grande, para que texto y dibujo se lean como una sola cosa.
+// Además, una hilera de bits lleva la luz de la barra desde cada fecha encendida
+// hasta su dibujo, cuando está al lado, para que texto y dibujo se lean como una sola cosa.
 
 const CELDA = 22; // igual que la del fondo
 const CUADRO = 1000 / 16;
+const CUADRO_CELULAR = 250; // sin hileras basta con pocos cuadros
 const PASO = 11; // separación de los bits de la hilera
 
 type Lugar = { x: number; y: number };
 type Bit = { lugar: Lugar; dato: string; edad: number; vida: number };
 
-export function animarBitsSuaves(lienzo: HTMLCanvasElement, ocupado: NodeListOf<Element>, dibujo: Element) {
+export function animarBitsSuaves(lienzo: HTMLCanvasElement, ocupado: NodeListOf<Element>) {
   const ctx = lienzo.getContext("2d")!;
   const quieto = matchMedia("(prefers-reduced-motion: reduce)");
   let bits: Bit[] = [];
   let libres: Lugar[] = [];
   let tenue = "";
-  let cuadro = CUADRO;
+  let alLado = false;
   let visible = false;
   let reloj = 0;
   let antes = 0;
@@ -36,6 +37,14 @@ export function animarBitsSuaves(lienzo: HTMLCanvasElement, ocupado: NodeListOf<
   function buscarLibres(ancho: number, alto: number) {
     const origen = lienzo.getBoundingClientRect();
     const cajas = [...ocupado].map((el) => el.getBoundingClientRect()).filter((r) => r.width);
+    // El camino de la hilera también queda libre.
+    if (alLado)
+      for (const hito of document.querySelectorAll(".exp-hito")) {
+        const { right } = hito.getBoundingClientRect();
+        const { left, top } = hito.querySelector(".exp-fecha")!.getBoundingClientRect();
+        const fin = hito.querySelector(".exp-dibujo")!.getBoundingClientRect().top;
+        cajas.push(new DOMRect(left, top, right - left, fin - top));
+      }
     libres = [];
     for (let y = 0; y + CELDA <= alto; y += CELDA)
       for (let x = 0; x + CELDA <= ancho; x += CELDA) {
@@ -49,27 +58,30 @@ export function animarBitsSuaves(lienzo: HTMLCanvasElement, ocupado: NodeListOf<
   }
 
   const hilera = Array.from({ length: 90 }, () => (Math.random() < 0.5 ? "0" : "1"));
-  function pintarHilera(ahora: number) {
-    const fecha = [...document.querySelectorAll(".exp-encendido .exp-fecha > span")].pop();
-    const meta = dibujo.getBoundingClientRect();
-    if (!fecha || !meta.width) return;
+  function pintarHileras(ahora: number) {
     const caja = lienzo.getBoundingClientRect();
-    const desde = fecha.getBoundingClientRect();
-    const y = desde.top + desde.height / 2;
-    // Se apaga cuando la fecha ya no está a la altura del dibujo.
-    const altura = Math.min(1, (y - meta.top) / 50, (meta.bottom - y) / 50);
-    if (altura <= 0) return;
-    const inicio = desde.right + PASO;
-    const largo = meta.left + meta.width * 0.12 - inicio;
     ctx.fillStyle = getComputedStyle(lienzo).getPropertyValue("--exp-luz");
     ctx.font = "600 11px ui-monospace, Consolas, Menlo, monospace";
-    for (let i = 0; i * PASO < largo; i++) {
-      const x = i * PASO;
-      const onda = ((ahora / 9 - x) % 170 + 170) % 170; // la luz avanza hacia el dibujo
-      const cola = Math.exp(-onda / 38);
-      if (cola > 0.9) hilera[i % 90] = Math.random() < 0.5 ? "0" : "1";
-      ctx.globalAlpha = altura * (0.12 + 0.6 * cola) * Math.min(1, (largo - x) / 60);
-      ctx.fillText(hilera[i % 90], inicio - caja.left + x, y - caja.top);
+    for (const hito of document.querySelectorAll(".exp-encendido")) {
+      const fecha = hito.querySelector(".exp-fecha > span")!.getBoundingClientRect();
+      const dibujo = hito.querySelector(".exp-dibujo")!.getBoundingClientRect();
+      if (dibujo.bottom < 0 || fecha.top > innerHeight) continue;
+      // Va derecha por el renglón de la fecha y baja al centro del dibujo.
+      const x0 = fecha.right + PASO;
+      const y0 = fecha.top + fecha.height / 2;
+      const recto = Math.floor((dibujo.left + dibujo.width / 2 - x0) / PASO);
+      const baja = Math.floor((dibujo.top - y0) / PASO) + 2;
+      for (let i = 0; i <= recto + baja; i++) {
+        const onda = (((ahora / 9 - i * PASO) % 230) + 230) % 230; // la luz avanza
+        const cola = Math.exp(-onda / 42);
+        if (cola > 0.9) hilera[i % 90] = Math.random() < 0.5 ? "0" : "1";
+        ctx.globalAlpha = (0.12 + 0.6 * cola) * Math.min(1, (recto + baja - i + 1) / 3);
+        ctx.fillText(
+          hilera[i % 90],
+          x0 - caja.left + Math.min(i, recto) * PASO,
+          y0 - caja.top + Math.max(0, i - recto) * PASO,
+        );
+      }
     }
   }
 
@@ -81,15 +93,14 @@ export function animarBitsSuaves(lienzo: HTMLCanvasElement, ocupado: NodeListOf<
       ctx.globalAlpha = Math.sin((Math.PI * bit.edad) / bit.vida);
       ctx.fillText(bit.dato, bit.lugar.x + CELDA / 2, bit.lugar.y + CELDA / 2);
     }
-    if (!quieto.matches) pintarHilera(ahora);
+    if (alLado && !quieto.matches) pintarHileras(ahora);
   }
 
   function preparar() {
     const ancho = lienzo.clientWidth;
     const alto = lienzo.clientHeight;
-    // Sin el dibujo grande (celular) no hay hilera: basta con pocos cuadros.
-    cuadro = dibujo.clientWidth ? CUADRO : 250;
-    const densidad = dibujo.clientWidth ? Math.min(devicePixelRatio || 1, 1.5) : 1;
+    alLado = getComputedStyle(document.querySelector(".exp-hito")!).display === "grid";
+    const densidad = alLado ? Math.min(devicePixelRatio || 1, 1.5) : 1;
     lienzo.width = ancho * densidad;
     lienzo.height = alto * densidad;
     ctx.scale(densidad, densidad);
@@ -109,7 +120,7 @@ export function animarBitsSuaves(lienzo: HTMLCanvasElement, ocupado: NodeListOf<
     reloj = 0;
     if (!visible || quieto.matches) return;
     const paso = ahora - antes;
-    if (paso >= cuadro) {
+    if (paso >= (alLado ? CUADRO : CUADRO_CELULAR)) {
       antes = ahora;
       for (const bit of bits) {
         bit.edad += Math.min(paso, 400);

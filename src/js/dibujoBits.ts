@@ -1,12 +1,15 @@
 // Convierte las escenas de escenasBits.ts en ceros y unos: cada píxel de la escena
-// es una casilla con un 0 o un 1 de su color. Al cambiar de etapa, la escena nueva
-// cae de arriba hacia abajo sobre la anterior.
+// es una casilla con un 0 o un 1 de su color. La escena empieza desde el principio
+// cada vez que su etapa entra en pantalla, y cae de arriba hacia abajo.
 import { ESCENAS, LADO, type Tonos } from "./escenasBits";
 
 const CUADRO = 1000 / 20;
 const CUADRO_CELULAR = 1000 / 14;
 
-export function crearDibujo(lienzo: HTMLCanvasElement) {
+const ENTRA = 0.35; // parte del dibujo que debe verse para que empiece
+
+export function crearDibujo(lienzo: HTMLCanvasElement, etapa: number) {
+  const escena = ESCENAS[etapa];
   const total = LADO * LADO;
   const chico = document.createElement("canvas");
   chico.width = chico.height = LADO;
@@ -27,17 +30,14 @@ export function crearDibujo(lienzo: HTMLCanvasElement) {
 
   let tonos: Tonos;
   let luz = 0;
-  let actual = -1;
+  let empezada = false;
   let inicio = 0;
-  let vieja = new Uint8ClampedArray(total * 4);
-  let nueva = vieja;
   let casilla = 0;
   // Los píxeles se escriben a mano en una sola imagen: es mucho más liviano que
   // dibujar miles de letras por cuadro. De cada letra se guarda qué píxeles pinta.
   let imagen: ImageData;
   let pixeles: Uint32Array;
   let letras: { sitio: Uint32Array; tinta: Uint8Array }[] = [];
-  let visible = false;
   let reloj = 0;
   let ultimo = 0;
   let puntero: [number, number] | null = null;
@@ -79,8 +79,7 @@ export function crearDibujo(lienzo: HTMLCanvasElement) {
   }
 
   function pintar(ahora: number, deUna = false) {
-    if (!casilla || actual < 0) return;
-    const escena = ESCENAS[actual];
+    if (!casilla || !empezada) return;
     const segundo = quieto.matches
       ? escena.quieta
       : (Math.max(0, ahora - inicio) / 1000) % escena.dura;
@@ -89,7 +88,7 @@ export function crearDibujo(lienzo: HTMLCanvasElement) {
     lapiz.save();
     escena.dibujar(lapiz, segundo, tonos);
     lapiz.restore();
-    nueva = lapiz.getImageData(0, 0, LADO, LADO).data;
+    const datos = lapiz.getImageData(0, 0, LADO, LADO).data;
 
     pixeles.fill(0);
     for (let i = 0; i < total; i++) {
@@ -100,9 +99,8 @@ export function crearDibujo(lienzo: HTMLCanvasElement) {
         if (!deUna) brillo[i] = Math.max(brillo[i], 0.5); // la gota que pasa
         bit[i] ^= 1;
       }
-      const datos = espera[i] ? vieja : nueva;
-      const alfa = datos[i * 4 + 3] / 255;
-      const meta = Math.max(alfa, reposo[i]);
+      const alfa = espera[i] ? 0 : datos[i * 4 + 3] / 255;
+      const meta = espera[i] ? 0 : Math.max(alfa, reposo[i]);
       if (Math.abs(meta - brillo[i]) > 0.3 && Math.random() < 0.4) bit[i] ^= 1;
       brillo[i] += (meta - brillo[i]) * (deUna ? 1 : 0.45);
       // Al apagarse conserva su color; en reposo vuelve al de la barra.
@@ -131,7 +129,7 @@ export function crearDibujo(lienzo: HTMLCanvasElement) {
 
   function latir(ahora: number) {
     reloj = 0;
-    if (!visible || quieto.matches) return;
+    if (!empezada || quieto.matches) return;
     if (ahora - ultimo >= (innerWidth < 700 ? CUADRO_CELULAR : CUADRO) - 4) {
       ultimo = ahora;
       pintar(ahora);
@@ -140,14 +138,31 @@ export function crearDibujo(lienzo: HTMLCanvasElement) {
   }
 
   function seguir() {
-    if (!reloj && visible && !quieto.matches) reloj = requestAnimationFrame(latir);
+    if (!reloj && empezada && !quieto.matches) reloj = requestAnimationFrame(latir);
+  }
+
+  function empezar() {
+    const ahora = performance.now();
+    empezada = true;
+    inicio = ahora + 350;
+    brillo.fill(0);
+    for (let i = 0; i < total; i++)
+      espera[i] = ahora + ((i / LADO) | 0) * 9 + Math.random() * 240;
+    if (quieto.matches) pintar(ahora, true);
+    seguir();
   }
 
   new ResizeObserver(preparar).observe(lienzo);
-  new IntersectionObserver((entradas) => {
-    visible = entradas[entradas.length - 1].isIntersecting;
-    seguir();
-  }).observe(lienzo);
+  new IntersectionObserver(
+    (entradas) => {
+      const { intersectionRatio: parte, isIntersecting } = entradas[entradas.length - 1];
+      if (!isIntersecting) {
+        empezada = false; // al volver, empieza de nuevo
+        ctx.clearRect(0, 0, lienzo.width, lienzo.height);
+      } else if (parte >= ENTRA && !empezada) empezar();
+    },
+    { threshold: [0, ENTRA] },
+  ).observe(lienzo);
   addEventListener("themechange", preparar);
   quieto.addEventListener("change", () => {
     pintar(performance.now(), true);
@@ -159,17 +174,4 @@ export function crearDibujo(lienzo: HTMLCanvasElement) {
     puntero = [e.offsetX * escala, e.offsetY * escala];
   });
   lienzo.addEventListener("pointerleave", () => (puntero = null));
-
-  return {
-    mostrar(escena: number) {
-      if (escena === actual) return;
-      const ahora = performance.now();
-      vieja = nueva;
-      actual = escena;
-      inicio = ahora + 350;
-      for (let i = 0; i < total; i++)
-        espera[i] = ahora + ((i / LADO) | 0) * 9 + Math.random() * 240;
-      if (quieto.matches) pintar(ahora, true);
-    },
-  };
 }

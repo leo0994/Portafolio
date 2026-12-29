@@ -2,7 +2,7 @@
 import ExperienceItem from "./ExperienceItem.astro";
 
 // "tech" repite tecnologías que ya nombra cada descripción. El orden de las
-// etapas es el de las figuras de src/js/dibujoBits.ts.
+// etapas es el de las escenas de src/js/escenasBits.ts.
 const EXPERIENCE = [
   {
     dateKey: "exp1_fecha",
@@ -33,25 +33,20 @@ const EXPERIENCE = [
 
 <div class="exp-cuerpo">
   <canvas class="exp-suave" aria-hidden="true"></canvas>
-  <div class="exp-columnas">
-    <div class="exp-barra">
-      <ol class="border-s border-gray-400">
-        {
-          EXPERIENCE.map((experience) => (
-            <li class="exp-hito">
-              <ExperienceItem {...experience} />
-            </li>
-          ))
-        }
-      </ol>
-      <div class="exp-linea" aria-hidden="true">
-        <div class="exp-linea-llena"><span class="exp-pulso"></span></div>
-      </div>
-      <span class="exp-punta" aria-hidden="true"></span>
+  <div class="exp-barra">
+    <ol class="border-s border-gray-400">
+      {
+        EXPERIENCE.map((experience) => (
+          <li class="exp-hito">
+            <ExperienceItem {...experience} />
+          </li>
+        ))
+      }
+    </ol>
+    <div class="exp-linea" aria-hidden="true">
+      <div class="exp-linea-llena"><span class="exp-pulso"></span></div>
     </div>
-    <div class="exp-escena" aria-hidden="true">
-      <canvas class="exp-dibujo"></canvas>
-    </div>
+    <span class="exp-punta" aria-hidden="true"></span>
   </div>
 </div>
 
@@ -72,10 +67,6 @@ const EXPERIENCE = [
     height: 100%;
     color: color-mix(in srgb, var(--exp-luz) 16%, transparent);
     pointer-events: none;
-  }
-
-  .exp-columnas {
-    position: relative;
   }
 
   /* Lo que falta por descifrar en una descripción se ve apenas. */
@@ -174,8 +165,8 @@ const EXPERIENCE = [
     outline-offset: 2px;
   }
 
-  /* El dibujo de ceros y unos. Sin JS no se muestra. En pantallas angostas cada
-     etapa lleva el suyo; con espacio hay uno solo que acompaña la lectura. */
+  /* La animación de ceros y unos de cada etapa. Sin JS no se muestra. Va debajo
+     del puesto o, si hay espacio, al lado del texto. */
   .exp-dibujo {
     display: none;
     aspect-ratio: 1;
@@ -189,25 +180,19 @@ const EXPERIENCE = [
   }
 
   @container (min-width: 600px) {
-    .exp-con-dibujo .exp-columnas {
+    .exp-con-dibujo .exp-hito {
       display: grid;
       grid-template-columns: minmax(0, 1fr) clamp(230px, 42cqi, 340px);
-      gap: 2.25rem;
+      grid-template-rows: auto auto auto 1fr;
+      column-gap: 2.25rem;
+      align-items: start;
+      padding-bottom: 5rem;
     }
 
     .exp-con-dibujo .exp-hito .exp-dibujo {
-      display: none;
-    }
-
-    .exp-con-dibujo .exp-escena .exp-dibujo {
-      display: block;
-      position: sticky;
-      top: max(120px, calc(50vh - 170px));
+      grid-area: 1 / 2 / span 4;
       width: 100%;
-    }
-
-    .exp-con-dibujo .exp-hito {
-      padding-bottom: 5rem;
+      margin: 2.75rem 0 0;
     }
 
     .exp-con-dibujo .exp-hito:last-child {
@@ -576,16 +561,6 @@ const EXPERIENCE = [
       });
     }
 
-    // El dibujo (script de abajo) cambia con la etapa que está encendida.
-    let etapa = -1;
-    function avisar(nueva) {
-      if (nueva === etapa) return;
-      etapa = nueva;
-      const barra = document.querySelector(".exp-barra");
-      barra.dataset.etapa = nueva;
-      barra.dispatchEvent(new Event("etapa"));
-    }
-
     // Las fechas se descifran cuando la luz de la barra llega a ellas.
     function descifrarFecha(hito) {
       const span = hito.querySelector('[id^="typed-exp-date-"]');
@@ -602,15 +577,6 @@ const EXPERIENCE = [
           hito.classList.add("exp-encendido");
           descifrarFecha(hito);
         });
-        // Todo encendido y quieto; solo cambia el dibujo según lo que se lee.
-        const seguirLectura = () => {
-          const pasados = hitos.filter(
-            (hito) => hito.getBoundingClientRect().top <= innerHeight * 0.62,
-          );
-          avisar(Math.max(0, pasados.length - 1));
-        };
-        addEventListener("scroll", seguirLectura, { passive: true });
-        seguirLectura();
         return;
       }
 
@@ -648,7 +614,6 @@ const EXPERIENCE = [
           }
           hito.classList.toggle("exp-actual", i === actual);
         });
-        avisar(Math.max(0, actual));
       }
 
       function avanzar(ahora) {
@@ -708,32 +673,14 @@ const EXPERIENCE = [
   import { animarBitsSuaves } from "../js/bitsSuaves";
   import { crearDibujo } from "../js/dibujoBits";
 
-
-  const barra = document.querySelector<HTMLElement>(".exp-barra")!;
   document.querySelector(".exp-cuerpo")!.classList.add("exp-con-dibujo");
   animarBitsSuaves(
     document.querySelector<HTMLCanvasElement>(".exp-suave")!,
     document.querySelectorAll(
-      ".exp-escena, .exp-linea, .exp-hito :is(.exp-nodo, .exp-fecha, h3, .exp-dibujo, .exp-texto, .exp-techs)",
+      ".exp-linea, .exp-hito :is(.exp-nodo, .exp-fecha, h3, .exp-dibujo, .exp-texto, .exp-techs)",
     ),
-    document.querySelector(".exp-escena .exp-dibujo")!,
   );
-
-  const grande = crearDibujo(document.querySelector(".exp-escena .exp-dibujo")!);
-  const mostrar = () => grande.mostrar(Number(barra.dataset.etapa ?? 0));
-  barra.addEventListener("etapa", mostrar);
-  mostrar();
-
-  // En pantallas angostas cada etapa forma su dibujo cuando entra en pantalla.
-  barra.querySelectorAll<HTMLCanvasElement>(".exp-dibujo").forEach((lienzo, i) => {
-    const dibujo = crearDibujo(lienzo);
-    new IntersectionObserver(
-      (entradas, observer) => {
-        if (!entradas.some((entrada) => entrada.isIntersecting)) return;
-        observer.disconnect();
-        dibujo.mostrar(i);
-      },
-      { threshold: 0.35 },
-    ).observe(lienzo);
-  });
+  document
+    .querySelectorAll<HTMLCanvasElement>(".exp-dibujo")
+    .forEach((lienzo, etapa) => crearDibujo(lienzo, etapa));
 </script>
