@@ -549,8 +549,72 @@ const GA_ID = "G-6HNZ11KV86";
         window.dispatchEvent(new Event("themechange"));
       }
 
-      // El tema nuevo se abre en círculo desde el botón que se tocó.
-      function setTheme(tema, boton) {
+      // El tema nuevo cae de arriba hacia abajo como una lluvia de números. Cada
+      // número se queda en su casilla y se apaga: si se movieran, marearía.
+      const CASILLA = 22; // igual que la del fondo
+      const ATRASO = 14; // hasta cuántas casillas se atrasa una columna
+      const ESTELA = 14; // casillas con números detrás de cada gota
+      let lienzo = null;
+
+      function llover(oscuro) {
+        const alto = innerHeight;
+        const columnas = Array.from(
+          { length: Math.ceil(innerWidth / CASILLA) },
+          () => ({
+            atraso: Math.random() * ATRASO * CASILLA,
+            numeros: Array.from({ length: Math.ceil(alto / CASILLA) }, () =>
+              Math.random() < 0.5 ? "0" : "1",
+            ),
+          }),
+        );
+        const recorrido = alto + (ATRASO + ESTELA) * CASILLA;
+        const forma = (avance) => {
+          const puntos = columnas.map(({ atraso }, i) => {
+            const y = avance * recorrido - atraso;
+            return `${i * CASILLA}px ${y}px, ${(i + 1) * CASILLA}px ${y}px`;
+          });
+          const derecha = columnas.length * CASILLA;
+          return `polygon(0px -999px, ${puntos.join()}, ${derecha}px -999px)`;
+        };
+        const animacion = html.animate(
+          { clipPath: [forma(0), forma(1)] },
+          {
+            duration: 1500,
+            easing: "cubic-bezier(0.35, 0.1, 0.6, 0.95)",
+            fill: "both",
+            pseudoElement: "::view-transition-new(root)",
+          },
+        );
+
+        const dibujo = lienzo.getContext("2d");
+        const fondo = getComputedStyle(html).getPropertyValue("--bg-primary");
+        const estela = oscuro ? "#38c6ff" : "#0083cc";
+        const punta = oscuro ? "#e6faff" : "#003a5c";
+        dibujo.font = "600 15px ui-monospace, Consolas, Menlo, monospace";
+        dibujo.textAlign = "center";
+        dibujo.textBaseline = "middle";
+        (function pintar() {
+          const avance = animacion.effect.getComputedTiming().progress;
+          if (animacion.playState !== "running" || avance === null) return;
+          requestAnimationFrame(pintar);
+          dibujo.clearRect(0, 0, innerWidth, alto);
+          columnas.forEach(({ atraso, numeros }, i) => {
+            const gota = (avance * recorrido - atraso) / CASILLA;
+            const x = i * CASILLA;
+            for (let f = Math.max(0, Math.ceil(gota - ESTELA)); f <= gota; f++) {
+              if (!numeros[f]) break;
+              const y = f * CASILLA;
+              dibujo.globalAlpha = 1 - (gota - f) / ESTELA;
+              dibujo.fillStyle = fondo;
+              dibujo.fillRect(x, y, CASILLA, CASILLA);
+              dibujo.fillStyle = gota - f < 2 ? punta : estela;
+              dibujo.fillText(numeros[f], x + CASILLA / 2, y + CASILLA / 2);
+            }
+          });
+        })();
+      }
+
+      function setTheme(tema) {
         if (tema === html.dataset.theme) return;
         if (
           !document.startViewTransition ||
@@ -558,42 +622,32 @@ const GA_ID = "G-6HNZ11KV86";
         )
           return aplicarTema(tema);
 
-        const caja = boton.getBoundingClientRect();
-        const x = caja.left + caja.width / 2;
-        const y = caja.top + caja.height / 2;
-        const radio =
-          Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) +
-          120; // de más, por la barra del navegador en el celular
+        lienzo?.remove();
+        const propio = (lienzo = document.createElement("canvas"));
+        propio.id = "cambio-tema";
+        const dpr = Math.min(devicePixelRatio || 1, 2);
+        propio.width = innerWidth * dpr;
+        propio.height = innerHeight * dpr;
+        propio.getContext("2d").scale(dpr, dpr);
         html.classList.add("cambio-tema");
-        document
-          .startViewTransition(() => aplicarTema(tema))
-          .ready.then(() =>
-            html.animate(
-              {
-                clipPath: [
-                  `circle(0px at ${x}px ${y}px)`,
-                  `circle(${radio}px at ${x}px ${y}px)`,
-                ],
-              },
-              {
-                duration: 900,
-                easing: "cubic-bezier(0.4, 0, 0.2, 1)",
-                fill: "both",
-                pseudoElement: "::view-transition-new(root)",
-              },
-            ),
-          )
+        const cambio = document.startViewTransition(() => {
+          document.body.append(propio);
+          aplicarTema(tema);
+        });
+        cambio.ready
+          .then(() => llover(tema === "dark"))
           .catch(() => {}) // otro clic lo interrumpió: el tema ya quedó puesto
           .finally(() => html.classList.remove("cambio-tema"));
+        cambio.finished.finally(() => propio.remove());
       }
 
       toggles.forEach((btn) =>
         btn.addEventListener("click", () =>
-          setTheme(html.dataset.theme === "light" ? "dark" : "light", btn),
+          setTheme(html.dataset.theme === "light" ? "dark" : "light"),
         ),
       );
       opciones.forEach((btn) =>
-        btn.addEventListener("click", () => setTheme(btn.dataset.themeBtn, btn)),
+        btn.addEventListener("click", () => setTheme(btn.dataset.themeBtn)),
       );
       window.addEventListener("languageChanged", actualizarBotones);
       actualizarBotones();
