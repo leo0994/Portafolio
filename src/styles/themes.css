@@ -202,16 +202,6 @@ ol.border-s .absolute.rounded-full {
   color: #ffffff;
 }
 
-/* Pie de página */
-[data-theme="light"] .scroll-top-btn :is(.scroll-top-btn__inner, .scroll-top-btn__logo) {
-  filter: none;
-}
-
-[data-theme="light"] .scroll-top-btn__text {
-  animation: none;
-  text-shadow: none;
-}
-
 /* Logo "Leo Barrantes / Software Developer" */
 [data-theme="light"] :is(.leo-dev-logo__name, .leo-dev-logo__role) {
   animation: none;

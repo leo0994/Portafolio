@@ -6,11 +6,39 @@ import LeoDeveloperLogo from "./LeoDeveloperLogo.astro";
 import "../styles/footer.css";
 
 const base = import.meta.env.BASE_URL;
+
+const enlaces = [
+  {
+    href: "https://www.linkedin.com/in/leo-barrantes-928aa122a/",
+    icono: Linkedin,
+    clave: "linkedin",
+    texto: "LinkedIn",
+  },
+  {
+    href: "https://github.com/leo0994",
+    icono: Github,
+    clave: "github",
+    texto: "GitHub",
+  },
+  {
+    href: `${base}cv/leo-cv-ingles.pdf`,
+    icono: FileCVico,
+    clave: "ingles",
+    texto: "Inglés",
+    cv: true,
+  },
+  {
+    href: `${base}cv/leo-cv-espanol.pdf`,
+    icono: FileCVico,
+    clave: "espanol",
+    texto: "Español",
+    cv: true,
+  },
+];
 ---
 
-<footer class="w-full mt-16 md:mt-24 relative">
+<footer class="w-full mt-16 md:mt-24 pb-6 relative">
   <div class="max-w-4xl mx-auto px-6">
-    <!-- Contenedor principal: Footer + Botón scroll top al lado -->
     <script is:inline>
       (function () {
         const CHARS =
@@ -87,6 +115,7 @@ const base = import.meta.env.BASE_URL;
               requestAnimationFrame(animate);
             } else {
               element.textContent = finalText;
+              element.style.minWidth = ""; // sin espacio de más junto al icono
             }
           }
 
@@ -207,213 +236,105 @@ const base = import.meta.env.BASE_URL;
         });
       })();
     </script>
-    <div class="flex flex-col lg:flex-row items-start lg:items-center gap-6">
-      <!-- Contenedor del footer con espacio reservado para visual balance -->
-      <div
-        class="cajon flex-1 w-full flex flex-col lg:flex-row items-center justify-between gap-6"
-      >
-        <!-- Logo/Marca a la izquierda -->
-        <div class="flex-shrink-0">
-          <LeoDeveloperLogo size="sm" />
-        </div>
+    <div class="cajon pie" data-pie>
+      <div class="pie__fila">
+        <LeoDeveloperLogo size="sm" />
 
-        <!-- Botones centrados -->
-        <div
-          class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-3 flex-1"
-        >
-          <a
-            href="https://www.linkedin.com/in/leo-barrantes-928aa122a/"
-            class="rounded-full border border-white/10 flex items-center justify-center gap-x-2 py-2 px-3 text-sm bg-white/5 hover:scale-110 hover:bg-white/10 transition whitespace-nowrap"
-            target="_blank"
-          >
-            <Linkedin class="w-5 h-5 text-white" />
-            <span class="text-white font-semibold" data-i18n="linkedin"
-              >LinkedIn</span
-            >
-          </a>
-
-          <a
-            href="https://github.com/leo0994"
-            class="rounded-full border border-white/10 flex items-center justify-center gap-x-2 py-2 px-3 text-sm bg-white/5 hover:scale-110 hover:bg-white/10 transition whitespace-nowrap"
-            target="_blank"
-          >
-            <Github class="w-5 h-5 text-white" />
-            <span class="text-white font-semibold" data-i18n="github"
-              >Github</span
-            >
-          </a>
-
-          <a
-            href={`${base}cv/leo-cv-ingles.pdf`}
-            target="_blank"
-            class="rounded-full border border-white/10 flex items-center justify-center gap-x-2 py-2 px-3 text-sm bg-white/5 hover:scale-110 hover:bg-white/10 transition whitespace-nowrap"
-          >
-            <FileCVico class="w-5 h-5 text-white" />
-            <span class="sr-only">CV</span>
-            <span class="text-white font-semibold" data-i18n="ingles"
-              >Inglés</span
-            >
-          </a>
-
-          <a
-            href={`${base}cv/leo-cv-espanol.pdf`}
-            target="_blank"
-            class="rounded-full border border-white/10 flex items-center justify-center gap-x-2 py-2 px-3 text-sm bg-white/5 hover:scale-110 hover:bg-white/10 transition whitespace-nowrap"
-          >
-            <FileCVico class="w-5 h-5 text-white" />
-            <span class="sr-only">CV</span>
-            <span class="text-white font-semibold" data-i18n="espanol"
-              >Español</span
-            >
-          </a>
+        <div class="pie__enlaces">
+          {
+            enlaces.map(({ href, icono: Icono, clave, texto, cv }) => (
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener"
+                class="pie__enlace border border-white/10 bg-white/5 hover:bg-white/10 text-white"
+              >
+                <Icono class="w-5 h-5 shrink-0" />
+                {cv && <span class="sr-only">CV</span>}
+                <span data-i18n={clave}>{texto}</span>
+              </a>
+            ))
+          }
         </div>
       </div>
-    </div>
 
-    <!-- Línea divisoria -->
-    <hr class="my-6 border-white/20" />
+      <div class="pie__fila pie__fila--final">
+        <p class="text-sm text-white/80">
+          © 2025 <strong class="text-white" data-hacker-exclude
+            >Leo Barrantes™</strong
+          >.
+          <span data-i18n="noReservado" id="footer-noreservado"
+            >Ningún derecho reservado.</span
+          >
+        </p>
 
-    <!-- Derechos -->
-    <div class="text-center text-sm text-white/80 pb-6">
-      © 2025 <strong class="text-white" data-hacker-exclude
-        >Leo Barrantes™</strong
-      >.
-      <span data-i18n="noReservado" id="footer-noreservado"
-        >Ningún derecho reservado.</span
-      >
+        <button
+          type="button"
+          data-ir-arriba
+          class="scroll-top-btn"
+          aria-label="Scroll top: volver arriba"
+          data-i18n-aria="ir_arriba"
+        >
+          <img
+            src={`${base}icons/logo-plasma-celeste.png`}
+            alt=""
+            class="scroll-top-btn__logo animate-spin-slow"
+          />
+          <span class="scroll-top-btn__text" aria-hidden="true">SCROLL TOP ↑</span>
+        </button>
+      </div>
     </div>
   </div>
 </footer>
 
-  <!-- Botón ScrollTop para desktop (posición fija que se adapta) -->
-  <button
-    id="scrollTopBtn"
-    type="button"
-    data-ir-arriba
-    class="hidden lg:flex z-50 items-center justify-center transition-all duration-300 hover:scale-110 scroll-top-btn"
-    aria-label="Scroll top: volver arriba"
-    data-i18n-aria="ir_arriba"
-  >
-    <span class="scroll-top-btn__inner">
-      <img
-        src={`${base}icons/logo-plasma-celeste.png`}
-        alt=""
-        class="scroll-top-btn__logo animate-spin-slow"
-      />
-      <span class="scroll-top-btn__text" aria-hidden="true">
-        <span>SCROLL</span>
-        <span>TOP ↑</span>
-      </span>
-    </span>
-  </button>
+<!-- Botón flotante: se retira al llegar al pie, que tiene el suyo. -->
+<button
+  id="scrollTopBtn"
+  type="button"
+  data-ir-arriba
+  class="scroll-top-btn scroll-top-btn--flotante"
+  aria-label="Scroll top: volver arriba"
+  data-i18n-aria="ir_arriba"
+>
+  <img
+    src={`${base}icons/logo-plasma-celeste.png`}
+    alt=""
+    class="scroll-top-btn__logo animate-spin-slow"
+  />
+  <span class="scroll-top-btn__text" aria-hidden="true">SCROLL TOP ↑</span>
+</button>
 
-  <!-- Botón ScrollTop para móviles (posición fija) -->
-  <button
-    id="scrollTopBtnMobile"
-    type="button"
-    data-ir-arriba
-    class="lg:hidden z-50 flex items-center justify-center transition-all duration-300 hover:scale-110 scroll-top-btn scroll-top-btn--mobile"
-    aria-label="Scroll top: volver arriba"
-    data-i18n-aria="ir_arriba"
-  >
-    <span class="scroll-top-btn__inner">
-      <img
-        src={`${base}icons/logo-plasma-celeste.png`}
-        alt=""
-        class="scroll-top-btn__logo animate-spin-slow"
-      />
-      <span class="scroll-top-btn__text" aria-hidden="true">
-        <span>SCROLL</span>
-        <span>TOP ↑</span>
-      </span>
-    </span>
-  </button>
-
-<!-- Script para controlar ambos botones -->
 <script is:inline>
   (function () {
-    function initScrollButton() {
-      const btnDesktop = document.getElementById("scrollTopBtn");
-      const btnMobile = document.getElementById("scrollTopBtnMobile");
+    const flotante = document.getElementById("scrollTopBtn");
+    const pie = document.querySelector("[data-pie]");
 
-      if (!btnDesktop && !btnMobile) {
-        setTimeout(initScrollButton, 100);
-        return;
-      }
+    // El botón se esconde al llegar arriba: el foco pasa al contenido.
+    document.querySelectorAll("[data-ir-arriba]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        window.scrollTo({ top: 0 }); // suave o directo, según global.css
+        document.getElementById("contenido")?.focus({ preventScroll: true });
+      }),
+    );
 
-      if (btnDesktop) {
-        btnDesktop.style.transition = "opacity 0.3s ease, visibility 0.3s ease";
-      }
-
-      if (btnMobile) {
-        btnMobile.style.transition = "opacity 0.3s ease, visibility 0.3s ease";
-      }
-
-      // El botón se esconde al llegar arriba: el foco pasa al contenido.
-      document.querySelectorAll("[data-ir-arriba]").forEach((btn) =>
-        btn.addEventListener("click", () => {
-          window.scrollTo({ top: 0 }); // suave o directo, según global.css
-          document
-            .getElementById("contenido")
-            ?.focus({ preventScroll: true });
-        }),
-      );
-
-      // Función para posicionar y mostrar/ocultar los botones
-      function updateButton() {
-        const scrollPosition =
-          window.pageYOffset || document.documentElement.scrollTop;
-        const shouldShow = scrollPosition > 100;
-
-        // Para el botón de desktop: siempre fijo para evitar brincos
-        if (btnDesktop) {
-          btnDesktop.style.position = "fixed";
-          btnDesktop.style.top = "auto";
-          btnDesktop.style.bottom = "100px";
-
-          btnDesktop.style.opacity = shouldShow ? "1" : "0";
-          btnDesktop.style.visibility = shouldShow ? "visible" : "hidden";
-          btnDesktop.style.pointerEvents = shouldShow ? "auto" : "none";
-        }
-
-        // Para el botón móvil (siempre fijo)
-        if (btnMobile) {
-          btnMobile.style.opacity = shouldShow ? "1" : "0";
-          btnMobile.style.visibility = shouldShow ? "visible" : "hidden";
-          btnMobile.style.pointerEvents = shouldShow ? "auto" : "none";
-        }
-      }
-
-      // Inicializar
-      updateButton();
-
-      // Escuchar scroll con throttle
-      let ticking = false;
-      window.addEventListener(
-        "scroll",
-        function () {
-          if (!ticking) {
-            window.requestAnimationFrame(function () {
-              updateButton();
-              ticking = false;
-            });
-            ticking = true;
-          }
-        },
-        { passive: true },
-      );
-
-      // También escuchar resize
-      window.addEventListener("resize", updateButton, { passive: true });
+    // Se ve al bajar y se retira justo antes de tocar el cajón del pie.
+    function actualizar() {
+      const libre = pie.getBoundingClientRect().top > window.innerHeight;
+      flotante.classList.toggle("is-visible", window.scrollY > 100 && libre);
     }
 
-    // Iniciar
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", () => {
-        initScrollButton();
+    let pendiente = false;
+    function alMover() {
+      if (pendiente) return;
+      pendiente = true;
+      requestAnimationFrame(() => {
+        pendiente = false;
+        actualizar();
       });
-    } else {
-      initScrollButton();
     }
+
+    actualizar();
+    window.addEventListener("scroll", alMover, { passive: true });
+    window.addEventListener("resize", alMover, { passive: true });
   })();
 </script>
