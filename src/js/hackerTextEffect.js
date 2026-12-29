@@ -34,7 +34,7 @@ export function hackerTextEffect(element, finalText, duration = 1000, interval =
     if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
       element.placeholder = result;
     } else {
-      element.textContent = result;
+      window.pintarLetras(element, result, finalText);
     }
     
     frame++;

@@ -113,6 +113,15 @@
   "pulperia_el_tico_lista": "Pulpería El Tico",
   "pulperia_el_tico_etiqueta": "Proyecto propio · Demo en desarrollo",
   "pulperia_el_tico_descripcion": "Tienda en línea autoadministrable para comercios de barrio en Costa Rica, hecha como producto reutilizable. Incluye 3 apps: cliente (catálogo, ubicación en mapa y pago por SINPE Móvil), administración (pedidos en tiempo real, productos y temas de temporada) y repartidor (entregas con ruta a Waze o Google Maps). Bilingüe español/inglés, modo claro y oscuro, y despliegue automático con GitHub Actions.",
-  "ver_codigo": "Ver código"
+  "ver_codigo": "Ver código",
+  "saltar_contenido": "Saltar al contenido",
+  "titulo_pagina": "Leo Barrantes | Desarrollador Full Stack en Costa Rica",
+  "nav_principal": "Principal",
+  "menu_cerrar": "Cerrar menú",
+  "cambiar_idioma": "EN: ver la página en inglés",
+  "ir_arriba": "Scroll top: volver arriba",
+  "proyectos_filtrar": "Filtrar proyectos",
+  "proyectos_lista": "Lista de proyectos",
+  "proyecto_imagen": "Imagen del proyecto"
 }
   

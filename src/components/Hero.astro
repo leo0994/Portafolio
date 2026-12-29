@@ -27,7 +27,11 @@ import HeroSection from "./HeroSection.astro";
     // Reserva el tamaño final y pone letras al azar, respetando los espacios
     function scramble(element, finalText) {
       window.fijarTexto(element, finalText);
-      element.textContent = finalText.replace(/\S/g, () => randomText(1));
+      window.pintarLetras(
+        element,
+        finalText.replace(/\S/g, () => randomText(1)),
+        finalText,
+      );
     }
 
     // Efecto hacker
@@ -52,7 +56,7 @@ import HeroSection from "./HeroSection.astro";
             result += chars[Math.floor(Math.random() * chars.length)];
           }
         }
-        element.textContent = result;
+        window.pintarLetras(element, result, finalText);
         frame++;
         if (frame <= totalFrames) {
           setTimeout(animate, interval);

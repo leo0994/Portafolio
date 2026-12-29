@@ -119,6 +119,15 @@
   "pulperia_el_tico_lista": "Pulpería El Tico",
   "pulperia_el_tico_etiqueta": "Personal project · Demo in development",
   "pulperia_el_tico_descripcion": "Self-managed online store for neighborhood shops in Costa Rica, built as a reusable product. It includes 3 apps: customer (catalog, map location and SINPE Móvil payments), admin (real-time orders, products and seasonal themes) and rider (deliveries with routes in Waze or Google Maps). Bilingual Spanish/English, light and dark mode, and automatic deployment with GitHub Actions.",
-  "ver_codigo": "View code"
+  "ver_codigo": "View code",
+    "saltar_contenido": "Skip to content",
+    "titulo_pagina": "Leo Barrantes | Full Stack Developer in Costa Rica",
+    "nav_principal": "Main",
+    "menu_cerrar": "Close menu",
+    "cambiar_idioma": "ES: view the page in Spanish",
+    "ir_arriba": "Scroll top: back to the top",
+    "proyectos_filtrar": "Filter projects",
+    "proyectos_lista": "Project list",
+    "proyecto_imagen": "Image of the project"
 }
   

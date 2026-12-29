@@ -14,7 +14,7 @@ const base = import.meta.env.BASE_URL;
 >
   <img
     src={`${base}icons/logo-plasma-celeste.png`}
-    alt="Logo Leo Barrantes"
+    alt=""
     class="leo-dev-logo__icon animate-spin-slow"
   />
   <div class="leo-dev-logo__copy">
@@ -62,7 +62,7 @@ const base = import.meta.env.BASE_URL;
           }
         }
 
-        el.textContent = result;
+        window.pintarLetras(el, result, finalText);
 
         if (currentFrame < totalFrames) {
           setTimeout(animate, frameInterval);
@@ -71,7 +71,7 @@ const base = import.meta.env.BASE_URL;
         }
       }
 
-      el.textContent = randomFromTemplate(finalText);
+      window.pintarLetras(el, randomFromTemplate(finalText), finalText);
       animate();
     }
 

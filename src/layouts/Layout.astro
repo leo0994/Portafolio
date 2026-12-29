@@ -129,10 +129,34 @@ const GA_ID = "G-6HNZ11KV86";
         ])
           el.style.removeProperty(prop);
       };
+      const quieto = matchMedia("(prefers-reduced-motion: reduce)");
+      // Dibuja las letras al azar solo para la vista: el lector de pantalla
+      // siempre lee el texto final. Con "reducir movimiento" no hay letras al azar.
+      window.pintarLetras = (el, letras, textoFinal) => {
+        if (quieto.matches) {
+          if (el.textContent !== textoFinal) el.textContent = textoFinal;
+          return;
+        }
+        let capa = el.lastElementChild;
+        if (
+          !capa?.classList.contains("letras") ||
+          el.firstChild.textContent !== textoFinal
+        ) {
+          const lectura = document.createElement("span");
+          lectura.className = "sr-only";
+          lectura.textContent = textoFinal;
+          capa = document.createElement("span");
+          capa.className = "letras";
+          capa.setAttribute("aria-hidden", "true");
+          el.replaceChildren(lectura, capa);
+        }
+        capa.textContent = letras;
+      };
       window.fijarTexto = (el, textoFinal) => {
         window.soltarTexto(el);
         el.turno = (el.turno || 0) + 1;
         el.textContent = textoFinal;
+        if (quieto.matches) return el.turno;
         const { width, height } = el.getBoundingClientRect();
         if (!width) return el.turno; // oculto, por ejemplo el menú en móvil
         const estilo = getComputedStyle(el);
@@ -187,7 +211,8 @@ const GA_ID = "G-6HNZ11KV86";
           }
 
           // 10 veces por segundo basta: cada cuadro genera un PNG nuevo.
-          setInterval(rotateFavicon, 100);
+          if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+            setInterval(rotateFavicon, 100);
         };
 
         img.src = faviconPath;
@@ -195,24 +220,26 @@ const GA_ID = "G-6HNZ11KV86";
     </script>
   </head>
   <body class="site-text-effects">
+    <a href="#contenido" class="saltar" data-i18n="saltar_contenido">Saltar al contenido</a>
     <!-- Loading Screen con Logo Girando (Sobrepuesto) -->
     <div
       id="loading-screen"
       class="loading-screen"
+      aria-hidden="true"
       style="position: fixed; bottom: 24px; left: 24px; z-index: 9999; display: flex; align-items: flex-end; justify-content: flex-start; width: auto; height: auto; background: none; box-shadow: none;"
     >
       <img
         src={`${base}icons/logo-plasma-celeste.png`}
-        alt="Loading..."
+        alt=""
         class="loading-logo"
         style="width: 32px; height: auto; margin: 0;"
       />
     </div>
     <Fondo />
-    <canvas id="particles-canvas"></canvas>
+    <canvas id="particles-canvas" aria-hidden="true"></canvas>
 
     <!-- Cursor personalizado -->
-    <div id="custom-cursor"></div>
+    <div id="custom-cursor" aria-hidden="true"></div>
 
     <Header />
     <slot />
@@ -248,9 +275,17 @@ const GA_ID = "G-6HNZ11KV86";
           el.innerText = traduccion;
         }
       });
+      document
+        .querySelectorAll<HTMLElement>("[data-i18n-aria]")
+        .forEach((el) =>
+          el.setAttribute("aria-label", i18next.t(el.dataset.i18nAria!)),
+        );
       botones.forEach((boton) => {
         boton.innerText = i18next.language === "es" ? "EN" : "ES";
       });
+      // Solo si la persona eligió idioma: así Google conserva el título en español.
+      if (localStorage.getItem("lang"))
+        document.title = i18next.t("titulo_pagina");
     }
 
     const botones = document.querySelectorAll<HTMLElement>(
@@ -279,11 +314,21 @@ const GA_ID = "G-6HNZ11KV86";
 
       if (!menuToggle || !mobileMenu || !closeMenu) return;
 
-      const setOpen = (open) => {
+      const setOpen = (open, devolverFoco = true) => {
+        if (open === mobileMenu.classList.contains("active")) return;
         mobileMenu.classList.toggle("active", open);
         menuToggle.classList.toggle("active", open);
         overlay?.classList.toggle("active", open);
         document.body.style.overflow = open ? "hidden" : "";
+        menuToggle.setAttribute("aria-expanded", String(open));
+        // Con el menú abierto, el teclado y el lector de pantalla se quedan en él.
+        document
+          .querySelectorAll(
+            "body > :not(header, script, style), .header-container > :not(#mobile-menu, #mobile-overlay)",
+          )
+          .forEach((el) => (el.inert = open));
+        if (open) closeMenu.focus();
+        else if (devolverFoco) menuToggle.focus();
       };
 
       menuToggle.addEventListener("click", () => setOpen(true));
@@ -291,7 +336,9 @@ const GA_ID = "G-6HNZ11KV86";
       overlay?.addEventListener("click", () => setOpen(false));
       mobileMenu
         .querySelectorAll("a[href^='#']")
-        .forEach((link) => link.addEventListener("click", () => setOpen(false)));
+        .forEach((link) =>
+          link.addEventListener("click", () => setOpen(false, false)),
+        );
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") setOpen(false);
       });
@@ -445,6 +492,16 @@ const GA_ID = "G-6HNZ11KV86";
         console.log("📝 Strings a usar:", strings);
         const currentLang = localStorage.getItem("lang") || "es";
         console.log("🌐 Idioma actual:", currentLang);
+
+        // El lector de pantalla lee todas las frases de una vez, sin animación.
+        const lectura = document.getElementById("typed-lectura");
+        if (lectura) lectura.textContent = strings.join(", ");
+
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          typedElement.textContent = strings[0];
+          typedElement.classList.remove("invisible");
+          return;
+        }
 
         // Inicializar Typed.js
         try {
@@ -798,6 +855,7 @@ const GA_ID = "G-6HNZ11KV86";
       }
 
       function createRipple(x, y) {
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         ripples.push(new Ripple(x, y));
 
         // Crear partículas flotantes elegantes alrededor del click

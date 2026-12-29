@@ -81,7 +81,7 @@ const base = import.meta.env.BASE_URL;
               }
             }
 
-            element.textContent = displayText;
+            window.pintarLetras(element, displayText, finalText);
 
             if (currentFrame < totalFrames) {
               requestAnimationFrame(animate);
@@ -126,7 +126,7 @@ const base = import.meta.env.BASE_URL;
 
               if (finalText && finalText.length > 0) {
                 el.setAttribute("data-final-text", finalText);
-                el.textContent = randomText(finalText.length);
+                window.pintarLetras(el, randomText(finalText.length), finalText);
                 el.classList.add(
                   "hacker-text",
                   "footer-hacker-target",
@@ -249,6 +249,7 @@ const base = import.meta.env.BASE_URL;
             class="rounded-full border border-white/10 flex items-center justify-center gap-x-2 py-2 px-3 text-sm bg-white/5 hover:scale-110 hover:bg-white/10 transition whitespace-nowrap"
           >
             <FileCVico class="w-5 h-5 text-white" />
+            <span class="sr-only">CV</span>
             <span class="text-white font-semibold" data-i18n="ingles"
               >Inglés</span
             >
@@ -260,6 +261,7 @@ const base = import.meta.env.BASE_URL;
             class="rounded-full border border-white/10 flex items-center justify-center gap-x-2 py-2 px-3 text-sm bg-white/5 hover:scale-110 hover:bg-white/10 transition whitespace-nowrap"
           >
             <FileCVico class="w-5 h-5 text-white" />
+            <span class="sr-only">CV</span>
             <span class="text-white font-semibold" data-i18n="espanol"
               >Español</span
             >
@@ -286,14 +288,16 @@ const base = import.meta.env.BASE_URL;
   <!-- Botón ScrollTop para desktop (posición fija que se adapta) -->
   <button
     id="scrollTopBtn"
-    onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+    type="button"
+    data-ir-arriba
     class="hidden lg:flex z-50 items-center justify-center transition-all duration-300 hover:scale-110 scroll-top-btn"
-    aria-label="Ir arriba"
+    aria-label="Scroll top: volver arriba"
+    data-i18n-aria="ir_arriba"
   >
     <span class="scroll-top-btn__inner">
       <img
         src={`${base}icons/logo-plasma-celeste.png`}
-        alt="Logo"
+        alt=""
         class="scroll-top-btn__logo animate-spin-slow"
       />
       <span class="scroll-top-btn__text" aria-hidden="true">
@@ -306,14 +310,16 @@ const base = import.meta.env.BASE_URL;
   <!-- Botón ScrollTop para móviles (posición fija) -->
   <button
     id="scrollTopBtnMobile"
-    onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+    type="button"
+    data-ir-arriba
     class="lg:hidden z-50 flex items-center justify-center transition-all duration-300 hover:scale-110 scroll-top-btn scroll-top-btn--mobile"
-    aria-label="Ir arriba"
+    aria-label="Scroll top: volver arriba"
+    data-i18n-aria="ir_arriba"
   >
     <span class="scroll-top-btn__inner">
       <img
         src={`${base}icons/logo-plasma-celeste.png`}
-        alt="Logo"
+        alt=""
         class="scroll-top-btn__logo animate-spin-slow"
       />
       <span class="scroll-top-btn__text" aria-hidden="true">
@@ -342,6 +348,16 @@ const base = import.meta.env.BASE_URL;
       if (btnMobile) {
         btnMobile.style.transition = "opacity 0.3s ease, visibility 0.3s ease";
       }
+
+      // El botón se esconde al llegar arriba: el foco pasa al contenido.
+      document.querySelectorAll("[data-ir-arriba]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          window.scrollTo({ top: 0 }); // suave o directo, según global.css
+          document
+            .getElementById("contenido")
+            ?.focus({ preventScroll: true });
+        }),
+      );
 
       // Función para posicionar y mostrar/ocultar los botones
       function updateButton() {

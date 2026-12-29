@@ -163,7 +163,7 @@ ol.border-s .absolute.rounded-full {
   border-color: rgba(0, 101, 155, 0.5) !important;
 }
 
-[data-theme="light"] [data-proyecto-tech] span {
+[data-theme="light"] [data-proyecto-tech] > span {
   background-color: #eaf1f8;
 }
 

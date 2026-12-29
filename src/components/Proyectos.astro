@@ -147,6 +147,7 @@ const textosEs = Object.fromEntries(
     "proyectoPrivado",
     "proyectoEnDesarrollo",
     "demo",
+    "proyecto_imagen",
     ...projects.flatMap((p) => [
       p.titleKey,
       p.descriptionKey,
@@ -159,6 +160,7 @@ const textosEs = Object.fromEntries(
 
 <section
   id="proyectos"
+  aria-labelledby="titulo-proyectos"
   class="w-full max-w-4xl mx-auto sm:px-6 py-16"
   style="scroll-margin-top: 100px;"
 >
@@ -166,16 +168,16 @@ const textosEs = Object.fromEntries(
   <div class="flex justify-center items-center mb-8 gap-4">
     <img
       src={`${base}icons/logo-plasma-celeste.png`}
-      alt="Logo animado"
+      alt=""
       class="w-12 h-12 animate-spin-slow hover:scale-110 transition duration-300"
     />
-    <h2 class="text-4xl font-bold text-white text-center" data-i18n="mis_proyectos">
+    <h2 id="titulo-proyectos" class="text-4xl font-bold text-white text-center" data-i18n="mis_proyectos">
       Mis Proyectos
     </h2>
   </div>
 
   <!-- Filtro de categorías -->
-  <div class="flex justify-center gap-2 mb-8" data-proyecto-filtros>
+  <div class="flex justify-center gap-2 mb-8" role="group" aria-label="Filtrar proyectos" data-i18n-aria="proyectos_filtrar" data-proyecto-filtros>
     <button
       type="button"
       data-filtro="all"
@@ -209,13 +211,17 @@ const textosEs = Object.fromEntries(
     <!-- Panel: fotos + detalle del proyecto seleccionado -->
     <div
       class="cajon"
+      id="proyecto-panel"
+      role="tabpanel"
+      tabindex="0"
+      aria-labelledby="proyecto-tab-0"
       data-proyecto-panel
     >
       <div data-proyecto-fotos class="mb-6 transition-opacity duration-200">
         <div class="relative overflow-hidden rounded-xl h-72 sm:h-80">
           <img
             src={first.images[0]}
-            alt={t(first.titleKey)}
+            alt={`${t("proyecto_imagen")} ${t(first.titleKey)}`}
             loading="lazy"
             class="h-full w-full object-cover rounded-xl"
           />
@@ -226,16 +232,16 @@ const textosEs = Object.fromEntries(
         <h3 class="text-2xl font-semibold text-white" data-proyecto-titulo>{t(first.titleKey)}</h3>
         <span
           data-proyecto-privado
-          class="hidden text-[10px] font-bold uppercase tracking-wide px-2 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40"
+          class="hidden text-[11px] font-bold uppercase tracking-wide px-2 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40"
           data-i18n="proyectoPrivado"
         >
           Proyecto Confidencial
         </span>
         <span
           data-proyecto-progreso
-          class="proyecto-badge-progreso hidden text-[10px] font-bold uppercase tracking-wide px-2 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+          class="proyecto-badge-progreso hidden text-[11px] font-bold uppercase tracking-wide px-2 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
         >
-          🚧 <span data-i18n="proyectoEnDesarrollo">En Desarrollo</span>
+          <span aria-hidden="true">🚧</span> <span data-i18n="proyectoEnDesarrollo">En Desarrollo</span>
         </span>
       </div>
 
@@ -253,7 +259,7 @@ const textosEs = Object.fromEntries(
           rel="noopener noreferrer"
           class="hidden text-green-400 hover:text-green-300 font-semibold"
         >
-          🚀 <span data-i18n="demo">Demo en Vivo</span>
+          <span aria-hidden="true">🚀</span> <span data-i18n="demo">Demo en Vivo</span>
         </a>
       </div>
     </div>
@@ -263,12 +269,17 @@ const textosEs = Object.fromEntries(
       class="max-md:order-first flex flex-row md:flex-col gap-2 overflow-x-auto md:overflow-visible pb-2 md:pb-0"
       role="tablist"
       aria-label="Lista de proyectos"
+      data-i18n-aria="proyectos_lista"
+      aria-orientation="vertical"
       data-proyecto-lista
     >
       {projects.map((project, i) => (
         <button
           type="button"
           role="tab"
+          id={`proyecto-tab-${i}`}
+          aria-controls="proyecto-panel"
+          tabindex={i === 0 ? 0 : -1}
           data-index={i}
           data-categoria={project.category}
           aria-selected={i === 0 ? "true" : "false"}
@@ -357,6 +368,8 @@ const textosEs = Object.fromEntries(
   const techWrap = document.querySelector("[data-proyecto-tech]");
   const linksWrap = document.querySelector("[data-proyecto-links]");
   const linkDemo = document.querySelector("[data-proyecto-live]");
+  const panel = document.querySelector("[data-proyecto-panel]");
+  const lista = document.querySelector("[data-proyecto-lista]");
   const tabs = Array.from(document.querySelectorAll(".proyecto-tab"));
   const filtros = Array.from(document.querySelectorAll(".proyecto-filtro"));
 
@@ -372,22 +385,24 @@ const textosEs = Object.fromEntries(
   }
 
   function mosaicMarkup(images, title, inProgress, imageClass = "") {
+    // Si hay varias fotos, la primera describe al grupo.
+    const alt = `${translate("proyecto_imagen") || ""} ${title}`.trim();
     const cellClass = `h-full w-full object-cover rounded-xl ${imageClass}`;
     const shimmerClass = inProgress ? "proyecto-shimmer" : "";
     if (images.length <= 1) {
-      return `<div class="relative overflow-hidden rounded-xl h-72 sm:h-80 ${shimmerClass}"><img src="${images[0]}" alt="${title}" loading="lazy" class="${cellClass}" /></div>`;
+      return `<div class="relative overflow-hidden rounded-xl h-72 sm:h-80 ${shimmerClass}"><img src="${images[0]}" alt="${alt}" loading="lazy" class="${cellClass}" /></div>`;
     }
     if (images.length === 2) {
       return `<div class="relative overflow-hidden grid grid-cols-2 gap-2 h-72 sm:h-80 ${shimmerClass}">${images
-        .map((src) => `<img src="${src}" alt="${title}" loading="lazy" class="${cellClass}" />`)
+        .map((src, i) => `<img src="${src}" alt="${i ? "" : alt}" loading="lazy" class="${cellClass}" />`)
         .join("")}</div>`;
     }
     const [first, ...rest] = images;
     return `<div class="relative overflow-hidden grid grid-cols-2 grid-rows-2 gap-2 h-72 sm:h-80 ${shimmerClass}">
-      <img src="${first}" alt="${title}" loading="lazy" class="row-span-2 ${cellClass}" />
+      <img src="${first}" alt="${alt}" loading="lazy" class="row-span-2 ${cellClass}" />
       ${rest
         .slice(0, 2)
-        .map((src) => `<img src="${src}" alt="${title}" loading="lazy" class="${cellClass}" />`)
+        .map((src) => `<img src="${src}" alt="" loading="lazy" class="${cellClass}" />`)
         .join("")}
     </div>`;
   }
@@ -405,12 +420,12 @@ const textosEs = Object.fromEntries(
     descifrar(titulo, translate(project.titleKey), 780);
     descifrar(desc, translate(project.descriptionKey), 1300, 15);
     descifrar(clienteLine, textoCliente(project));
-    [privadoBadge, progresoBadge.querySelector("span"), linkDemo.querySelector("span")].forEach(
+    [privadoBadge, progresoBadge.querySelector("[data-i18n]"), linkDemo.querySelector("[data-i18n]")].forEach(
       (el) => descifrar(el, translate(el.dataset.i18n))
     );
     [...techWrap.children].forEach((el, i) => descifrar(el, project.tech[i]));
     linksWrap
-      .querySelectorAll("span")
+      .querySelectorAll("[data-enlace]")
       .forEach((el, i) => descifrar(el, translate(project.links[i].labelKey)));
   }
 
@@ -463,7 +478,7 @@ const textosEs = Object.fromEntries(
     linksWrap.innerHTML = project.links
       .map((link) => {
         const label = translate(link.labelKey) || link.labelKey;
-        return `<a href="${link.url}" target="_blank" rel="noopener noreferrer" class="text-[var(--brand-blue)] hover:brightness-125 font-semibold">🔗 <span>${label}</span></a>`;
+        return `<a href="${link.url}" target="_blank" rel="noopener noreferrer" class="text-[var(--brand-blue)] hover:brightness-125 font-semibold"><span aria-hidden="true">🔗</span> <span data-enlace>${label}</span></a>`;
       })
       .join("");
 
@@ -476,7 +491,9 @@ const textosEs = Object.fromEntries(
 
     tabs.forEach((tab, i) => {
       tab.setAttribute("aria-selected", i === index ? "true" : "false");
+      tab.tabIndex = i === index ? 0 : -1;
     });
+    panel.setAttribute("aria-labelledby", tabs[index].id);
 
     if (conEfecto) descifrarPanel();
   }
@@ -504,15 +521,20 @@ const textosEs = Object.fromEntries(
   tabs.forEach((tab) => {
     tab.addEventListener("click", () => render(Number(tab.dataset.index)));
     tab.addEventListener("keydown", (event) => {
-      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-      event.preventDefault();
       const visibleTabs = tabs.filter((t) => !t.classList.contains("hidden"));
       const pos = visibleTabs.indexOf(tab);
       if (pos === -1) return;
-      const nextPos =
-        event.key === "ArrowDown"
-          ? (pos + 1) % visibleTabs.length
-          : (pos - 1 + visibleTabs.length) % visibleTabs.length;
+      const total = visibleTabs.length;
+      const nextPos = {
+        ArrowDown: (pos + 1) % total,
+        ArrowRight: (pos + 1) % total,
+        ArrowUp: (pos - 1 + total) % total,
+        ArrowLeft: (pos - 1 + total) % total,
+        Home: 0,
+        End: total - 1,
+      }[event.key];
+      if (nextPos === undefined) return;
+      event.preventDefault();
       const nextTab = visibleTabs[nextPos];
       nextTab.focus();
       render(Number(nextTab.dataset.index));
@@ -522,6 +544,13 @@ const textosEs = Object.fromEntries(
   filtros.forEach((btn) => {
     btn.addEventListener("click", () => applyFilter(btn.dataset.filtro));
   });
+
+  // En el celular la lista va en horizontal.
+  const angosto = matchMedia("(max-width: 767px)");
+  const orientar = () =>
+    lista.setAttribute("aria-orientation", angosto.matches ? "horizontal" : "vertical");
+  angosto.addEventListener("change", orientar);
+  orientar();
 
   window.addEventListener("languageChanged", () => {
     render(currentIndex);

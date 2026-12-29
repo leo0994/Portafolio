@@ -36,7 +36,9 @@ const base = import.meta.env.BASE_URL;
           data-i18n-key="soy_prefix">Soy&nbsp;</span
         ><span
           id="typed-text"
+          aria-hidden="true"
           class="text-[var(--brand-blue)] invisible typed-home-text">{typedStrings[0]}</span>
+        <span id="typed-lectura" class="sr-only">{typedStrings.join(", ")}</span>
       </h2>
     </div>
 
@@ -66,11 +68,13 @@ const base = import.meta.env.BASE_URL;
 
     <SocialPill href={`${base}cv/leo-cv-ingles.pdf`} target="_blank">
       <FileCVico class="w-6 h-6" />
+      <span class="sr-only">CV</span>
       <span class="social-text">English</span>
     </SocialPill>
 
     <SocialPill href={`${base}cv/leo-cv-espanol.pdf`} target="_blank">
       <FileCVico class="w-6 h-6" />
+      <span class="sr-only">CV</span>
       <span class="social-text">Spanish</span>
     </SocialPill>
   </div>

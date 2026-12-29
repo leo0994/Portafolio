@@ -294,7 +294,7 @@ const EXPERIENCE = [
           }
         }
 
-        element.textContent = displayText;
+        window.pintarLetras(element, displayText, finalText);
 
         if (currentFrame < totalFrames) {
           setTimeout(animate, frameInterval);
@@ -334,7 +334,7 @@ const EXPERIENCE = [
           const value = window.i18next.t(key);
           if (value && value !== key) {
             window.fijarTexto(span, value);
-            span.textContent = randomTextFromTemplate(value);
+            window.pintarLetras(span, randomTextFromTemplate(value), value);
             span.classList.add("scrambled");
             span.setAttribute("data-final-text", value);
           }
@@ -348,7 +348,7 @@ const EXPERIENCE = [
           const value = window.i18next.t(key);
           if (value && value !== key) {
             window.fijarTexto(span, value);
-            span.textContent = randomTextFromTemplate(value);
+            window.pintarLetras(span, randomTextFromTemplate(value), value);
             span.classList.add("scrambled");
             span.setAttribute("data-final-text", value);
           }
@@ -364,7 +364,7 @@ const EXPERIENCE = [
             const value = window.i18next.t(key);
             if (value && value !== key) {
               window.fijarTexto(p, value);
-              p.textContent = randomTextFromTemplate(value);
+              window.pintarLetras(p, randomTextFromTemplate(value), value);
               p.classList.add("scrambled");
               p.setAttribute("data-final-text", value);
             }

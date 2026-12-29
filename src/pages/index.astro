@@ -12,10 +12,15 @@ import Contacto from "../components/Contacto.astro";
   title="Leo Barrantes | Desarrollador Full Stack en Costa Rica"
   description="Portafolio de Leo Barrantes, Desarrollador Full Stack de San José, Costa Rica, con más de 3 años de experiencia. Conoce mis proyectos y escríbeme."
 >
-  <main>
+  <main id="contenido" tabindex="-1">
     <Hero />
 
-    <section id="experiencia" class="w-full max-w-4xl mx-auto sm:px-6 py-16">
+    <section
+      id="experiencia"
+      aria-labelledby="titulo-experiencia"
+      class="w-full max-w-4xl mx-auto sm:px-6 py-16"
+    >
+      <h2 id="titulo-experiencia" class="sr-only" data-i18n="experiencia_laboral">Experiencia laboral</h2>
       <div class="cajon">
         <Experience />
       </div>

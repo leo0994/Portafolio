@@ -23,7 +23,15 @@ const base = import.meta.env.BASE_URL;
     </button>
 
     <!-- Botón menú hamburguesa -->
-    <button id="menu-toggle" class="menu-toggle md:hidden" aria-label="Menú">
+    <button
+      type="button"
+      id="menu-toggle"
+      class="menu-toggle md:hidden"
+      aria-label="Menú"
+      data-i18n-aria="menu_titulo"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+    >
       <span class="hamburger-line"></span>
       <span class="hamburger-line"></span>
       <span class="hamburger-line"></span>
@@ -33,6 +41,8 @@ const base = import.meta.env.BASE_URL;
     <nav
       class="hidden md:flex gap-6 relative items-center ml-4"
       id="desktop-nav"
+      aria-label="Principal"
+      data-i18n-aria="nav_principal"
     >
       <a href="#inicio" class="nav-link" data-i18n="inicio">Inicio</a>
       <a href="#experiencia" class="nav-link" data-i18n="experiencia"
@@ -54,7 +64,10 @@ const base = import.meta.env.BASE_URL;
 
       <!-- Botón para cambiar idioma -->
       <button
+        type="button"
         id="language-toggle"
+        aria-label="EN: ver la página en inglés"
+        data-i18n-aria="cambiar_idioma"
         class="ml-2 px-3 py-1 text-white bg-white/10 border border-white/30 rounded-lg hover:bg-white/20 transition duration-300"
       >
         EN
@@ -66,18 +79,18 @@ const base = import.meta.env.BASE_URL;
     <div id="mobile-overlay" class="mobile-overlay"></div>
 
     <!-- Menú de navegación móvil -->
-    <nav id="mobile-menu" class="mobile-menu">
+    <nav id="mobile-menu" class="mobile-menu" aria-labelledby="mobile-menu-titulo">
       <div class="mobile-menu-header">
         <div class="mobile-menu-logo">
           <img
             src={`${base}icons/logo-plasma-celeste.png`}
-            alt="Leo Barrantes Logo"
+            alt=""
             class="mobile-logo-img animate-spin-slow hover:scale-110 transition duration-300"
           />
-          <h3 class="text-lg font-bold text-white" data-i18n="menu_titulo">Menú</h3>
+          <p id="mobile-menu-titulo" class="mobile-menu-titulo text-lg font-bold text-white" data-i18n="menu_titulo">Menú</p>
         </div>
-        <button id="close-menu" class="close-menu-btn" aria-label="Cerrar menú">
-          <span class="close-icon">✕</span>
+        <button type="button" id="close-menu" class="close-menu-btn" aria-label="Cerrar menú" data-i18n-aria="menu_cerrar">
+          <span class="close-icon" aria-hidden="true">✕</span>
         </button>
       </div>
 
@@ -111,7 +124,7 @@ const base = import.meta.env.BASE_URL;
 
         <!-- Selector de temas móvil -->
         <div class="mobile-themes-section">
-          <p class="mobile-section-title">🎨 <span data-i18n="menu_tema">Tema</span></p>
+          <p class="mobile-section-title"><span aria-hidden="true">🎨</span> <span data-i18n="menu_tema">Tema</span></p>
           <div class="mobile-themes-list">
             <button type="button" data-theme-btn="light" aria-pressed="false" class="mobile-theme-option">
               <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"></path></svg>
@@ -126,8 +139,14 @@ const base = import.meta.env.BASE_URL;
 
         <!-- Botón idioma móvil -->
         <div class="mobile-language-section">
-          <p class="mobile-section-title">🌐 <span data-i18n="menu_idioma">Idioma</span></p>
-          <button id="language-toggle-mobile" class="mobile-language-btn">
+          <p class="mobile-section-title"><span aria-hidden="true">🌐</span> <span data-i18n="menu_idioma">Idioma</span></p>
+          <button
+            type="button"
+            id="language-toggle-mobile"
+            class="mobile-language-btn"
+            aria-label="EN: ver la página en inglés"
+            data-i18n-aria="cambiar_idioma"
+          >
             <span class="text-lg font-bold">ES / EN</span>
           </button>
         </div>
@@ -176,7 +195,7 @@ const base = import.meta.env.BASE_URL;
         : el.textContent.trim();
       if (finalText && finalText.length > 0) {
         el.setAttribute("data-final-text", finalText);
-        el.textContent = randomText(finalText.length);
+        window.pintarLetras(el, randomText(finalText.length), finalText);
       }
     });
   }
@@ -209,7 +228,7 @@ const base = import.meta.env.BASE_URL;
     const originalText = el.textContent.trim();
     if (originalText && originalText.length > 0) {
       el.setAttribute("data-final-text", originalText);
-      el.textContent = randomText(originalText.length);
+      window.pintarLetras(el, randomText(originalText.length), originalText);
     }
   });
 

@@ -9,16 +9,17 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
 
 <section
   id="contacto"
+  aria-labelledby="titulo-contacto"
   class="w-full max-w-4xl mx-auto sm:px-6 py-16"
   style="scroll-margin-top: 100px;"
 >
   <div class="flex justify-center items-center mb-8 gap-4">
     <img
       src={`${base}icons/logo-plasma-celeste.png`}
-      alt="Logo animado"
+      alt=""
       class="w-12 h-12 animate-spin-slow hover:scale-110 transition duration-300"
     />
-    <h2 class="standard-title-text text-3xl text-center">
+    <h2 id="titulo-contacto" class="standard-title-text text-3xl text-center">
       <span
         id="typewriter-contact-heading"
         class="hacker-text"
@@ -38,15 +39,15 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
 
         function typewriterEffect(element, text, speed = 50) {
           const turno = window.fijarTexto(element, text);
-          element.textContent = "";
           let i = 0;
           function type() {
             if (element.turno !== turno) return;
             if (i < text.length) {
-              element.textContent += text.charAt(i);
+              window.pintarLetras(element, text.slice(0, i), text);
               i++;
               setTimeout(type, speed);
             } else {
+              element.textContent = text;
               window.soltarTexto(element);
             }
           }
@@ -59,6 +60,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
           duration = 700,
           fps = 25,
         ) {
+          if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
           const frameInterval = 1000 / fps;
           const totalFrames = Math.ceil(duration / frameInterval);
           let currentFrame = 0;
@@ -112,7 +114,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
               window.i18next.t(key) ||
               "¡Trabajemos juntos, hagamos realidad tu proyecto!";
             window.fijarTexto(heading, text);
-            heading.textContent = randomText(text.length);
+            window.pintarLetras(heading, randomText(text.length), text);
             heading.classList.add("scrambled");
             heading.setAttribute("data-final-text", text);
           }
@@ -127,7 +129,8 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
               ? window.i18next.t(key)
               : input.getAttribute("placeholder");
             if (finalText) {
-              input.setAttribute("placeholder", randomText(finalText.length));
+              // Queda legible hasta que empieza el efecto, al llegar a la sección.
+              input.setAttribute("placeholder", finalText);
               input.setAttribute("data-final-placeholder", finalText);
             }
           });
@@ -153,7 +156,6 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
                   if (heading) {
                     const finalText = heading.getAttribute("data-final-text");
                     if (finalText) {
-                      heading.textContent = "";
                       typewriterEffect(heading, finalText, 25);
                     }
                   }
@@ -228,7 +230,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
         data-i18n="nombre"
         required
         maxlength="80"
-        class="w-full bg-white/5 placeholder-white/70 text-white px-4 py-3 rounded-lg border border-white/10 focus:outline-none focus:ring-2 focus:ring-white/30"
+        class="w-full bg-white/5 placeholder-white/70 text-white px-4 py-3 rounded-lg border border-white/10 campo"
       />
       </label>
       <label class="flex-1 space-y-2">
@@ -240,7 +242,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
         data-i18n="apellido"
         required
         maxlength="80"
-        class="w-full bg-white/5 placeholder-white/70 text-white px-4 py-3 rounded-lg border border-white/10 focus:outline-none focus:ring-2 focus:ring-white/30"
+        class="w-full bg-white/5 placeholder-white/70 text-white px-4 py-3 rounded-lg border border-white/10 campo"
       />
       </label>
     </div>
@@ -254,19 +256,20 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
         data-i18n="email"
         required
         maxlength="254"
-        class="w-full bg-white/5 placeholder-white/70 text-white px-4 py-3 rounded-lg border border-white/10 focus:outline-none focus:ring-2 focus:ring-white/30"
+        class="w-full bg-white/5 placeholder-white/70 text-white px-4 py-3 rounded-lg border border-white/10 campo"
       />
       </label>
-      <label class="flex-1 space-y-2">
-      <span data-i18n="telefono">Teléfono</span>
+      <label class="flex-1 space-y-2" for="contact-phone">
+      <span id="etiqueta-telefono" data-i18n="telefono">Teléfono</span>
       <input
         type="tel"
         name="telefono"
         id="contact-phone"
+        aria-labelledby="etiqueta-telefono"
         autocomplete="tel"
         required
         maxlength="40"
-        class="w-full bg-white/5 placeholder-white/70 text-white px-4 py-3 rounded-lg border border-white/10 focus:outline-none focus:ring-2 focus:ring-white/30"
+        class="w-full bg-white/5 placeholder-white/70 text-white px-4 py-3 rounded-lg border border-white/10 campo"
       />
       </label>
     </div>
@@ -277,7 +280,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       data-i18n="mensaje"
       required
       maxlength="5000"
-      class="w-full bg-white/5 placeholder-white/70 text-white px-4 py-3 rounded-lg border border-white/10 focus:outline-none focus:ring-2 focus:ring-white/30"
+      class="w-full bg-white/5 placeholder-white/70 text-white px-4 py-3 rounded-lg border border-white/10 campo"
       rows="5"></textarea>
     </label>
 
@@ -469,6 +472,30 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
 
       phoneInput.addEventListener("blur", detectCountry);
 
+      // Marca el campo con el error y lleva el foco a él; el lector de pantalla
+      // lee el aviso junto con el campo.
+      const fail = (field: HTMLElement, key: string) => {
+        status.textContent = message(key);
+        field.setAttribute("aria-invalid", "true");
+        field.setAttribute("aria-describedby", "contact-status");
+        field.focus();
+        field.addEventListener(
+          "input",
+          () => {
+            field.removeAttribute("aria-invalid");
+            field.removeAttribute("aria-describedby");
+          },
+          { once: true },
+        );
+      };
+
+      // Al desactivar el botón, el teclado pierde su lugar: se le devuelve.
+      const enableSubmit = () => {
+        submit.disabled = false;
+        if (document.activeElement === document.body)
+          submit.focus({ preventScroll: true });
+      };
+
       const message = (key: string, values = {}) =>
       (window as any).i18next?.t(key, {
         ...values,
@@ -547,6 +574,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       // Se cierra solo a los 8 segundos; con el mouse encima, espera.
       let countdown: Animation | undefined;
       const startCountdown = () => {
+        if (calm()) return; // sin animaciones, la persona decide cuándo cerrar
         countdown = sentTime.animate(
           [{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }],
           { duration: 8000, fill: "forwards" },
@@ -560,6 +588,9 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       sentCard.addEventListener("mouseleave", () => {
         if (countdown?.playState === "paused") countdown.play();
       });
+
+      // Con el teclado no hay prisa: la tarjeta espera a que la cierren.
+      sentDialog.addEventListener("keydown", () => countdown?.cancel());
 
       sentClose.addEventListener("click", leave);
       sentDialog.addEventListener("click", (event) => {
@@ -672,8 +703,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
           `${field("nombre").value} ${field("apellido").value}`,
         )
       ) {
-        status.textContent = message("contact_offensive");
-        field("mensaje").focus();
+        fail(field("mensaje"), "contact_offensive");
         return;
       }
 
@@ -687,15 +717,14 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
           status.textContent = message("contact_error");
           return;
         } finally {
-          submit.disabled = false;
+          enableSubmit();
         }
       }
 
       detectCountry();
 
       if (!iti.isValidNumber()) {
-        status.textContent = message("contact_phone_invalid");
-        phoneInput.focus();
+        fail(phoneInput, "contact_phone_invalid");
         return;
       }
 
@@ -721,7 +750,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
           if (status.textContent !== hint) status.textContent = hint;
           await new Promise((resolve) => setTimeout(resolve, 250));
         }
-        submit.disabled = false;
+        enableSubmit();
         if (!robotToken()) {
           status.textContent = message("contact_verify_failed");
           (window as any).turnstile?.reset();
@@ -763,9 +792,8 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
           }),
         });
         if (response.status === 422) {
-          status.textContent = message("contact_offensive");
           (window as any).turnstile?.reset();
-          field("mensaje").focus();
+          fail(field("mensaje"), "contact_offensive");
           return;
         }
 
@@ -799,7 +827,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
           (window as any).turnstile.reset();
         }
       } finally {
-        submit.disabled = false;
+        enableSubmit();
         form.classList.remove("is-sending");
       }
       });
