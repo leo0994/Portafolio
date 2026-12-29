@@ -351,6 +351,8 @@ const enlaces = [
 
     actualizar();
     window.addEventListener("scroll", alMover, { passive: true });
+    // El efecto de letras puede cambiar el alto del pie: se vuelve a medir.
+    new ResizeObserver(medirIman).observe(pie);
     window.addEventListener(
       "resize",
       () => {

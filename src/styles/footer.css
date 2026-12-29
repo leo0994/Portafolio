@@ -193,6 +193,7 @@
 
   .pie .leo-dev-logo {
     min-width: 0;
+    white-space: nowrap;
   }
 
   .pie__enlaces {
