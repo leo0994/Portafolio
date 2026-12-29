@@ -400,6 +400,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
     import en from "intl-tel-input/locale/en";
     import "intl-tel-input/styles";
     import { esMensajeOfensivo } from "../js/mensajeOfensivo";
+    import { ondearTelefono } from "../js/ondear";
 
     (() => {
       const form = document.getElementById("contact-form");
@@ -420,7 +421,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
         const lang =
           localStorage.getItem("lang") ||
           (navigator.language.startsWith("en") ? "en" : "es");
-        return intlTelInput(phoneInput, {
+        const phone = intlTelInput(phoneInput, {
           initialCountry: country as "cr",
           separateDialCode: true,
           formatAsYouType: true,
@@ -431,6 +432,11 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
           containerClass: "w-full",
           loadUtils: () => import("intl-tel-input/utils"),
         });
+        const bandera = phoneInput
+          .closest(".iti")
+          ?.querySelector(".iti__selected-country .iti__flag");
+        if (bandera instanceof HTMLElement) ondearTelefono(bandera);
+        return phone;
       };
       let iti = createPhone("cr");
 
@@ -1479,6 +1485,20 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
     }
     #contact-form .iti {
       width: 100%;
+    }
+    /* La bandera elegida ondea en un canvas (src/js/ondear.ts). */
+    .iti__flag:has(> canvas:not([hidden])) {
+      background-size: 0 0;
+      box-shadow: none;
+    }
+    .iti__flag > canvas {
+      display: block;
+      max-width: none;
+      margin-top: -2px;
+      filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.45));
+    }
+    .iti__flag > canvas[hidden] {
+      display: none;
     }
     #contact-form .iti__selected-dial-code {
       color: var(--text-primary);

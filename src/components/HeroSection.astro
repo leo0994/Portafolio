@@ -57,9 +57,7 @@ const base = import.meta.env.BASE_URL;
         data-i18n-key="descripcion_lugar"
         set:text={t("descripcion_lugar")}
       />
-      <span class="bandera-cr" aria-hidden="true">
-        {Array.from({ length: 9 }, (_, i) => <i style={`--i:${i}`} />)}
-      </span>
+      <canvas id="bandera-cr" class="bandera-cr" aria-hidden="true"></canvas>
     </p>
   </div>
 
@@ -91,6 +89,16 @@ const base = import.meta.env.BASE_URL;
     </SocialPill>
   </div>
 </div>
+
+<script>
+  import { banderaCostaRica, ondear } from "../js/ondear";
+
+  const canvas = document.getElementById("bandera-cr");
+  if (canvas instanceof HTMLCanvasElement) {
+    const bandera = banderaCostaRica();
+    ondear(canvas, 22, 14, () => bandera);
+  }
+</script>
 
 <style>
   .hero-title {
@@ -129,51 +137,11 @@ const base = import.meta.env.BASE_URL;
     gap: 0.6rem;
   }
 
-  /* Bandera de Costa Rica en tiras: cada una sube y baja un poco después que
-     la anterior, y juntas parecen tela al viento. */
   .bandera-cr {
-    display: flex;
     flex-shrink: 0;
-    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.35));
-  }
-
-  .bandera-cr i {
-    width: 3px;
+    width: 22px;
     height: 18px;
-    background: linear-gradient(
-      #002b7f 0 16.67%,
-      #fff 0 33.33%,
-      #ce1126 0 66.67%,
-      #fff 0 83.33%,
-      #002b7f 0
-    );
-    animation: ondear 1.8s ease-in-out calc(var(--i) * 0.13s - 1.8s) infinite;
-  }
-
-  .bandera-cr i:first-child {
-    border-radius: 2px 0 0 2px;
-  }
-
-  .bandera-cr i:last-child {
-    border-radius: 0 2px 2px 0;
-  }
-
-  @keyframes ondear {
-    0%,
-    100% {
-      transform: translateY(-1.5px);
-      filter: brightness(1.1);
-    }
-    50% {
-      transform: translateY(1.5px);
-      filter: brightness(0.82);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .bandera-cr i {
-      animation: none;
-    }
+    filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
   }
 
   #saludo-intro,
