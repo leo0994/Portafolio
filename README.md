@@ -15,7 +15,7 @@ Mi sitio personal: quién soy, mi experiencia, mis proyectos y un formulario par
 - **Español e inglés.** Detecta el idioma del navegador y recuerda el que elijas.
 - **Tema claro y oscuro.** El cambio cae por la pantalla como una lluvia de números, hecha con View Transitions y Canvas.
 - **Fondo animado** de ceros y unos, y un efecto que descifra los textos letra por letra. Lo programé sin librerías de animación.
-- **Galería de proyectos** con filtro por proyectos con cliente y propios.
+- **Galería de proyectos** con filtro por proyectos en equipo y propios.
 - **Formulario de contacto propio** con verificación contra bots, selector de país para el teléfono y filtro de mensajes ofensivos.
 - **Accesibilidad.** Se puede recorrer con teclado y lector de pantalla, y respeta la opción "reducir movimiento" del dispositivo.
 
