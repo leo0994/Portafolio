@@ -356,6 +356,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
           <span class="send-label" data-i18n="enviar">Enviar mensaje</span>
           <svg id="contact-plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 2.5 2.8 9.6c-.7.3-.7 1.3 0 1.5l7.2 2.9 2.9 7.2c.3.7 1.3.7 1.5 0z"></path><path d="M10 14 21.5 2.5"></path></svg>
         </span>
+        <span class="send-rain" aria-hidden="true"></span>
       </button>
     </div>
     <p
@@ -518,15 +519,120 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       // El botón se encoge en un círculo que carga, dispara el avión, estalla
       // en números y vuelve a armarse cuando se cierra la confirmación.
       const sendLabel = submit.querySelector<HTMLElement>(".send-label")!;
+      const sendRain = submit.querySelector<HTMLElement>(".send-rain")!;
+      const bit = () => (Math.random() < 0.5 ? "0" : "1");
+      const rainBit = (x: number, y: number) => {
+        const digit = document.createElement("i");
+        digit.className = "send-digit";
+        digit.textContent = bit();
+        digit.style.left = `${x}px`;
+        digit.style.top = `${y}px`;
+        sendRain.append(digit);
+        return digit;
+      };
+      // Al hacer clic, cada letra se vuelve un número y cae dentro del círculo.
+      const lettersToBits = () => {
+        const text = sendLabel.firstChild;
+        const box = submit.getBoundingClientRect();
+        if (!text?.textContent || !box.width) return;
+        const zoom = box.width / submit.offsetWidth; // el hover lo agranda
+        const range = document.createRange();
+        [...text.textContent].forEach((letter, i) => {
+          if (!letter.trim()) return;
+          range.setStart(text, i);
+          range.setEnd(text, i + 1);
+          const rect = range.getBoundingClientRect();
+          const x = (rect.left + rect.width / 2 - box.left - box.width / 2) / zoom;
+          const digit = rainBit(x, 0);
+          const flicker = setInterval(() => (digit.textContent = bit()), 70);
+          const jump = 26 + Math.random() * 34;
+          const side = i % 2 ? 1 : -1;
+          digit.animate(
+            [
+              { transform: "translate(-50%, -50%) scale(0.75)", color: "#ffffff" },
+              {
+                transform: `translate(-50%, -50%) translate(${x * 0.35}px, ${side * jump}px) rotate(${side * 40}deg) scale(1.15)`,
+                color: "var(--accent-primary)",
+                offset: 0.5,
+              },
+              {
+                transform: `translate(-50%, -50%) translate(${-x}px, 0) rotate(${side * 220}deg) scale(0.2)`,
+                color: "var(--accent-primary)",
+              },
+            ],
+            {
+              duration: 620,
+              delay: i * 18,
+              easing: "cubic-bezier(0.45, 0, 0.35, 1)",
+              fill: "both",
+            },
+          ).onfinish = () => {
+            clearInterval(flicker);
+            digit.remove();
+          };
+        });
+      };
+      // Mientras envía, el círculo se sigue cargando con números de alrededor.
+      let charging: ReturnType<typeof setInterval> | undefined;
+      const chargeButton = () => {
+        clearInterval(charging);
+        charging = setInterval(() => {
+          if (!form.matches(".is-sending, .is-sent") || form.matches(".is-launched"))
+            return clearInterval(charging);
+          const angle = Math.random() * Math.PI * 2;
+          const reach = 70 + Math.random() * 45;
+          const x = Math.cos(angle) * reach;
+          const y = Math.sin(angle) * reach;
+          const digit = rainBit(x, y);
+          digit.animate(
+            [
+              { transform: "translate(-50%, -50%) scale(0.8)", opacity: 0 },
+              { opacity: 1, offset: 0.3 },
+              {
+                transform: `translate(-50%, -50%) translate(${-x}px, ${-y}px) rotate(160deg) scale(0.3)`,
+                opacity: 1,
+              },
+            ],
+            { duration: 560, easing: "cubic-bezier(0.5, 0, 0.8, 0.6)", fill: "both" },
+          ).onfinish = () => digit.remove();
+        }, 65);
+      };
+      // Al volver, el texto aparece en números y se va escribiendo.
+      const bitsToLetters = () => {
+        const text = message("enviar");
+        submit.setAttribute("aria-label", text);
+        const start = performance.now();
+        const step = () => {
+          if (form.matches(".is-sending, .is-sent")) return done();
+          const ready = Math.floor(((performance.now() - start) / 750) * text.length);
+          if (ready >= text.length) return done();
+          sendLabel.textContent = [...text]
+            .map((letter, i) => (i < ready || letter === " " ? letter : bit()))
+            .join("");
+          setTimeout(step, 55);
+        };
+        const done = () => {
+          sendLabel.textContent = message("enviar");
+          submit.removeAttribute("aria-label");
+        };
+        step();
+      };
+
       let sendingSince = 0;
       const shrinkButton = () => {
+        if (form.classList.contains("is-sending")) return;
         sendingSince = performance.now();
+        if (!calm()) {
+          lettersToBits();
+          chargeButton();
+        }
         submit.style.setProperty("--label", `${sendLabel.offsetWidth}px`);
         void submit.offsetWidth; // fija el ancho de salida de la transición
         form.classList.add("is-sending");
       };
       const growButton = () => {
-        form.classList.remove("is-sent", "is-launched");
+        form.classList.remove("is-sending", "is-sent", "is-launched");
+        if (!calm()) bitsToLetters();
         setTimeout(() => {
           if (!form.matches(".is-sending, .is-sent"))
             submit.style.removeProperty("--label");
@@ -534,7 +640,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       };
       const launchButton = async () => {
         // Un envío muy rápido deja ver el círculo antes de disparar.
-        const wait = 750 - (performance.now() - sendingSince);
+        const wait = 1150 - (performance.now() - sendingSince);
         await new Promise((resolve) => setTimeout(resolve, Math.max(0, wait)));
         await submit
           .animate(
@@ -567,7 +673,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
           { duration: 700, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "both" },
         ).onfinish = () => ring.remove();
         for (let i = 0; i < 26; i++) {
-          const digit = add("send-digit", Math.random() < 0.5 ? "0" : "1");
+          const digit = add("send-digit", bit());
           const angle = (i / 26) * Math.PI * 2 + Math.random() * 0.4;
           const distance = 60 + Math.random() * 120;
           const dx = Math.cos(angle) * distance;
@@ -833,6 +939,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       const robotToken = () => new FormData(form).get("cf-turnstile-response");
       if (!robotToken()) {
         submit.disabled = true;
+        shrinkButton();
         status.textContent = message("contact_verify");
         // Hasta 2 minutos: con internet lento Cloudflare tarda en cargar.
         const box = document.getElementById("robot-check");
@@ -853,6 +960,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
         }
         enableSubmit();
         if (!robotToken()) {
+          growButton();
           status.textContent = message("contact_verify_failed");
           (window as any).turnstile?.reset();
           return;
@@ -868,6 +976,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
         typeof token !== "string" ||
         typeof values.get("website") !== "string"
       ) {
+        growButton();
         status.textContent = message("contact_error");
         return;
       }
@@ -987,10 +1096,21 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       opacity: 0;
     }
     #contact-sent .send-ring,
-    #contact-sent .send-digit {
+    .send-digit {
       position: fixed;
       color: var(--accent-primary);
       pointer-events: none;
+    }
+    #contact-form .send-rain {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+    .send-rain .send-digit {
+      position: absolute;
     }
     #contact-sent .send-ring {
       width: 52px;
@@ -998,7 +1118,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       border: 3px solid currentColor;
       border-radius: 50%;
     }
-    #contact-sent .send-digit {
+    .send-digit {
       font: 700 18px/1 ui-monospace, Consolas, monospace;
     }
     #contact-sent {
@@ -1231,6 +1351,9 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       }
       #contact-form.is-launched button[type="submit"] {
         transition: none;
+      }
+      #contact-form:is(.is-sending, .is-sent) .send-label {
+        transition: max-width 0.45s cubic-bezier(0.6, 0, 0.2, 1) 0.12s;
       }
       #contact-form:is(.is-sending, .is-sent) button[type="submit"]::before {
         transition: opacity 0.2s 0.45s;
