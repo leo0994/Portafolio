@@ -69,11 +69,6 @@ const EXPERIENCE = [
     pointer-events: none;
   }
 
-  /* Lo que falta por descifrar en una descripción se ve apenas. */
-  .exp-pendiente {
-    opacity: 0.22;
-  }
-
   .exp-barra {
     position: relative;
     margin-left: 0.75rem;
@@ -430,19 +425,6 @@ const EXPERIENCE = [
         .join("");
     }
 
-    // En las descripciones no hay letras al azar: lo ya leído queda firme y el
-    // resto son ceros y unos tenues, para que la lectura no se interrumpa.
-    function pintarSuave(el, texto, listas) {
-      const resto = texto.slice(listas).replace(/\S/g, () => (Math.random() < 0.5 ? "0" : "1"));
-      window.pintarLetras(el, texto.slice(0, listas), texto);
-      const capa = el.querySelector(".letras");
-      if (!capa) return; // "reducir movimiento"
-      const pendiente = document.createElement("span");
-      pendiente.className = "exp-pendiente";
-      pendiente.textContent = resto;
-      capa.append(pendiente);
-    }
-
     function hackerEffect(element, finalText, duration = 1000, fps = 30) {
       if (!element || !finalText) return;
       const turno = window.fijarTexto(element, finalText);
@@ -468,9 +450,7 @@ const EXPERIENCE = [
           }
         }
 
-        if (element.classList.contains("exp-texto"))
-          pintarSuave(element, finalText, revealedCount);
-        else window.pintarLetras(element, displayText, finalText);
+        window.pintarLetras(element, displayText, finalText);
 
         if (currentFrame < totalFrames) {
           setTimeout(animate, frameInterval);
@@ -517,8 +497,7 @@ const EXPERIENCE = [
       el.dataset.finalText = valor;
       el.classList.add("scrambled");
       window.fijarTexto(el, valor);
-      if (el.classList.contains("exp-texto")) pintarSuave(el, valor, 0);
-      else window.pintarLetras(el, randomTextFromTemplate(valor), valor);
+      window.pintarLetras(el, randomTextFromTemplate(valor), valor);
     }
 
     const hitosTodos = () => document.querySelectorAll(".exp-hito");
