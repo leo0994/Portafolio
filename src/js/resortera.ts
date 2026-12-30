@@ -39,11 +39,25 @@ export function crearResortera(
   svg.setAttribute("aria-hidden", "true");
   button.prepend(svg);
   const scene = make("g", svg);
+  const glow = make("circle", scene, { class: "sling-glow" });
+  const wave = make("ellipse", scene, { class: "sling-wave" });
+  const beam = make("path", scene, { class: "sling-beam" });
+  const halo = make("path", scene, { class: "sling-halo" });
   const band = make("path", scene, { class: "sling-band" });
   const pins = [-1, 1].map(() => make("circle", scene, { class: "sling-pin" }));
-  const bits = Array.from({ length: 6 }, () =>
+  const ring = make("circle", scene, {
+    class: "sling-ring",
+    r: "27",
+    pathLength: "100",
+  });
+  const bits = Array.from({ length: 12 }, () =>
     make("text", scene, { class: "sling-bit" }),
   );
+  const sparks = Array.from({ length: 14 }, (_, i) => ({
+    node: make("path", scene, { class: "sling-spark" }),
+    angle: -Math.PI * ((i + 0.5) / 14),
+    reach: 46 + ((i * 37) % 50),
+  }));
   const plane = make("g", scene, { class: "sling-plane" });
   PLANE.forEach((d) => make("path", plane, { d }));
 
@@ -68,7 +82,9 @@ export function crearResortera(
       path = `M${-w} ${base}Q${-w * 0.3} ${y} 0 ${base + d}Q${w * 0.3} ${y} ${w} ${base}`;
     }
     band.setAttribute("d", path);
+    halo.setAttribute("d", path);
     const flat = 1 - clamp(h / half.h);
+    halo.setAttribute("opacity", String(flat * clamp(0.1 + Math.abs(d) / 70)));
     band.setAttribute("fill-opacity", h > 0.6 ? "1" : "0");
     band.setAttribute("stroke-width", String(mix(1, 3, flat)));
     band.setAttribute("stroke-opacity", String(mix(0.25, 1, flat)));
@@ -89,16 +105,53 @@ export function crearResortera(
     plane.classList.toggle("on-button", Math.abs(turn) < 20);
   };
 
-  // Ceros y unos que marcan hacia dónde va el tiro.
-  const drawAim = (t: number, power: number, base: number) => {
+  // Ceros y unos que el avión absorbe mientras se carga, y un arco que gira
+  // para que se note que sigue trabajando.
+  const drawCharge = (t: number, power: number, x: number, y: number) => {
     bits.forEach((bit, i) => {
-      const p = (t / 1100 + i / bits.length) % 1;
-      bit.setAttribute("y", String(base - 26 - p * 96));
-      bit.setAttribute("opacity", String(Math.sin(p * Math.PI) * power * 0.9));
+      const p = (t / 900 + i / bits.length) % 1;
+      // Llegan de arriba y de los lados: abajo está el texto de estado.
+      const angle = -Math.PI * (0.04 + 0.92 * ((i * 0.382) % 1)) + p * 0.7;
+      const reach = 96 * (1 - p * p) + 8;
+      bit.setAttribute("x", String(x + Math.cos(angle) * reach));
+      bit.setAttribute("y", String(y + 5 + Math.sin(angle) * reach));
+      bit.setAttribute("opacity", String(Math.sin(p * Math.PI) * power));
       if (p < 0.03 || !bit.textContent)
         bit.textContent = Math.random() < 0.5 ? "0" : "1";
     });
+    for (const node of [glow, ring]) {
+      node.setAttribute("cx", String(x));
+      node.setAttribute("cy", String(y));
+    }
+    glow.setAttribute("r", String(power * (30 + Math.sin(t / 130) * 4)));
+    ring.setAttribute("opacity", String(power * 0.9));
+    ring.setAttribute("stroke-dasharray", `${22 + 14 * Math.sin(t / 420)} 100`);
+    ring.setAttribute("stroke-dashoffset", String(-t / 9));
   };
+
+  // El tiro: una onda sobre el elástico, chispas y un rayo hacia arriba.
+  const drawBlast = (v: number) => {
+    const p = clamp(v / 520);
+    const y = -LIFT;
+    wave.setAttribute("cy", String(y));
+    wave.setAttribute("rx", String(20 + half.w * 1.25 * out(p)));
+    wave.setAttribute("ry", String(6 + 30 * out(p)));
+    wave.setAttribute("opacity", String((1 - p) ** 1.5));
+    beam.setAttribute("d", `M-7 ${y}L0 ${y - 40 - 330 * out(p * 1.6)}L7 ${y}Z`);
+    beam.setAttribute("opacity", String((1 - clamp(p * 1.4)) * 0.8));
+    for (const { node, angle, reach } of sparks) {
+      const far = reach * out(p) + 12;
+      const near = far - 16 * (1 - p);
+      const at = (r: number) =>
+        `${Math.cos(angle) * r * 1.5} ${y + Math.sin(angle) * r}`;
+      node.setAttribute("d", `M${at(near)}L${at(far)}`);
+      node.setAttribute("opacity", String(1 - p));
+    }
+  };
+  const noBlast = () =>
+    [wave, beam, ...sparks.map(({ node }) => node)].forEach((node) =>
+      node.setAttribute("opacity", "0"),
+    );
 
   const settle = () => {
     mode = "rest";
@@ -115,13 +168,9 @@ export function crearResortera(
       Math.min(6, t / 1200) + Math.sin(t / 240) * 2 + Math.sin(t / 19) * 0.7;
     pulled = power * (38 + hold);
     drawBand(half.h * (1 - squash), pulled, true, base);
-    drawPlane(
-      mix(home.x, 0, go),
-      mix(home.y, base - GRIP, go) + pulled - Math.sin(go * Math.PI) * 14,
-      -45 * go,
-      mix(20 / 24, 1.5, go),
-    );
-    drawAim(t, power, base);
+    const y = mix(home.y, base - GRIP, go) + pulled - Math.sin(go * Math.PI) * 14;
+    drawPlane(mix(home.x, 0, go), y, -45 * go, mix(20 / 24, 1.5, go));
+    drawCharge(t, power, 0, y);
   };
 
   const drawFire = (t: number) => {
@@ -130,7 +179,7 @@ export function crearResortera(
       pulled = (from + 10 * out(t / 200)) * (1 - shoot * shoot);
       drawBand(0, pulled, true, -LIFT);
       drawPlane(0, -LIFT - GRIP + pulled, -45, 1.5);
-      drawAim(t, 1 - shoot, -LIFT);
+      drawCharge(t, 1 - shoot, 0, -LIFT - GRIP + pulled);
       return;
     }
     if (shot) {
@@ -141,12 +190,13 @@ export function crearResortera(
       });
       shot = undefined;
       drawPlane(0, 0, -45, 1.5, 0);
-      drawAim(0, 0, -LIFT);
+      drawCharge(0, 0, 0, 0);
     }
     // El elástico queda vibrando.
     const v = t - 290;
     pulled = v > 1500 ? 0 : -30 * Math.exp(-v / 260) * Math.sin(v / 15);
     drawBand(0, pulled, false, -LIFT);
+    drawBlast(v);
     if (v > 1500) mode = "string";
   };
 
@@ -177,7 +227,7 @@ export function crearResortera(
       mix(1.5, 20 / 24, go),
       alpha,
     );
-    drawAim(0, 0, -LIFT);
+    drawCharge(0, 0, 0, 0);
     if (open === 1) settle();
   };
 
@@ -193,6 +243,7 @@ export function crearResortera(
     cancelAnimationFrame(frame);
     mode = next;
     from = pulled;
+    noBlast();
     since = performance.now();
     draw(since);
   };

@@ -397,7 +397,6 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       <span class="sent-time" aria-hidden="true"></span>
     </div>
     <img id="contact-sent-star" src={`${base}icons/logo-plasma-celeste.png`} alt="" width="120" height="120" />
-    <svg id="contact-sent-plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 2.5 2.8 9.6c-.7.3-.7 1.3 0 1.5l7.2 2.9 2.9 7.2c.3.7 1.3.7 1.5 0z"></path><path d="M10 14 21.5 2.5"></path></svg>
   </dialog>
 
   {contactConfigured && (
@@ -416,7 +415,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
     import { esMensajeOfensivo } from "../js/mensajeOfensivo";
     import { ondearTelefono } from "../js/ondear";
     import { crearResortera } from "../js/resortera";
-    import { crearVidrio } from "../js/vidrio";
+    import { crearEscena, prepararEscena } from "../js/escenaEnvio";
 
     (() => {
       const form = document.getElementById("contact-form");
@@ -532,16 +531,23 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       const sentBody = document.getElementById("contact-sent-body")!;
       const sentClose = document.getElementById("contact-sent-close")!;
       const formPlane = document.getElementById("contact-plane")!;
-      const flyingPlane = document.getElementById("contact-sent-plane")!;
 
       const sentTime = sentDialog.querySelector(".sent-time")!;
-      const sentStar = document.getElementById("contact-sent-star")!;
+      const sentStar = document.getElementById("contact-sent-star") as HTMLImageElement;
       const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       // El botón es una resortera que dispara el avión (ver resortera.ts).
       const sling = crearResortera(submit, form, formPlane, calm);
+      form.addEventListener(
+        "focusin",
+        () => {
+          if (!calm()) setTimeout(() => prepararEscena(sentStar), 300);
+        },
+        { once: true },
+      );
 
       // El logo cruza la pantalla, corta la tarjeta en dos y todo desaparece.
+      let scene: ReturnType<typeof crearEscena> | undefined;
       let leaving = false;
       const leave = async () => {
         if (leaving || !sentDialog.open) return;
@@ -566,6 +572,11 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
         );
         await new Promise((resolve) => setTimeout(resolve, 330));
         if (!sentDialog.open) return flight.cancel();
+        // El mismo corte de las dos mitades, un poco más largo que la tarjeta.
+        scene?.cortar(
+          { x: card.left - 40, y: card.top + card.height * 0.62 + 10 },
+          { x: card.right + 40, y: card.top + card.height * 0.38 - 10 },
+        );
 
         // Dos copias de la tarjeta, cada una con la mitad de un lado del corte.
         const falls = [
@@ -625,97 +636,89 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       sentDialog.addEventListener("close", () => {
         countdown?.cancel();
         leaving = false;
-        sentDialog
-          .querySelectorAll(".sent-half, .send-digit, .glass")
-          .forEach((piece) => piece.remove());
-        sentDialog.classList.remove("landed", "cut");
+        sentDialog.querySelectorAll(".sent-half").forEach((piece) => piece.remove());
+        scene?.quitar();
+        scene = undefined;
+        sentDialog.classList.remove("landed", "sealed", "cut");
         sling.volver();
         submit.focus({ preventScroll: true });
       });
 
-      // El avión deja una estela de ceros y unos.
-      const trail = () => {
-        const spot = flyingPlane.getBoundingClientRect();
-        const digit = document.createElement("i");
-        digit.className = "send-digit";
-        digit.textContent = Math.random() < 0.5 ? "0" : "1";
-        digit.style.left = `${spot.left + spot.width / 2}px`;
-        digit.style.top = `${spot.top + spot.height / 2}px`;
-        flyingPlane.before(digit);
-        const drift = Math.random() * 30 - 15;
-        digit.animate(
-          [
-            { transform: "translate(-50%, -50%)", opacity: 0.9 },
-            {
-              transform: `translate(-50%, -50%) translate(${drift}px, 46px) rotate(${drift * 4}deg) scale(0.5)`,
-              opacity: 0,
-            },
-          ],
-          { duration: 750, easing: "ease-out", fill: "forwards" },
-        ).onfinish = () => digit.remove();
+      // El nombre se descifra de izquierda a derecha, como los títulos de la web.
+      const decode = (text: string) => {
+        const { fijarTexto, pintarLetras, soltarTexto } = window as any;
+        const chars =
+          "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%&*";
+        const turn = fijarTexto(sentTitle, text);
+        const start = performance.now();
+        const draw = (now: number) => {
+          if ((sentTitle as any).turno !== turn) return;
+          const done = Math.floor((Math.max(0, now - start) / 850) * text.length);
+          if (done >= text.length || !sentDialog.open) {
+            sentTitle.textContent = text;
+            soltarTexto(sentTitle);
+            return;
+          }
+          const noise = [...text.slice(done)].map((char) =>
+            char === " " ? char : chars[Math.floor(Math.random() * chars.length)],
+          );
+          pintarLetras(sentTitle, text.slice(0, done) + noise.join(""), text);
+          requestAnimationFrame(draw);
+        };
+        requestAnimationFrame(draw);
       };
 
+      // Puntos sobre el círculo y el check de la tarjeta, en orden de trazo.
+      const checkPoints = (box: DOMRect) =>
+        [
+          ...sentDialog.querySelectorAll<SVGGeometryElement>(".sent-check > *"),
+        ].flatMap((shape, i) => {
+          const count = i ? 11 : 26;
+          const step = shape.getTotalLength() / (i ? count - 1 : count);
+          return Array.from({ length: count }, (_, k) => {
+            const { x, y } = shape.getPointAtLength(step * k);
+            return {
+              x: box.left + (x / 96) * box.width,
+              y: box.top + (y / 96) * box.height,
+            };
+          });
+        });
+
       // La resortera dispara el avión, que rompe un vidrio con el logo y deja
-      // ver la confirmación que estaba detrás.
+      // ver la confirmación que estaba detrás (ver escenaEnvio.ts).
       const celebrate = async (nombre: string, email: string) => {
         const from = calm() ? undefined : await sling.disparar();
-        sentTitle.textContent = message("contact_sent_title", { nombre });
+        const title = message("contact_sent_title", { nombre });
+        sentTitle.textContent = title;
         sentBody.textContent = message("contact_sent_body", { email });
         sentClose.textContent = message("contact_sent_close");
         sentDialog.showModal();
 
         if (from) {
-          const card = sentCard.getBoundingClientRect();
-          const to = sentStage.getBoundingClientRect();
-          const x1 = to.left + to.width / 2;
-          const y1 = to.top + to.height / 2;
-          const glass = crearVidrio(
-            sentDialog,
-            card,
-            [x1 - card.left, y1 - card.top],
-            (sentStar as HTMLImageElement).src,
-          );
-          // Sale recto hacia arriba, da la vuelta y cae de frente al vidrio.
-          const p1 = { x: from.x, y: from.y - 300 };
-          const p2 = {
-            x: Math.min(innerWidth + 40, x1 + 380),
-            y: Math.max(-60, y1 - 330),
+          const stage = sentStage.getBoundingClientRect();
+          const target = {
+            x: stage.left + stage.width / 2,
+            y: stage.top + stage.height / 2,
           };
-          const steps = 36;
-          const frames = Array.from({ length: steps + 1 }, (_, i) => {
-            const t = i / steps;
-            const u = 1 - t;
-            const at = (a: number, b: number, c: number, d: number) =>
-              u ** 3 * a + 3 * u * u * t * b + 3 * u * t * t * c + t ** 3 * d;
-            const slope = (a: number, b: number, c: number, d: number) =>
-              u * u * (b - a) + 2 * u * t * (c - b) + t * t * (d - c);
-            const x = at(from.x, p1.x, p2.x, x1);
-            const y = at(from.y, p1.y, p2.y, y1);
-            // El dibujo del avión apunta 45° hacia arriba a la derecha.
-            const angle =
-              Math.atan2(
-                slope(from.y, p1.y, p2.y, y1),
-                slope(from.x, p1.x, p2.x, x1),
-              ) +
-              Math.PI / 4;
-            const scale = 1.8 + Math.sin(t * Math.PI) * 1.2;
-            return {
-              transform: `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${angle}rad) scale(${scale})`,
-              opacity: 1,
-            };
-          });
-          const tracing = setInterval(trail, 38);
-          await flyingPlane
-            .animate(frames, {
-              duration: 900,
-              easing: "cubic-bezier(0.3, 0.35, 0.75, 0.75)",
-            })
-            .finished.catch(() => {});
-          clearInterval(tracing);
-          if (!sentDialog.open || leaving) return;
-          glass.romper();
+          const mine = (scene = crearEscena(sentDialog, sentStar));
+          // Si la cierran a medio camino, no sigue.
+          const over = () => scene !== mine || leaving;
+          await mine.volar(from, sentCard.getBoundingClientRect(), target);
+          if (over()) return;
+          await mine.golpear();
+          if (over()) return;
+          mine.lienzo.animate(
+            [[0, 0], [-7, 5], [6, -4], [-4, -3], [2, 2], [0, 0]].map(([x, y]) => ({
+              transform: `translate(${x}px, ${y}px)`,
+            })),
+            { duration: 320, easing: "ease-out" },
+          );
+          sentDialog.classList.add("landed");
+          decode(title);
+          await mine.armar(checkPoints(stage), target);
+          if (over()) return;
         }
-        sentDialog.classList.add("landed");
+        sentDialog.classList.add("landed", "sealed");
         startCountdown();
       };
 
@@ -900,8 +903,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       text-decoration: underline;
       text-underline-offset: 3px;
     }
-    #contact-plane,
-    #contact-sent-plane {
+    #contact-plane {
       width: 20px;
       height: 20px;
       fill: none;
@@ -927,7 +929,25 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       stroke: var(--accent-primary);
       stroke-linecap: round;
     }
+    .sling-halo,
+    .sling-ring,
+    .sling-wave,
+    .sling-spark {
+      fill: none;
+      stroke: var(--accent-primary);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+    }
+    .sling-halo {
+      stroke-width: 12;
+      stroke-opacity: 0.35;
+    }
+    .sling-glow {
+      fill: var(--accent-primary);
+      fill-opacity: 0.16;
+    }
     .sling-pin,
+    .sling-beam,
     .sling-bit {
       fill: var(--accent-primary);
     }
@@ -958,6 +978,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       border-color: transparent !important;
       background: transparent !important;
       box-shadow: none !important;
+      outline: none;
       pointer-events: none;
       transition: transform 0.3s;
     }
@@ -970,42 +991,13 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
     #contact-form.is-sling:not(.is-sling-text) .send-label {
       opacity: 0;
     }
-    #contact-sent .send-digit {
+    .sent-scene {
       position: fixed;
-      color: var(--accent-primary);
-      font: 700 18px/1 ui-monospace, Consolas, monospace;
+      top: 0;
+      left: 0;
+      z-index: 1;
+      max-width: none;
       pointer-events: none;
-    }
-    .glass {
-      position: fixed;
-      pointer-events: none;
-      perspective: 900px;
-    }
-    .glass-pane {
-      position: absolute;
-      inset: 0;
-      border: 1px solid rgba(186, 230, 253, 0.55);
-      border-radius: 16px;
-      background:
-        var(--logo) calc(var(--x) - 60px) calc(var(--y) - 60px) / 120px no-repeat,
-        linear-gradient(
-          115deg,
-          rgba(255, 255, 255, 0.05) 22%,
-          rgba(255, 255, 255, 0.28) 34%,
-          rgba(255, 255, 255, 0.07) 46%,
-          rgba(255, 255, 255, 0.2) 62%,
-          rgba(255, 255, 255, 0.04) 74%
-        ),
-        rgba(56, 152, 210, 0.3);
-    }
-    .glass-cracks {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      fill: none;
-      stroke: #ffffff;
-      stroke-width: 1.5;
     }
     #contact-sent {
       width: 100%;
@@ -1147,7 +1139,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       stroke-dashoffset: 1;
       opacity: 0;
     }
-    #contact-sent.landed .sent-check > * {
+    #contact-sent.sealed .sent-check > * {
       stroke-dashoffset: 0;
       opacity: 1;
     }
@@ -1157,14 +1149,6 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       border: 2px solid var(--accent-primary);
       border-radius: 50%;
       opacity: 0;
-      pointer-events: none;
-    }
-    #contact-sent-plane {
-      position: fixed;
-      top: 0;
-      left: 0;
-      opacity: 0;
-      color: var(--accent-primary);
       pointer-events: none;
     }
     #contact-sent #contact-sent-title {
@@ -1227,18 +1211,28 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
         animation: robot-text 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
       }
       #contact-sent.landed .sent-card:not(.sent-half) {
-        animation: sent-card-in 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+        animation: sent-card-in 0.9s cubic-bezier(0.16, 1, 0.3, 1);
       }
-      #contact-sent.landed .sent-check > circle {
+      /* El texto y el botón llegan uno tras otro, después del golpe. */
+      #contact-sent.landed .sent-card:not(.sent-half) > :is(p, button) {
+        animation: sent-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.45s backwards;
+      }
+      #contact-sent.landed .sent-card:not(.sent-half) > button {
+        animation-delay: 0.6s;
+      }
+      #contact-sent.sealed .sent-check {
+        animation: sent-pop 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      #contact-sent.sealed .sent-check > circle {
         transition: stroke-dashoffset 0.6s cubic-bezier(0.16, 1, 0.3, 1);
       }
-      #contact-sent.landed .sent-check > path {
+      #contact-sent.sealed .sent-check > path {
         transition: stroke-dashoffset 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.25s;
       }
-      #contact-sent.landed .sent-ring {
+      #contact-sent.sealed .sent-ring {
         animation: sent-ring 1s cubic-bezier(0.16, 1, 0.3, 1);
       }
-      #contact-sent.landed .sent-ring + .sent-ring {
+      #contact-sent.sealed .sent-ring + .sent-ring {
         animation-delay: 0.15s;
       }
     }
@@ -1284,7 +1278,25 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
     @keyframes sent-card-in {
       from {
         opacity: 0;
-        transform: translateY(24px) scale(0.96);
+        transform: perspective(900px) translateZ(-160px) rotateX(-14deg);
+      }
+      45% {
+        opacity: 1;
+        transform: perspective(900px) translateZ(8px) rotateX(3deg);
+      }
+      to {
+        transform: perspective(900px);
+      }
+    }
+    @keyframes sent-rise {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+    }
+    @keyframes sent-pop {
+      35% {
+        transform: scale(1.14);
       }
     }
     @keyframes sent-ring {
