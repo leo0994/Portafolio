@@ -360,6 +360,8 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
           caja.classList.add("cerrado");
           const abrir = () => {
             caja.classList.remove("cerrado");
+            caja.classList.add("abierto");
+            window.rafagaAviso?.(caja);
             for (const tipo of ["focusin", "input", "click"])
               form.removeEventListener(tipo, alUsar);
           };
@@ -440,6 +442,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
     import "intl-tel-input/styles";
     import { esMensajeOfensivo } from "../js/mensajeOfensivo";
     import { ondearTelefono } from "../js/ondear";
+    import { rafagaAviso } from "../js/rafagaAviso";
     import { crearResortera } from "../js/resortera";
     import { crearEscena, prepararEscena } from "../js/escenaEnvio";
 
@@ -447,6 +450,8 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       const form = document.getElementById("contact-form");
       const status = document.getElementById("contact-status");
       const submit = form?.querySelector('button[type="submit"]');
+
+      Object.assign(window, { rafagaAviso });
 
       const phoneInput = document.getElementById("contact-phone");
 
@@ -907,27 +912,39 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       line-height: 1.55;
     }
     .permiso__aviso {
+      position: relative;
       display: grid;
       grid-template-rows: 1fr;
+      width: 100%;
       transition:
-        grid-template-rows 0.45s cubic-bezier(0.2, 0.8, 0.3, 1),
-        margin 0.45s cubic-bezier(0.2, 0.8, 0.3, 1);
+        grid-template-rows 0.3s cubic-bezier(0.2, 0.8, 0.3, 1),
+        margin 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
     }
     .permiso__aviso > p {
       overflow: hidden;
       min-height: 0;
-      transition:
-        opacity 0.4s ease 0.12s,
-        translate 0.45s cubic-bezier(0.2, 0.8, 0.3, 1),
-        visibility 0s;
+    }
+    /* Primero los números (rafagaAviso.ts); el texto sale cuando estallan. */
+    .permiso__aviso.abierto > p {
+      animation: aviso-pum 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) 0.6s backwards;
+    }
+    @keyframes aviso-pum {
+      from {
+        opacity: 0;
+        scale: 0.94;
+      }
+    }
+    .permiso__rafaga {
+      position: absolute;
+      z-index: 1;
+      max-width: none;
+      pointer-events: none;
     }
     .permiso__aviso.cerrado {
       grid-template-rows: 0fr;
       margin-bottom: -0.75rem; /* quita también el espacio de la fila */
     }
     .permiso__aviso.cerrado > p {
-      opacity: 0;
-      translate: 0 -8px;
       visibility: hidden;
     }
     .permiso__acepto {
