@@ -348,7 +348,33 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
 
     <!-- Ley 8968 (Costa Rica), artículo 5: avisar antes y pedir permiso. -->
     <div class="permiso">
-      <p id="aviso-datos" data-i18n="contact_privacy_notice">{t("contact_privacy_notice")}</p>
+      <div class="permiso__aviso" id="aviso-caja">
+        <p id="aviso-datos" data-i18n="contact_privacy_notice">{t("contact_privacy_notice")}</p>
+      </div>
+      <script is:inline>
+        // El aviso se abre al tocar o escribir en un campo. Sin JavaScript queda
+        // siempre a la vista.
+        (function () {
+          const caja = document.getElementById("aviso-caja");
+          const form = caja.closest("form");
+          caja.classList.add("cerrado");
+          const abrir = () => {
+            caja.classList.remove("cerrado");
+            for (const tipo of ["focusin", "input", "click"])
+              form.removeEventListener(tipo, alUsar);
+          };
+          // En la casilla y el botón se espera al clic completo: si se movieran
+          // al presionar, el clic caería en otro lado.
+          const alUsar = (evento) => {
+            const quieto = evento.target.closest(
+              ".permiso, button[type='submit']",
+            );
+            if (evento.type !== "focusin" || !quieto) abrir();
+          };
+          for (const tipo of ["focusin", "input", "click"])
+            form.addEventListener(tipo, alUsar);
+        })();
+      </script>
       <label class="permiso__acepto">
         <input
           type="checkbox"
@@ -913,6 +939,30 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       color: var(--text-secondary);
       font-size: 0.9rem;
       line-height: 1.55;
+    }
+    .permiso__aviso {
+      display: grid;
+      grid-template-rows: 1fr;
+      transition:
+        grid-template-rows 0.45s cubic-bezier(0.2, 0.8, 0.3, 1),
+        margin 0.45s cubic-bezier(0.2, 0.8, 0.3, 1);
+    }
+    .permiso__aviso > p {
+      overflow: hidden;
+      min-height: 0;
+      transition:
+        opacity 0.4s ease 0.12s,
+        translate 0.45s cubic-bezier(0.2, 0.8, 0.3, 1),
+        visibility 0s;
+    }
+    .permiso__aviso.cerrado {
+      grid-template-rows: 0fr;
+      margin-bottom: -0.75rem; /* quita también el espacio de la fila */
+    }
+    .permiso__aviso.cerrado > p {
+      opacity: 0;
+      translate: 0 -8px;
+      visibility: hidden;
     }
     .permiso__acepto {
       display: flex;
