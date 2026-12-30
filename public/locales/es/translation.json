@@ -1,4 +1,8 @@
 {
+  "privacidad": "Política de privacidad",
+  "privacidad_leer": "Leer la política de privacidad",
+  "contact_privacy_notice": "Uso tu nombre, correo, teléfono y mensaje solo para responderte. Todos los datos son necesarios: sin ellos el mensaje no se envía. Me llegan por correo, a través de Cloudflare y Google, y puedes pedirme verlos, corregirlos o borrarlos.",
+  "contact_consent": "Acepto que Leo Barrantes use mis datos para responderme.",
   "inicio": "Inicio",
   "experiencia": "Experiencia",
   "proyectos": "Proyectos",

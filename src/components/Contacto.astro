@@ -346,6 +346,21 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       })();
     </script>
 
+    <!-- Ley 8968 (Costa Rica), artículo 5: avisar antes y pedir permiso. -->
+    <div class="permiso">
+      <p id="aviso-datos" data-i18n="contact_privacy_notice">{t("contact_privacy_notice")}</p>
+      <label class="permiso__acepto">
+        <input
+          type="checkbox"
+          id="contact-consent"
+          required
+          aria-describedby="aviso-datos"
+        />
+        <span data-i18n="contact_consent">{t("contact_consent")}</span>
+      </label>
+      <a href="/privacidad/" target="_blank" rel="noopener" data-privacidad data-i18n="privacidad_leer">{t("privacidad_leer")}</a>
+    </div>
+
     <div class="flex justify-center">
       <button
         type="submit"
@@ -854,6 +869,37 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
     })();
   </script>
   <style is:global>
+    .permiso {
+      display: grid;
+      gap: 0.75rem;
+      justify-items: start;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+    .permiso__acepto {
+      display: flex;
+      gap: 0.65rem;
+      align-items: flex-start;
+      padding-block: 0.25rem;
+      color: var(--text-primary);
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .permiso__acepto input {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      accent-color: var(--accent-primary);
+      cursor: pointer;
+    }
+    .permiso a {
+      color: var(--accent-primary);
+      font-size: 0.9rem;
+      line-height: 24px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
     #contact-plane,
     #contact-sent-plane {
       width: 20px;

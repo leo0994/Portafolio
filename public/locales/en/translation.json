@@ -1,4 +1,8 @@
     {
+    "privacidad": "Privacy policy",
+    "privacidad_leer": "Read the privacy policy",
+    "contact_privacy_notice": "I use your name, email, phone and message only to reply to you. All of them are needed: without them the message is not sent. They reach me by email, through Cloudflare and Google, and you can ask me to show, correct or delete them.",
+    "contact_consent": "I agree that Leo Barrantes may use my data to reply to me.",
     "inicio": "Home",
     "experiencia": "Experience",
     "proyectos": "Projects",

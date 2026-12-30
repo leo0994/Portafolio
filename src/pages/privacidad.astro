@@ -1,0 +1,47 @@
+---
+import Legal from "../layouts/Legal.astro";
+import { CF_ANALYTICS_TOKEN } from "../analitica";
+const linkedin = "https://www.linkedin.com/in/leo-barrantes-928aa122a";
+---
+
+<Legal
+  lang="es"
+  title="Política de privacidad"
+  description="Qué datos usa leobarrantes.dev, para qué, quién los recibe y cómo pedir que se borren."
+  fecha="30 de diciembre de 2026"
+>
+  <h2>Quién es responsable</h2>
+  <p>Leo Barrantes, desarrollador, San José, Costa Rica. Este es mi portafolio personal, y yo respondo por los datos que me envías.</p>
+
+  <h2>Qué datos recibo y para qué</h2>
+  <p>Solo los que escribes en el formulario de contacto: <strong>nombre, apellido, correo, teléfono (con su país) y mensaje</strong>. Los uso para leer tu mensaje y responderte. No los vendo, no los publico y no los uso para enviarte publicidad.</p>
+  <p>Todos los campos son obligatorios. Si prefieres no darlos, el formulario no se envía, pero puedes escribirme por <a href={linkedin}>LinkedIn</a>.</p>
+
+  <h2>Tu permiso</h2>
+  <p>El formulario solo se envía si marcas la casilla de aceptación. Puedes retirar tu permiso cuando quieras. Eso no afecta lo que ya se hizo con él antes.</p>
+
+  <h2>Quién más interviene</h2>
+  <p>Estos servicios procesan datos para que la página funcione. Sus servidores pueden estar fuera de Costa Rica.</p>
+  <ul>
+    <li><strong>GitHub Pages</strong> aloja la página y recibe tu dirección IP al visitarla. <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">Privacidad de GitHub</a>.</li>
+    <li><strong>Cloudflare Turnstile</strong> comprueba que no eres un robot. Carga al abrir la página de inicio y usa tu dirección IP y señales de tu navegador. <a href="https://www.cloudflare.com/turnstile-privacy-policy/">Privacidad de Turnstile</a>.</li>
+    <li><strong>Cloudflare Workers</strong> recibe el formulario, lo revisa y rechaza de forma automática los mensajes ofensivos. <a href="https://www.cloudflare.com/privacypolicy/">Privacidad de Cloudflare</a>.</li>
+    <li><strong>Google Apps Script</strong> me entrega el mensaje por correo. <a href="https://policies.google.com/privacy?hl=es">Privacidad de Google</a>.</li>
+    {CF_ANALYTICS_TOKEN && (
+      <li><strong>Cloudflare Web Analytics</strong> cuenta las visitas y mide la velocidad de la página, sin cookies. <a href="https://www.cloudflare.com/web-analytics/">Más información</a>.</li>
+    )}
+  </ul>
+
+  <h2>Cuánto tiempo los guardo</h2>
+  <p>Tu mensaje queda en mi correo mientras haga falta para responderte y darle seguimiento. La página no tiene una base de datos aparte con los mensajes.</p>
+
+  <h2>Cookies</h2>
+  <p>Esta página no usa cookies de publicidad ni de seguimiento. Tu navegador recuerda dos preferencias, el idioma y el tema claro u oscuro. Se quedan en tu dispositivo y no me llegan.</p>
+
+  <h2>Tus derechos</h2>
+  <p>Según la Ley 8968 de Costa Rica, puedes pedirme ver tus datos, corregirlos o borrarlos, y retirar tu permiso. Escríbeme por el <a href="/#contacto">formulario</a> con el mismo correo que usaste, para saber cuáles son tus datos, o por <a href={linkedin}>LinkedIn</a>.</p>
+  <p>Si crees que no los traté bien, también puedes acudir a la Agencia de Protección de Datos de los Habitantes (Prodhab).</p>
+
+  <h2>Cambios</h2>
+  <p>Si la página empieza a usar los datos de otra forma, actualizaré este texto y su fecha.</p>
+</Legal>

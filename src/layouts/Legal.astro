@@ -1,0 +1,131 @@
+---
+// Página de texto sencilla (política de privacidad), sin las animaciones del inicio.
+import "@fontsource/inter/300.css";
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/600.css";
+// Como texto: si esta página comparte los archivos de estilos con el inicio, el
+// build los separa, cambia su orden y altera colores del inicio.
+import temas from "../styles/themes.css?raw";
+import Analitica from "../components/Analitica.astro";
+
+interface Props {
+  lang: "es" | "en";
+  title: string;
+  description: string;
+  fecha: string;
+}
+const { lang, title, description, fecha } = Astro.props;
+const es = lang === "es";
+const rutaEs = new URL("/privacidad/", Astro.site).href;
+const rutaEn = new URL("/en/privacy/", Astro.site).href;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title} | Leo Barrantes</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/png" href="/icons/logo-plasma-celeste.png" />
+    <link rel="canonical" href={es ? rutaEs : rutaEn} />
+    <link rel="alternate" hreflang="es" href={rutaEs} />
+    <link rel="alternate" hreflang="en" href={rutaEn} />
+    <link rel="alternate" hreflang="x-default" href={rutaEs} />
+    <style is:inline set:html={temas}></style>
+    <Analitica />
+    <script is:inline>
+      document.documentElement.dataset.theme =
+        localStorage.getItem("portfolio-theme") === "light" ? "light" : "dark";
+    </script>
+  </head>
+  <body>
+    <main class="legal">
+      <nav class="legal__nav" aria-label={es ? "Principal" : "Main"}>
+        <a href="/">{es ? "← Volver al portafolio" : "← Back to the portfolio"}</a>
+        <a
+          href={es ? "/en/privacy/" : "/privacidad/"}
+          lang={es ? "en" : "es"}
+          hreflang={es ? "en" : "es"}>{es ? "English" : "Español"}</a
+        >
+      </nav>
+      <article class="cajon">
+        <h1>{title}</h1>
+        <p class="legal__fecha">
+          {es ? "Última actualización:" : "Last updated:"}
+          {fecha}
+        </p>
+        <slot />
+      </article>
+    </main>
+  </body>
+</html>
+
+<style>
+  *,
+  :global(.legal *) {
+    box-sizing: border-box;
+    margin: 0;
+    font-family: "Inter", sans-serif;
+  }
+  body {
+    min-height: 100vh;
+    color: var(--text-primary);
+    font-weight: 300;
+  }
+  :global(:focus-visible) {
+    outline: 3px solid var(--accent-primary);
+    outline-offset: 3px;
+  }
+  .legal {
+    max-width: 896px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+    line-height: 1.7;
+  }
+  .legal__nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .legal :global(a) {
+    color: var(--accent-primary);
+    font-size: 1rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  h1 {
+    font-size: clamp(1.8rem, 5vw, 2.4rem);
+    font-weight: 400;
+    line-height: 1.2;
+  }
+  .legal__fecha {
+    margin-top: 0.5rem;
+  }
+  .legal :global(h2) {
+    margin: 2rem 0 0.5rem;
+    font-size: 1.3rem;
+    font-weight: 600;
+  }
+  .legal :global(p),
+  .legal :global(li) {
+    color: var(--text-secondary);
+  }
+  .legal :global(p + p) {
+    margin-top: 0.75rem;
+  }
+  .legal :global(ul) {
+    margin-top: 0.5rem;
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+  .legal :global(li + li) {
+    margin-top: 0.4rem;
+  }
+  .legal :global(strong) {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+</style>

@@ -1,0 +1,47 @@
+---
+import Legal from "../../layouts/Legal.astro";
+import { CF_ANALYTICS_TOKEN } from "../../analitica";
+const linkedin = "https://www.linkedin.com/in/leo-barrantes-928aa122a";
+---
+
+<Legal
+  lang="en"
+  title="Privacy policy"
+  description="What data leobarrantes.dev uses, why, who receives it and how to ask for it to be deleted."
+  fecha="December 30, 2026"
+>
+  <h2>Who is responsible</h2>
+  <p>Leo Barrantes, developer, San José, Costa Rica. This is my personal portfolio, and I am responsible for the data you send me.</p>
+
+  <h2>What data I receive and why</h2>
+  <p>Only what you type in the contact form: <strong>first name, last name, email, phone (with its country) and message</strong>. I use it to read your message and reply. I do not sell it, publish it or use it to send you advertising.</p>
+  <p>All fields are required. If you prefer not to share them, the form is not sent, but you can write to me on <a href={linkedin}>LinkedIn</a>.</p>
+
+  <h2>Your consent</h2>
+  <p>The form is only sent if you tick the consent box. You can withdraw your consent at any time. That does not affect what was already done with it before.</p>
+
+  <h2>Who else is involved</h2>
+  <p>These services process data so the site can work. Their servers may be outside Costa Rica.</p>
+  <ul>
+    <li><strong>GitHub Pages</strong> hosts the site and receives your IP address when you visit. <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy</a>.</li>
+    <li><strong>Cloudflare Turnstile</strong> checks that you are not a robot. It loads when you open the home page and uses your IP address and signals from your browser. <a href="https://www.cloudflare.com/turnstile-privacy-policy/">Turnstile privacy</a>.</li>
+    <li><strong>Cloudflare Workers</strong> receives the form, checks it and automatically rejects offensive messages. <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare privacy</a>.</li>
+    <li><strong>Google Apps Script</strong> delivers the message to me by email. <a href="https://policies.google.com/privacy?hl=en">Google privacy</a>.</li>
+    {CF_ANALYTICS_TOKEN && (
+      <li><strong>Cloudflare Web Analytics</strong> counts visits and measures page speed, without cookies. <a href="https://www.cloudflare.com/web-analytics/">Learn more</a>.</li>
+    )}
+  </ul>
+
+  <h2>How long I keep it</h2>
+  <p>Your message stays in my email for as long as it is needed to reply and follow up. The site has no separate database of messages.</p>
+
+  <h2>Cookies</h2>
+  <p>This site uses no advertising or tracking cookies. Your browser remembers two preferences, the language and the light or dark theme. They stay on your device and do not reach me.</p>
+
+  <h2>Your rights</h2>
+  <p>Under Costa Rica’s Law 8968, you can ask me to show you your data, correct it or delete it, and you can withdraw your consent. Write to me through the <a href="/#contacto">form</a> with the same email you used, so I can tell which data is yours, or on <a href={linkedin}>LinkedIn</a>.</p>
+  <p>If you think I did not handle it properly, you can also contact the Costa Rican data protection agency (Prodhab).</p>
+
+  <h2>Changes</h2>
+  <p>If the site starts using data in a different way, I will update this text and its date.</p>
+</Legal>

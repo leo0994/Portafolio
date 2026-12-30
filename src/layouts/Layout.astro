@@ -13,6 +13,7 @@ import "@fontsource/inter/700.css";
 import "@fontsource/inter/800.css";
 import Footer from "../components/Footer.astro";
 import Fondo from "../components/Fondo.astro";
+import Analitica from "../components/Analitica.astro";
 
 const { description, title } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -35,9 +36,6 @@ const person = {
   ],
 };
 const base = import.meta.env.BASE_URL;
-
-// ID de medición de Google Analytics 4 (Admin > Flujos de datos > Web)
-const GA_ID = "G-6HNZ11KV86";
 ---
 
 <!doctype html>
@@ -77,20 +75,7 @@ const GA_ID = "G-6HNZ11KV86";
       set:html={JSON.stringify(person)}
     />
 
-    <!-- Google Analytics 4 -->
-    <script
-      is:inline
-      async
-      src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}></script>
-    <script is:inline define:vars={{ GA_ID }}>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      window.gtag = gtag;
-      gtag("js", new Date());
-      gtag("config", GA_ID);
-    </script>
+    <Analitica />
 
     <!-- Script de temas (debe cargar antes que el body para evitar flash) -->
     <script is:inline>
@@ -280,6 +265,12 @@ const GA_ID = "G-6HNZ11KV86";
         .forEach((el) =>
           el.setAttribute("aria-label", i18next.t(el.dataset.i18nAria!)),
         );
+      document
+        .querySelectorAll<HTMLAnchorElement>("a[data-privacidad]")
+        .forEach((enlace) => {
+          enlace.href =
+            i18next.language === "es" ? "/privacidad/" : "/en/privacy/";
+        });
       botones.forEach((boton) => {
         boton.innerText = i18next.language === "es" ? "EN" : "ES";
       });

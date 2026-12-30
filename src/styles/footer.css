@@ -245,3 +245,13 @@
     text-shadow: 0 0 14px rgba(18, 167, 245, 0.5);
   }
 }
+
+.pie__privacidad {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--accent-primary);
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

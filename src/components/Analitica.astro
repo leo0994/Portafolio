@@ -1,0 +1,14 @@
+---
+import { CF_ANALYTICS_TOKEN } from "../analitica";
+---
+
+{
+  CF_ANALYTICS_TOKEN && (
+    <script
+      is:inline
+      defer
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon={JSON.stringify({ token: CF_ANALYTICS_TOKEN })}
+    />
+  )
+}
