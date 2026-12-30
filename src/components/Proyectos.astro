@@ -56,6 +56,7 @@ const projects: Project[] = [
     descriptionKey: "proyecto1_descripcion",
     tech: ["Angular", "TypeScript", "Spring Boot", "Stockfish API"],
     images: [`${base}imagen/mentana.jpg`],
+    imageClass: "foto-mentana",
     links: [
       {
         labelKey: "ver_frontend",
@@ -349,6 +350,21 @@ const textosEs = Object.fromEntries(
 
 <!-- Global: los enlaces al código los crea el script de abajo. -->
 <style is:global>
+  /* La captura se ve entera; el fondo continúa su franja azul y su degradado a los lados. */
+  [data-proyecto-fotos] img.foto-mentana {
+    object-fit: contain;
+    background: linear-gradient(#0e47a1 9.9%, #fff 9.9%, #fdfdfd 43%, #e9eff7 60%, #d7e0ef 71.5%, #c1d0e7 83.5%, #a1b8da);
+  }
+
+  /* En celular la caja toma la proporción de la captura, sin pasar del alto normal. */
+  @media (max-width: 639px) {
+    [data-proyecto-fotos] > :has(> img.foto-mentana) {
+      height: auto;
+      max-height: 18rem;
+      aspect-ratio: 962 / 839;
+    }
+  }
+
   .proyecto-acciones {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr));
