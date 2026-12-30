@@ -272,8 +272,8 @@ export function crearResortera(
     },
     /** Dispara y devuelve el punto de la pantalla donde el avión se suelta. */
     async disparar() {
-      // Un envío muy rápido deja ver la tensión antes del tiro.
-      const wait = 1150 - (performance.now() - since);
+      // Un envío muy rápido deja leer "Enviando..." antes del tiro.
+      const wait = 2000 - (performance.now() - since);
       await new Promise((resolve) => setTimeout(resolve, Math.max(0, wait)));
       return new Promise<{ x: number; y: number }>((resolve) => {
         shot = resolve;

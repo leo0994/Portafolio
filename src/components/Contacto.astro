@@ -379,6 +379,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       role="status"
       aria-live="polite"
       aria-atomic="true"></p>
+    <span class="fila-bits" id="contact-progress" aria-hidden="true"></span>
   </form>
 
   <dialog id="contact-sent" aria-labelledby="contact-sent-title" aria-describedby="contact-sent-body">
@@ -392,9 +393,9 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
         </svg>
       </div>
       <h3 id="contact-sent-title"></h3>
-      <p id="contact-sent-body"></p>
+      <p class="sent-body"><span id="contact-sent-body" class="lectura"></span></p>
       <button type="button" id="contact-sent-close" autofocus></button>
-      <span class="sent-time" aria-hidden="true"></span>
+      <span class="fila-bits sent-time" aria-hidden="true"></span>
     </div>
     <img id="contact-sent-star" src={`${base}icons/logo-plasma-celeste.png`} alt="" width="120" height="120" />
   </dialog>
@@ -415,6 +416,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
     import { esMensajeOfensivo } from "../js/mensajeOfensivo";
     import { ondearTelefono } from "../js/ondear";
     import { crearResortera } from "../js/resortera";
+    import { crearFila, estampar } from "../js/filaBits";
     import { crearEscena, prepararEscena } from "../js/escenaEnvio";
 
     (() => {
@@ -497,7 +499,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       // Marca el campo con el error y lleva el foco a él; el lector de pantalla
       // lee el aviso junto con el campo.
       const fail = (field: HTMLElement, key: string) => {
-        status.textContent = message(key);
+        say(message(key));
         field.setAttribute("aria-invalid", "true");
         field.setAttribute("aria-describedby", "contact-status");
         field.focus();
@@ -532,12 +534,44 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       const sentClose = document.getElementById("contact-sent-close")!;
       const formPlane = document.getElementById("contact-plane")!;
 
-      const sentTime = sentDialog.querySelector(".sent-time")!;
+      const sentTime = sentDialog.querySelector<HTMLElement>(".sent-time")!;
       const sentStar = document.getElementById("contact-sent-star") as HTMLImageElement;
       const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       // El botón es una resortera que dispara el avión (ver resortera.ts).
       const sling = crearResortera(submit, form, formPlane, calm);
+
+      // Mientras algo carga, un brillo recorre las letras como si se leyeran y
+      // el logo va y viene sobre una fila de ceros y unos.
+      const loading = crearFila(
+        document.getElementById("contact-progress")!,
+        sentStar.src,
+      );
+      const say = (text: string, busy = false) => {
+        const line = document.createElement("span");
+        line.textContent = text;
+        line.classList.toggle("lectura", busy);
+        status.replaceChildren(...(text ? [line] : []));
+        if (busy && !calm()) loading.cargar();
+        else loading.parar();
+      };
+
+      // El clic deja el logo estampado donde se tocó; con el teclado, al centro.
+      let tap: { x: number; y: number } | undefined;
+      submit.addEventListener("click", ({ detail, clientX, clientY }) => {
+        tap = detail ? { x: clientX, y: clientY } : undefined;
+      });
+      const pull = () => {
+        if (!calm() && !form.classList.contains("is-sling")) {
+          const box = submit.getBoundingClientRect();
+          const center = {
+            x: box.left + box.width / 2,
+            y: box.top + box.height / 2,
+          };
+          estampar(tap ?? center, sentStar.src);
+        }
+        sling.tensar();
+      };
       form.addEventListener(
         "focusin",
         () => {
@@ -608,14 +642,14 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
         sentDialog.close();
       };
 
-      // Se cierra solo a los 8 segundos; con el mouse encima, espera.
+      // Se cierra solo a los 12 segundos, con tiempo de sobra para leerla; con el
+      // mouse encima, espera.
+      const reading = crearFila(sentTime, sentStar.src);
       let countdown: Animation | undefined;
       const startCountdown = () => {
         if (calm()) return; // sin animaciones, la persona decide cuándo cerrar
-        countdown = sentTime.animate(
-          [{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }],
-          { duration: 8000, fill: "forwards" },
-        );
+        countdown = sentTime.animate([{ opacity: 1 }, { opacity: 1 }], 12_000);
+        reading.contar(countdown);
         countdown.onfinish = leave;
         if (sentCard.matches(":hover")) countdown.pause();
       };
@@ -637,6 +671,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
         countdown?.cancel();
         leaving = false;
         sentDialog.querySelectorAll(".sent-half").forEach((piece) => piece.remove());
+        reading.parar();
         scene?.quitar();
         scene = undefined;
         sentDialog.classList.remove("landed", "sealed", "cut");
@@ -688,6 +723,11 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       // ver la confirmación que estaba detrás (ver escenaEnvio.ts).
       const celebrate = async (nombre: string, email: string) => {
         const from = calm() ? undefined : await sling.disparar();
+        const sent = message("contact_success");
+        say(sent);
+        setTimeout(() => {
+          if (status.textContent === sent) say("");
+        }, 30_000);
         const title = message("contact_sent_title", { nombre });
         sentTitle.textContent = title;
         sentBody.textContent = message("contact_sent_body", { email });
@@ -724,7 +764,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
 
       form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      status.textContent = "";
+      say("");
 
       if (!form.reportValidity()) return;
 
@@ -743,11 +783,11 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       // El validador del teléfono carga al final: en conexiones lentas puede faltar.
       if (!intlTelInput.utils) {
         submit.disabled = true;
-        status.textContent = message("contact_sending");
+        say(message("contact_sending"), true);
         try {
           intlTelInput.utils = (await import("intl-tel-input/utils")).default;
         } catch {
-          status.textContent = message("contact_error");
+          say(message("contact_error"));
           return;
         } finally {
           enableSubmit();
@@ -765,8 +805,8 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       const robotToken = () => new FormData(form).get("cf-turnstile-response");
       if (!robotToken()) {
         submit.disabled = true;
-        sling.tensar();
-        status.textContent = message("contact_verify");
+        pull();
+        say(message("contact_verify"), true);
         // Hasta 2 minutos: con internet lento Cloudflare tarda en cargar.
         const box = document.getElementById("robot-check");
         for (let i = 0; i < 480 && !robotToken(); i++) {
@@ -781,13 +821,13 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
               ? "contact_verify_box"
               : "contact_verify",
           );
-          if (status.textContent !== hint) status.textContent = hint;
+          if (status.textContent !== hint) say(hint, true);
           await new Promise((resolve) => setTimeout(resolve, 250));
         }
         enableSubmit();
         if (!robotToken()) {
           sling.aflojar();
-          status.textContent = message("contact_verify_failed");
+          say(message("contact_verify_failed"));
           (window as any).turnstile?.reset();
           return;
         }
@@ -803,13 +843,13 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
         typeof values.get("website") !== "string"
       ) {
         sling.aflojar();
-        status.textContent = message("contact_error");
+        say(message("contact_error"));
         return;
       }
 
       submit.disabled = true;
-      sling.tensar();
-      status.textContent = message("contact_sending");
+      pull();
+      say(message("contact_sending"), true);
       let delivered = false;
 
       try {
@@ -849,18 +889,12 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
           (window as any).turnstile.reset();
           (window as any).ocultarVerificacion?.();
         }
-        const sent = message("contact_success");
-        status.textContent = sent;
-        setTimeout(() => {
-          if (status.textContent === sent) status.textContent = "";
-        }, 30_000);
         delivered = true;
         void celebrate(nombre, email);
       } catch (error) {
         // El código ayuda a saber si falló Cloudflare (400) o el correo (502).
         const code = error instanceof Error && /^\d+$/.test(error.message);
-        status.textContent =
-          message("contact_error") + (code ? ` (${error.message})` : "");
+        say(message("contact_error") + (code ? ` (${error.message})` : ""));
         if ((window as any).turnstile) {
           (window as any).turnstile.reset();
         }
@@ -1042,15 +1076,67 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       opacity: 0;
       pointer-events: none;
     }
-    /* Tiempo que falta para que se cierre solo. */
+    /* El avión baja al tensarse: el texto le deja espacio. */
+    #contact-form.is-sling #contact-status:has(.lectura) {
+      margin-top: 2.75rem;
+    }
+    /* El logo sobre los números (src/js/filaBits.ts). */
+    .fila-bits {
+      position: relative;
+      display: none;
+      justify-content: space-around;
+      align-items: center;
+      width: min(100%, 230px);
+      height: 24px;
+      margin-inline: auto;
+      color: var(--accent-primary);
+      font: 700 13px/1 ui-monospace, Consolas, Menlo, monospace;
+    }
+    .fila-bits.activa {
+      display: flex;
+    }
+    .fila-bits i,
+    .estampa i {
+      font-style: normal;
+    }
+    .fila-bits img {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 24px;
+      height: 24px;
+      max-width: none;
+    }
+    /* En la tarjeta guarda su lugar desde el principio, para que no crezca. */
     #contact-sent .sent-time {
-      display: block;
-      width: 120px;
-      height: 3px;
-      margin: 24px auto 0;
-      border-radius: 2px;
-      background: var(--accent-primary);
-      transform: scaleX(0);
+      display: flex;
+      margin-top: 24px;
+    }
+    #contact-sent .sent-time:not(.activa) {
+      visibility: hidden;
+    }
+    .estampa {
+      position: fixed;
+      z-index: 60;
+      color: var(--accent-primary);
+      font: 700 17px/1 ui-monospace, Consolas, Menlo, monospace;
+      pointer-events: none;
+    }
+    .estampa > * {
+      position: absolute;
+      top: 0;
+      left: 0;
+      max-width: none;
+    }
+    .estampa img {
+      width: 72px;
+      height: 72px;
+    }
+    .estampa span {
+      width: 220px;
+      height: 220px;
+      border: 3px solid currentColor;
+      border-radius: 50%;
     }
 
     /* Transparente pero dentro de la pantalla: el navegador frena los marcos
@@ -1160,7 +1246,7 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       overflow-wrap: anywhere;
       text-wrap: balance;
     }
-    #contact-sent #contact-sent-body {
+    #contact-sent .sent-body {
       margin: 0 0 28px;
       color: var(--text-secondary);
       line-height: 1.6;
@@ -1234,6 +1320,35 @@ const contactConfigured = Boolean(contactApiUrl && turnstileSiteKey);
       }
       #contact-sent.sealed .sent-ring + .sent-ring {
         animation-delay: 0.15s;
+      }
+    }
+    /* Un brillo que pasa renglón por renglón, como si alguien leyera. */
+    @media (prefers-reduced-motion: no-preference) {
+      .lectura {
+        --letra: var(--text-primary);
+        background: linear-gradient(
+            90deg,
+            var(--letra) 42%,
+            var(--accent-primary) 49% 51%,
+            var(--letra) 58%
+          )
+          100% 0 / 230% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: lectura 2.6s linear infinite;
+      }
+      .sent-body .lectura {
+        --letra: var(--text-secondary);
+        animation-duration: 5s;
+      }
+    }
+    @keyframes lectura {
+      from {
+        background-position-x: 100%;
+      }
+      to {
+        background-position-x: 0;
       }
     }
     @keyframes robot-open {
