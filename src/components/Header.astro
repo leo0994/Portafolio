@@ -1,6 +1,13 @@
 ---
 import LeoDeveloperLogo from "./LeoDeveloperLogo.astro";
-const base = import.meta.env.BASE_URL;
+
+// Trazos de 24 x 24 para los enlaces del menú móvil.
+const enlaces = [
+  { id: "inicio", texto: "Inicio", icono: "M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5M10 20v-5.5h4V20" },
+  { id: "experiencia", texto: "Experiencia", icono: "M4 8h16v11H4zM9 8V5h6v3M4 13h16" },
+  { id: "proyectos", texto: "Proyectos", icono: "m8.5 7.5-5 4.5 5 4.5M15.5 7.5l5 4.5-5 4.5M13.5 5l-3 14" },
+  { id: "contacto", texto: "Contacto", icono: "M3.5 6h17v12h-17zM4 6.5l8 6.5 8-6.5" },
+];
 ---
 
 <header>
@@ -12,30 +19,41 @@ const base = import.meta.env.BASE_URL;
       <LeoDeveloperLogo size="md" />
     </div>
 
-    <!-- Tema claro u oscuro, a la vista en el celular -->
-    <button
-      type="button"
-      class="theme-toggle theme-toggle--movil text-white bg-white/10 border border-white/30"
-      aria-label="Cambiar a tema claro"
-    >
-      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"></path></svg>
-      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path></svg>
-    </button>
+    <!-- Celular: tema, idioma y menú, siempre a la vista -->
+    <div class="header-acciones">
+      <button
+        type="button"
+        class="theme-toggle theme-toggle--movil text-white bg-white/10 border border-white/30"
+        aria-label="Cambiar a tema claro"
+      >
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"></path></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path></svg>
+      </button>
 
-    <!-- Botón menú hamburguesa -->
-    <button
-      type="button"
-      id="menu-toggle"
-      class="menu-toggle md:hidden"
-      aria-label="Menú"
-      data-i18n-aria="menu_titulo"
-      aria-expanded="false"
-      aria-controls="mobile-menu"
-    >
-      <span class="hamburger-line"></span>
-      <span class="hamburger-line"></span>
-      <span class="hamburger-line"></span>
-    </button>
+      <button
+        type="button"
+        id="language-toggle-mobile"
+        class="idioma-movil text-white bg-white/10 border border-white/30"
+        aria-label="EN: ver la página en inglés"
+        data-i18n-aria="cambiar_idioma"
+      >
+        EN
+      </button>
+
+      <button
+        type="button"
+        id="menu-toggle"
+        class="menu-toggle"
+        aria-label="Menú"
+        data-i18n-aria="menu_titulo"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </button>
+    </div>
 
     <!-- Menú de navegación para escritorio -->
     <nav
@@ -78,79 +96,17 @@ const base = import.meta.env.BASE_URL;
     <!-- Overlay para cerrar menú móvil -->
     <div id="mobile-overlay" class="mobile-overlay"></div>
 
-    <!-- Menú de navegación móvil -->
-    <nav id="mobile-menu" class="mobile-menu" aria-labelledby="mobile-menu-titulo">
-      <div class="mobile-menu-header">
-        <div class="mobile-menu-logo">
-          <img
-            src={`${base}icons/logo-plasma-celeste.png`}
-            alt=""
-            class="mobile-logo-img animate-spin-slow hover:scale-110 transition duration-300"
-          />
-          <p id="mobile-menu-titulo" class="mobile-menu-titulo text-lg font-bold text-white" data-i18n="menu_titulo">Menú</p>
-        </div>
-        <button type="button" id="close-menu" class="close-menu-btn" aria-label="Cerrar menú" data-i18n-aria="menu_cerrar">
-          <span class="close-icon" aria-hidden="true">✕</span>
-        </button>
-      </div>
-
-      <div class="mobile-menu-content">
-        <div class="mobile-menu-links">
-          <a href="#inicio" class="mobile-nav-link" data-i18n="inicio">
-            <span class="nav-icon">🏠</span>
-            <span class="nav-text">Inicio</span>
-            <span class="nav-arrow">→</span>
+    <!-- Menú de navegación móvil: baja desde el encabezado -->
+    <nav id="mobile-menu" class="mobile-menu" aria-label="Menú" data-i18n-aria="menu_titulo">
+      {
+        enlaces.map(({ id, texto, icono }) => (
+          <a href={`#${id}`} class="mobile-nav-link">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d={icono} /></svg>
+            <span class="nav-text" data-i18n={id}>{texto}</span>
+            <svg class="nav-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
           </a>
-          <a
-            href="#experiencia"
-            class="mobile-nav-link"
-            data-i18n="experiencia"
-          >
-            <span class="nav-icon">💼</span>
-            <span class="nav-text">Experiencia</span>
-            <span class="nav-arrow">→</span>
-          </a>
-          <a href="#proyectos" class="mobile-nav-link" data-i18n="proyectos">
-            <span class="nav-icon">🚀</span>
-            <span class="nav-text">Proyectos</span>
-            <span class="nav-arrow">→</span>
-          </a>
-          <a href="#contacto" class="mobile-nav-link" data-i18n="contacto">
-            <span class="nav-icon">📧</span>
-            <span class="nav-text">Contacto</span>
-            <span class="nav-arrow">→</span>
-          </a>
-        </div>
-
-        <!-- Selector de temas móvil -->
-        <div class="mobile-themes-section">
-          <p class="mobile-section-title"><span aria-hidden="true">🎨</span> <span data-i18n="menu_tema">Tema</span></p>
-          <div class="mobile-themes-list">
-            <button type="button" data-theme-btn="light" aria-pressed="false" class="mobile-theme-option">
-              <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"></path></svg>
-              <span data-i18n="theme_light" class="theme-label">Claro</span>
-            </button>
-            <button type="button" data-theme-btn="dark" aria-pressed="true" class="mobile-theme-option">
-              <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path></svg>
-              <span data-i18n="theme_dark" class="theme-label">Oscuro</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Botón idioma móvil -->
-        <div class="mobile-language-section">
-          <p class="mobile-section-title"><span aria-hidden="true">🌐</span> <span data-i18n="menu_idioma">Idioma</span></p>
-          <button
-            type="button"
-            id="language-toggle-mobile"
-            class="mobile-language-btn"
-            aria-label="EN: ver la página en inglés"
-            data-i18n-aria="cambiar_idioma"
-          >
-            <span class="text-lg font-bold">ES / EN</span>
-          </button>
-        </div>
-      </div>
+        ))
+      }
     </nav>
   </div>
 </header>
@@ -186,7 +142,7 @@ const base = import.meta.env.BASE_URL;
   // Inicializar textos con scrambled (solo links de navegación)
   function initHeaderScrambled() {
     const navLinks = document.querySelectorAll(
-      ".nav-link[data-i18n], #desktop-nav a[data-i18n], #mobile-menu a[data-i18n]",
+      ".nav-link[data-i18n], #desktop-nav a[data-i18n]",
     );
     navLinks.forEach((el) => {
       const key = el.getAttribute("data-i18n");
@@ -203,7 +159,7 @@ const base = import.meta.env.BASE_URL;
   // Aplicar efecto de revelación (solo links de navegación)
   function applyHeaderEffect() {
     const navLinks = document.querySelectorAll(
-      ".nav-link[data-i18n], #desktop-nav a[data-i18n], #mobile-menu a[data-i18n]",
+      ".nav-link[data-i18n], #desktop-nav a[data-i18n]",
     );
     navLinks.forEach((el, index) => {
       const key = el.getAttribute("data-i18n");
@@ -222,7 +178,7 @@ const base = import.meta.env.BASE_URL;
 
   // Inicializar scrambled con textos por defecto primero
   const navLinks = document.querySelectorAll(
-    ".nav-link[data-i18n], #desktop-nav a[data-i18n], #mobile-menu a[data-i18n]",
+    ".nav-link[data-i18n], #desktop-nav a[data-i18n]",
   );
   navLinks.forEach((el) => {
     const originalText = el.textContent.trim();
@@ -245,12 +201,21 @@ const base = import.meta.env.BASE_URL;
     });
   }
 
+  // Los enlaces del menú móvil se descifran cada vez que se abre.
+  window.addEventListener("menuAbierto", () => {
+    document
+      .querySelectorAll("#mobile-menu .nav-text")
+      .forEach((el, i) =>
+        hackerTextEffect(el, window.i18next.t(el.dataset.i18n), 350 + i * 90, 30),
+      );
+  });
+
   // Re-aplicar cuando cambie el idioma
   window.addEventListener("languageChanged", () => {
     if (!window.i18next) return;
 
     const navLinks = document.querySelectorAll(
-      ".nav-link[data-i18n], #desktop-nav a[data-i18n], #mobile-menu a[data-i18n]",
+      ".nav-link[data-i18n], #desktop-nav a[data-i18n]",
     );
     navLinks.forEach((el, index) => {
       const key = el.getAttribute("data-i18n");

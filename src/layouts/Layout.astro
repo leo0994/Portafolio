@@ -299,11 +299,25 @@ const base = import.meta.env.BASE_URL;
     document.addEventListener("DOMContentLoaded", () => {
       const menuToggle = document.getElementById("menu-toggle");
       const mobileMenu = document.getElementById("mobile-menu");
-      const closeMenu = document.getElementById("close-menu");
-
       const overlay = document.getElementById("mobile-overlay");
 
-      if (!menuToggle || !mobileMenu || !closeMenu) return;
+      if (!menuToggle || !mobileMenu) return;
+
+      const enlaces = [...mobileMenu.querySelectorAll("a[href^='#']")];
+
+      // Señala en el menú la sección que se está viendo.
+      const marcarSeccion = () => {
+        const vistas = enlaces.filter((enlace) => {
+          const seccion = document.querySelector(enlace.hash);
+          return seccion?.getBoundingClientRect().top <= innerHeight / 2;
+        });
+        const actual = vistas.at(-1) ?? enlaces[0];
+        enlaces.forEach((enlace) =>
+          enlace === actual
+            ? enlace.setAttribute("aria-current", "location")
+            : enlace.removeAttribute("aria-current"),
+        );
+      };
 
       const setOpen = (open, devolverFoco = true) => {
         if (open === mobileMenu.classList.contains("active")) return;
@@ -312,24 +326,30 @@ const base = import.meta.env.BASE_URL;
         overlay?.classList.toggle("active", open);
         document.body.style.overflow = open ? "hidden" : "";
         menuToggle.setAttribute("aria-expanded", String(open));
-        // Con el menú abierto, el teclado y el lector de pantalla se quedan en él.
+        // El mismo botón abre y cierra: su nombre dice qué va a hacer.
+        menuToggle.dataset.i18nAria = open ? "menu_cerrar" : "menu_titulo";
+        menuToggle.setAttribute(
+          "aria-label",
+          window.i18next.t(menuToggle.dataset.i18nAria),
+        );
+        // Con el menú abierto, el teclado y el lector de pantalla se quedan en
+        // el encabezado, donde siguen a mano el tema y el idioma.
         document
-          .querySelectorAll(
-            "body > :not(header, script, style), .header-container > :not(#mobile-menu, #mobile-overlay)",
-          )
+          .querySelectorAll("body > :not(header, script, style)")
           .forEach((el) => (el.inert = open));
-        if (open) closeMenu.focus();
-        else if (devolverFoco) menuToggle.focus();
+        if (open) {
+          marcarSeccion();
+          window.dispatchEvent(new Event("menuAbierto"));
+        } else if (devolverFoco) menuToggle.focus();
       };
 
-      menuToggle.addEventListener("click", () => setOpen(true));
-      closeMenu.addEventListener("click", () => setOpen(false));
+      menuToggle.addEventListener("click", () =>
+        setOpen(!mobileMenu.classList.contains("active")),
+      );
       overlay?.addEventListener("click", () => setOpen(false));
-      mobileMenu
-        .querySelectorAll("a[href^='#']")
-        .forEach((link) =>
-          link.addEventListener("click", () => setOpen(false, false)),
-        );
+      enlaces.forEach((enlace) =>
+        enlace.addEventListener("click", () => setOpen(false, false)),
+      );
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") setOpen(false);
       });
@@ -572,7 +592,6 @@ const base = import.meta.env.BASE_URL;
       const html = document.documentElement;
       // Uno en el menú de escritorio y otro junto a la hamburguesa.
       const toggles = document.querySelectorAll(".theme-toggle");
-      const opciones = document.querySelectorAll("[data-theme-btn]");
 
       function actualizarBotones() {
         const claro = html.dataset.theme === "light";
@@ -580,12 +599,6 @@ const base = import.meta.env.BASE_URL;
           btn.setAttribute(
             "aria-label",
             window.i18next.t(claro ? "theme_to_dark" : "theme_to_light"),
-          ),
-        );
-        opciones.forEach((btn) =>
-          btn.setAttribute(
-            "aria-pressed",
-            String(btn.dataset.themeBtn === html.dataset.theme),
           ),
         );
       }
@@ -693,9 +706,6 @@ const base = import.meta.env.BASE_URL;
         btn.addEventListener("click", () =>
           setTheme(html.dataset.theme === "light" ? "dark" : "light"),
         ),
-      );
-      opciones.forEach((btn) =>
-        btn.addEventListener("click", () => setTheme(btn.dataset.themeBtn)),
       );
       window.addEventListener("languageChanged", actualizarBotones);
       actualizarBotones();
